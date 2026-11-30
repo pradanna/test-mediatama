@@ -35,9 +35,7 @@ export default function VideoCard({ video, onRequestAccess, isTourTarget = false
     return (
         <article
             data-tour={isTourTarget ? 'video-card' : undefined}
-            className={`flex flex-col rounded-2xl border bg-surface p-5 transition-colors ${
-                isActive ? 'border-line border-t-4 border-t-ok' : 'border-line'
-            }`}
+            className="flex flex-col rounded-2xl border border-line bg-surface p-5 transition-colors"
         >
             <VideoThumbnail
                 size="lg"
