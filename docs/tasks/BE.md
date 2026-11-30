@@ -296,7 +296,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-15] Panduan deploy shared hosting
 - Milestone: M5 (opsional)
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-14
 - Yang dikerjakan: tulis `docs/deploy.md`:
   - Struktur **tanpa symlink**: folder project (mis. `~/mediatama-app`) di luar `public_html`. **Salin** isi `public/` (termasuk `build/`, `.htaccess`, `index.php`) ke `public_html`. Di `public_html/index.php` ubah path `__DIR__.'/../vendor/autoload.php'`, `__DIR__.'/../bootstrap/app.php'`, dan `maintenance.php` agar menunjuk ke `~/mediatama-app`, lalu tambahkan `$app->usePublicPath(__DIR__);` setelah `$app` dibuat agar `public_path()` dan manifest Vite membaca `public_html`. Alternatif yang lebih sederhana: subdomain/domain yang document root-nya bisa diarahkan ke folder `public/` lewat cPanel (bukan symlink).
