@@ -63,7 +63,7 @@
 
 ### [BE-03] Autentikasi, middleware role, dan shared props
 - Milestone: M1
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-02
 - Konteks: login session biasa tanpa register. Redirect berdasarkan role.
 - Yang dikerjakan:
@@ -76,11 +76,11 @@
   - Daftarkan **semua** route di plan §7 sekarang, dengan grup middleware yang benar. Controller yang belum dibuat boleh berupa stub yang merender page-nya dengan props kosong/dummy, supaya FE bisa langsung bekerja.
 - Kontrak: plan §7 bagian Auth dan Shared props.
 - Kriteria selesai:
-  - [ ] Test: login admin → redirect `/admin`; login customer → `/dashboard`; password salah → error di field `email`.
-  - [ ] Test: customer mengakses `/admin` → 403; admin mengakses `/dashboard` → 403; tamu ke `/admin` → redirect `/login`.
-  - [ ] Test: logout menghapus sesi.
-  - [ ] Test: customer yang di-soft-delete tidak bisa login, dan sesi yang sedang aktif menjadi tamu pada request berikutnya (redirect `/login`).
-  - [ ] `php artisan route:list` memuat semua nama route di plan §7.
+  - [x] Test: login admin → redirect `/admin`; login customer → `/dashboard`; password salah → error di field `email`.
+  - [x] Test: customer mengakses `/admin` → 403; admin mengakses `/dashboard` → 403; tamu ke `/admin` → redirect `/login`.
+  - [x] Test: logout menghapus sesi.
+  - [x] Test: customer yang di-soft-delete tidak bisa login, dan sesi yang sedang aktif menjadi tamu pada request berikutnya (redirect `/login`).
+  - [x] `php artisan route:list` memuat semua nama route di plan §7.
 - Di luar cakupan: register, reset password, verifikasi email.
 
 ---
