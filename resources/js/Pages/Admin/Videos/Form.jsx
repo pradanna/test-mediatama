@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { FileVideo, UploadCloud } from 'lucide-react';
 import Button from '../../../Components/Button';
@@ -7,7 +7,7 @@ import ImageInput from '../../../Components/ImageInput';
 import PageHeader from '../../../Components/PageHeader';
 import TextInput from '../../../Components/TextInput';
 import Textarea from '../../../Components/Textarea';
-import VideoThumbnail from '../../../Components/Video/VideoThumbnail';
+import VideoCard from '../../../Components/Video/VideoCard';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatFileSize } from '../../../lib/format';
 
@@ -17,6 +17,7 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
     const isEdit = Boolean(video);
     const fileInputRef = useRef(null);
     const [clientFileError, setClientFileError] = useState('');
+    const [selectedThumbUrl, setSelectedThumbUrl] = useState(null);
 
     const { data, setData, post, processing, progress, errors } = useForm({
         _method: isEdit ? 'put' : undefined,
@@ -26,6 +27,23 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
         thumbnail: null,
         remove_thumbnail: false,
     });
+
+    useEffect(() => {
+        if (!data.thumbnail || !(data.thumbnail instanceof File)) {
+            setSelectedThumbUrl(null);
+            return undefined;
+        }
+
+        const objectUrl = URL.createObjectURL(data.thumbnail);
+        setSelectedThumbUrl(objectUrl);
+
+        return () => {
+            URL.revokeObjectURL(objectUrl);
+        };
+    }, [data.thumbnail]);
+
+    const liveThumbnailUrl =
+        selectedThumbUrl || (!data.remove_thumbnail ? video?.thumbnail_url ?? null : null);
 
     const validateFile = (file) => {
         if (!file) {
@@ -91,29 +109,29 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                 }
             />
 
-            <div className="max-w-2xl">
-                <Card>
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <TextInput
-                            label="Judul Video"
-                            value={data.title}
-                            onChange={(e) => setData('title', e.target.value)}
-                            error={errors.title}
-                            placeholder="Contoh: Pelatihan Kurikulum Merdeka Bagian 1"
-                            required
-                            autoFocus
-                        />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <TextInput
+                                label="Judul Video"
+                                value={data.title}
+                                onChange={(e) => setData('title', e.target.value)}
+                                error={errors.title}
+                                placeholder="Contoh: Pelatihan Kurikulum Merdeka Bagian 1"
+                                required
+                                autoFocus
+                            />
 
-                        <Textarea
-                            label="Deskripsi"
-                            value={data.description}
-                            onChange={(e) => setData('description', e.target.value)}
-                            error={errors.description}
-                            placeholder="Deskripsi singkat isi video (opsional)"
-                            rows={4}
-                        />
+                            <Textarea
+                                label="Deskripsi"
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                error={errors.description}
+                                placeholder="Deskripsi singkat isi video (opsional)"
+                                rows={4}
+                            />
 
-                        <div className="space-y-3">
                             <ImageInput
                                 label="Thumbnail (opsional)"
                                 value={data.thumbnail}
@@ -136,16 +154,6 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                     }))
                                 }
                             />
-
-                            {!data.thumbnail && (!video?.thumbnail_url || data.remove_thumbnail) && (
-                                <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5">
-                                    <VideoThumbnail size="sm" />
-                                    <p className="text-xs text-ink-muted">
-                                        Video ini memakai thumbnail default.
-                                    </p>
-                                </div>
-                            )}
-                        </div>
 
                         <div>
                             <label className="block text-sm font-medium text-ink mb-1.5">
@@ -230,8 +238,38 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                 {isEdit ? 'Simpan Perubahan' : 'Unggah Video'}
                             </Button>
                         </div>
-                    </form>
-                </Card>
+                        </form>
+                    </Card>
+                </div>
+
+                <div className="lg:sticky lg:top-6">
+                    <Card
+                        title="Pratinjau Tampilan"
+                        description="Tampilan kartu video di katalog customer."
+                    >
+                        <div className="space-y-3">
+                            <div className="pointer-events-none">
+                                <VideoCard
+                                    video={{
+                                        id: video?.id ?? 0,
+                                        title: data.title.trim() || 'Judul Video',
+                                        description:
+                                            data.description.trim() ||
+                                            'Deskripsi singkat video akan tampil di sini.',
+                                        access_status: 'active',
+                                        thumbnail_url: liveThumbnailUrl,
+                                        ends_at: null,
+                                    }}
+                                />
+                            </div>
+                            {!liveThumbnailUrl && (
+                                <p className="text-xs text-ink-muted">
+                                    Video ini memakai thumbnail default.
+                                </p>
+                            )}
+                        </div>
+                    </Card>
+                </div>
             </div>
         </>
     );
