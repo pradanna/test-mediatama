@@ -19,6 +19,14 @@ export default function Login() {
         });
     };
 
+    const fillAdminDemo = () => {
+        setData((prev) => ({
+            ...prev,
+            email: 'admin@mediatama.test',
+            password: 'password',
+        }));
+    };
+
     return (
         <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 wide:p-8">
             <Head title="Masuk" />
@@ -57,8 +65,14 @@ export default function Login() {
                 </div>
 
                 {/* Panel kanan: form login */}
-                <div className="flex flex-col justify-center px-5 py-6 sm:px-10 lg:py-6 wide:px-12 wide:py-8">
-                    <div className="mx-auto w-full max-w-sm">
+                <div className="flex flex-col justify-between px-5 py-5 sm:px-10 lg:py-5 wide:px-12 wide:py-6">
+                    <div className="mb-3 flex justify-end">
+                        <Button variant="secondary" size="sm" onClick={fillAdminDemo}>
+                            Gunakan akun admin demo
+                        </Button>
+                    </div>
+
+                    <div className="mx-auto my-auto w-full max-w-sm">
                         <div className="mb-5 wide:mb-8 flex justify-center">
                             <BrandLogo showSubtitle={false} />
                         </div>
