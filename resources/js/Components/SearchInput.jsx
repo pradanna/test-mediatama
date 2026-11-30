@@ -7,6 +7,7 @@ export default function SearchInput({
     value: controlledValue,
     onChange,
     paramName = 'search',
+    extraParams = {},
     placeholder = 'Cari...',
     routeUrl,
     className = '',
@@ -35,7 +36,10 @@ export default function SearchInput({
 
         const timer = setTimeout(() => {
             const targetUrl = routeUrl ?? window.location.pathname;
-            const query = internalValue.trim() ? { [paramName]: internalValue.trim() } : {};
+            const query = {
+                ...extraParams,
+                ...(internalValue.trim() ? { [paramName]: internalValue.trim() } : {}),
+            };
 
             router.get(targetUrl, query, {
                 preserveState: true,
@@ -44,7 +48,7 @@ export default function SearchInput({
         }, 300);
 
         return () => clearTimeout(timer);
-    }, [internalValue, paramName, routeUrl, isControlled]);
+    }, [internalValue, paramName, routeUrl, isControlled, JSON.stringify(extraParams)]);
 
     const handleChange = (nextValue) => {
         if (isControlled) {

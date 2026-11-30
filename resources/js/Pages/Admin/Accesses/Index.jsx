@@ -94,6 +94,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                     <DeletedLabel
                         name={item.customer?.name ?? '-'}
                         deleted={item.customer?.deleted}
+                        label="Tidak aktif"
                     />
                 </span>
             ),
@@ -175,6 +176,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                 <DeletedLabel
                                     name={filtered_customer.name}
                                     deleted={filtered_customer.deleted}
+                                    label="Tidak aktif"
                                 />
                             </strong>
                         </span>
@@ -222,6 +224,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                     <DeletedLabel
                                         name={item.customer?.name ?? '-'}
                                         deleted={item.customer?.deleted}
+                                        label="Tidak aktif"
                                     />
                                 </span>
                                 <StatusBadge type="grant" value={item.status} />

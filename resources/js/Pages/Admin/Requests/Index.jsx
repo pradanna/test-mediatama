@@ -80,6 +80,7 @@ export default function Index({ requests, filters = {} }) {
                     <DeletedLabel
                         name={item.customer?.name ?? '-'}
                         deleted={item.customer?.deleted}
+                        label="Tidak aktif"
                     />
                 </span>
             ),
@@ -216,6 +217,7 @@ export default function Index({ requests, filters = {} }) {
                                         <DeletedLabel
                                             name={item.customer?.name ?? '-'}
                                             deleted={item.customer?.deleted}
+                                            label="Tidak aktif"
                                         />
                                     </span>
                                     <StatusBadge type="request" value={item.status} />

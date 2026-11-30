@@ -29,7 +29,7 @@ const ACTIVITY_META = {
 function renderSentence(type, customer, video) {
     const customerNode = (
         <strong className="font-semibold text-ink">
-            <DeletedLabel name={customer?.name ?? '-'} deleted={Boolean(customer?.deleted)} />
+            <DeletedLabel name={customer?.name ?? '-'} deleted={Boolean(customer?.deleted)} label="Tidak aktif" />
         </strong>
     );
     const videoNode = (

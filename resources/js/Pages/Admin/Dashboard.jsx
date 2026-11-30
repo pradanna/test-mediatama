@@ -143,6 +143,7 @@ export default function Dashboard({
                                                 <DeletedLabel
                                                     name={item.customer?.name ?? '-'}
                                                     deleted={Boolean(item.customer?.deleted)}
+                                                    label="Tidak aktif"
                                                 />
                                             </span>
                                             <span className="text-xs text-ink-faint">
@@ -192,6 +193,7 @@ export default function Dashboard({
                                         <DeletedLabel
                                             name={item.customer?.name ?? '-'}
                                             deleted={Boolean(item.customer?.deleted)}
+                                            label="Tidak aktif"
                                         />
                                     </p>
                                     <p className="truncate text-xs text-ink-muted">
