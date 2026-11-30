@@ -239,7 +239,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-05] CRUD customer
 - Milestone: M2
-- Status: TODO
+- Status: IN PROGRESS
 - Bergantung pada: FE-03, BE-06
 - Yang dikerjakan:
   - `Pages/Admin/Customers/Index.jsx`: header "Customer" + tombol "+ Tambah Customer". Kartu berisi `SearchInput` (nilai awal `filters.search`) lalu daftar baris: avatar inisial, nama (bold), email (muted), telepon, tanggal dibuat, serta aksi ikon Edit (`Pencil`) & Hapus (`Trash2`). Hapus memakai `ConfirmDialog` ("Hapus customer <nama>? Customer tidak bisa login lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.") lalu `router.delete`. `Pagination` di bawah. `EmptyState` jika kosong (bedakan "belum ada data" vs "tidak ditemukan").
