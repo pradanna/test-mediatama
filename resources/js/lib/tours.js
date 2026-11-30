@@ -47,6 +47,14 @@ export const ADMIN_TOUR_STEPS = [
         },
     },
     {
+        element: '[data-tour="nav-logs"]',
+        popover: {
+            title: 'Log Aktivitas',
+            description:
+                'Log Aktivitas: riwayat lengkap pengajuan, persetujuan, penolakan, pemberian, pembatalan, dan berakhirnya akses.',
+        },
+    },
+    {
         element: '[data-tour="user-menu"]',
         popover: {
             title: 'Menu Profil & Panduan',
@@ -85,7 +93,7 @@ export const CUSTOMER_TOUR_STEPS = [
         popover: {
             title: 'Ajukan & Tonton Video',
             description:
-                'Klik "Ajukan Akses" untuk meminta izin. Admin menentukan rentang waktu tonton, dan setelah habis Anda bisa mengajukan ulang.',
+                'Klik "Ajukan Akses" untuk meminta izin. Admin menentukan rentang waktu tonton, dan setelah habis Anda bisa klik "Ajukan Akses" kembali.',
         },
     },
     {
@@ -102,6 +110,14 @@ export const CUSTOMER_TOUR_STEPS = [
             title: 'Permintaan Saya',
             description:
                 'Lihat riwayat seluruh pengajuan akses Anda beserta catatan dari admin.',
+        },
+    },
+    {
+        element: '[data-tour="nav-activity"]',
+        popover: {
+            title: 'Riwayat',
+            description:
+                'Semua pengajuan dan akses video Anda, termasuk kapan akses berakhir.',
         },
     },
     {

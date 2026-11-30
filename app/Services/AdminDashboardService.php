@@ -7,12 +7,13 @@ use App\Models\User;
 use App\Models\Video;
 use App\Models\VideoAccess;
 use App\Models\VideoRequest;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class AdminDashboardService
 {
+    public function __construct(
+        private readonly ActivityLogService $activityLogService,
+    ) {}
+
     /**
      * @return array{
      *     stats: array{customers: int, videos: int, pending_requests: int, active_accesses: int},
@@ -48,12 +49,9 @@ class AdminDashboardService
             ->limit(5)
             ->get(['id', 'user_id', 'video_id', 'starts_at', 'ends_at']);
 
-        $activityRows = $this->fetchRecentActivityRows();
-
         $userIds = collect()
             ->merge($pendingRows->pluck('user_id'))
             ->merge($expiringRows->pluck('user_id'))
-            ->merge($activityRows->pluck('user_id'))
             ->filter()
             ->unique()
             ->values();
@@ -61,7 +59,6 @@ class AdminDashboardService
         $videoIds = collect()
             ->merge($pendingRows->pluck('video_id'))
             ->merge($expiringRows->pluck('video_id'))
-            ->merge($activityRows->pluck('video_id'))
             ->filter()
             ->unique()
             ->values();
@@ -96,12 +93,7 @@ class AdminDashboardService
             'ends_at' => $access->ends_at?->toIso8601String(),
         ])->values()->all();
 
-        $recentActivities = $activityRows->map(fn (object $row): array => [
-            'type' => $row->type,
-            'at' => Carbon::parse($row->at, config('app.timezone'))->toIso8601String(),
-            'customer' => User::summaryFor($users->get($row->user_id)),
-            'video' => Video::summaryFor($videos->get($row->video_id)),
-        ])->values()->all();
+        $recentActivities = $this->activityLogService->latest(8);
 
         $popularVideos = Video::query()
             ->select(['id', 'title', 'thumbnail_path', 'updated_at'])
@@ -131,54 +123,5 @@ class AdminDashboardService
             'recent_activities' => $recentActivities,
             'popular_videos' => $popularVideos,
         ];
-    }
-
-    /**
-     * @return Collection<int, object>
-     */
-    private function fetchRecentActivityRows(): Collection
-    {
-        $requestCreated = DB::table('video_requests')
-            ->selectRaw("'request_created' as type, created_at as at, user_id, video_id")
-            ->orderByDesc('created_at')
-            ->limit(8);
-
-        $requestApproved = DB::table('video_requests')
-            ->selectRaw("'request_approved' as type, reviewed_at as at, user_id, video_id")
-            ->where('status', VideoRequestStatus::Approved->value)
-            ->whereNotNull('reviewed_at')
-            ->orderByDesc('reviewed_at')
-            ->limit(8);
-
-        $requestRejected = DB::table('video_requests')
-            ->selectRaw("'request_rejected' as type, reviewed_at as at, user_id, video_id")
-            ->where('status', VideoRequestStatus::Rejected->value)
-            ->whereNotNull('reviewed_at')
-            ->orderByDesc('reviewed_at')
-            ->limit(8);
-
-        $accessGranted = DB::table('video_accesses')
-            ->selectRaw("'access_granted' as type, created_at as at, user_id, video_id")
-            ->whereNull('video_request_id')
-            ->orderByDesc('created_at')
-            ->limit(8);
-
-        $accessRevoked = DB::table('video_accesses')
-            ->selectRaw("'access_revoked' as type, revoked_at as at, user_id, video_id")
-            ->whereNotNull('revoked_at')
-            ->orderByDesc('revoked_at')
-            ->limit(8);
-
-        $union = DB::query()->fromSub($requestCreated, 'rc')
-            ->unionAll(DB::query()->fromSub($requestApproved, 'ra'))
-            ->unionAll(DB::query()->fromSub($requestRejected, 'rr'))
-            ->unionAll(DB::query()->fromSub($accessGranted, 'ag'))
-            ->unionAll(DB::query()->fromSub($accessRevoked, 'ar'));
-
-        return DB::query()
-            ->fromSub($union, 'activities')
-            ->orderByDesc('at')
-            ->limit(8)
-            ->get();
     }
 }

@@ -11,13 +11,15 @@ Aplikasi web berbasis Laravel 12 dan Inertia.js (React) untuk mengatur perizinan
 - **Kelola Customer (CRUD + Nonaktifkan / Aktifkan Kembali)**: Tambah, edit, cari, filter status (**Aktif** / **Tidak aktif**), **Nonaktifkan** (soft delete), dan **Aktifkan kembali** akun customer. Menonaktifkan customer otomatis membatalkan akses aktif/terjadwal dan menolak permintaan yang masih pending; customer yang tidak aktif tidak dapat login.
 - **Kelola Video (CRUD + Upload Privat + Thumbnail)**: Unggah file video (`.mp4` / `.webm`) ke disk privat (`storage/app/private/videos`), perbarui metadata atau ganti file video (file lama otomatis dihapus), serta soft delete video (file fisik tetap dipertahankan, akses aktif/terjadwal dibatalkan). Mendukung **thumbnail** lewat upload manual, **auto-capture frame detik ke-0** otomatis di browser saat memilih video, dan thumbnail default bawaan jika belum ada thumbnail.
 - **Kelola Permintaan Akses**: Filter berdasarkan status (`pending`, `approved`, `rejected`, `all`) dan cari nama customer, setujui permintaan dengan menentukan rentang waktu (`starts_at` dan `ends_at`), atau tolak dengan catatan admin.
-- **Kelola Akses Langsung**: Berikan akses langsung ke customer tanpa menunggu permintaan, filter riwayat akses per customer, dan **Batalkan** akses aktif/terjadwal kapan saja.
+- **Kelola Akses Langsung**: Berikan akses langsung ke customer tanpa menunggu permintaan, filter riwayat akses per customer, **Edit periode akses** (hanya untuk akses yang masih terjadwal atau aktif, dengan validasi bentrok), dan **Batalkan** akses aktif/terjadwal kapan saja.
+- **Log Aktivitas**: Memantau seluruh riwayat aktivitas permintaan & akses (`/admin/logs`) — mulai dari pengajuan, persetujuan, penolakan, pemberian akses langsung, **periode diubah** (beserta periode lama & baru), pembatalan, hingga kedaluwarsa — dengan filter customer, video, jenis aktivitas, dan rentang tanggal.
 
 ### Customer
 - **Katalog Video**: Melihat seluruh daftar video beserta thumbnail, pencarian judul/deskripsi, dan status akses masing-masing (`none`, `pending`, `rejected`, `scheduled`, `active`, `expired`).
 - **Permintaan Akses**: Mengajukan permintaan akses video (dengan pesan opsional) ketika belum memiliki akses, ditolak, atau masa akses sudah berakhir/dibatalkan.
 - **Halaman Tonton Terproteksi**: Memutar video dalam satu panel bersama judul & deskripsi dengan dukungan *seeking* (HTTP `206 Partial Content` / `Range`) serta hitung mundur sisa waktu akses. Saat waktu habis, pemutaran dihentikan dan customer diarahkan kembali ke dashboard.
-- **Riwayat Permintaan**: Memantau status (dengan filter status & pencarian) serta catatan admin dari seluruh permintaan akses yang pernah diajukan.
+- **Riwayat Permintaan**: Memantau status (dengan filter status & pencarian) serta catatan admin dari seluruh permintaan akses yang pernah diajukan (`/my-requests`).
+- **Riwayat**: Memantau log aktivitas permintaan & akses milik sendiri (`/my-activity`) — termasuk event **periode diubah** — dengan filter video, jenis aktivitas, dan rentang tanggal.
 
 ### Pengalaman Pengguna & Navigasi
 - **Responsif (Desktop & Mobile)**: Daftar data pada layar desktop menggunakan **tabel + pagination**, sedangkan pada layar mobile menggunakan **kartu + infinite scroll**.
@@ -33,14 +35,14 @@ Aplikasi web berbasis Laravel 12 dan Inertia.js (React) untuk mengatur perizinan
 | **1** | Sistem perizinan menonton video oleh admin (upload video, bukan link URL) | Upload file `.mp4`/`.webm` ke disk privat (`storage/app/private/videos`) di `/admin/videos` dan streaming terproteksi di `/videos/{video}/stream` |
 | **2** | Memiliki 2 user level (`admin`, `customer`) | Guard `web` + enum `UserRole` (`admin`, `customer`) + middleware `role:admin` & `role:customer` |
 | **3** | Admin memiliki hak CRUD data customer & video, serta memberi akses customer | CRUD Customer di `/admin/customers` (Delete = **Nonaktifkan** via soft delete, bisa **Aktifkan kembali**), CRUD Video di `/admin/videos` (Delete = **soft delete**), dan pemberian akses langsung di `/admin/accesses` |
-| **4** | Customer dapat request menonton video & menonton video yang disetujui admin | Katalog & tombol **Minta Akses** di `/dashboard`, halaman tonton terproteksi di `/videos/{video}/watch`, dan riwayat di `/my-requests` |
+| **4** | Customer dapat request menonton video & menonton video yang disetujui admin | Katalog & tombol **Ajukan Akses** di `/dashboard`, halaman tonton terproteksi di `/videos/{video}/watch`, permintaan di `/my-requests`, dan riwayat aktivitas di `/my-activity` |
 | **5a** | Sistem dibuat dengan framework | Laravel 12 (PHP ^8.2) + Inertia.js + React + Tailwind CSS 4 |
-| **5b** | Jumlah 4 tabel atau lebih | 4 tabel inti (`users`, `videos`, `video_requests`, `video_accesses`) + tabel sistem Laravel (`sessions`, `cache`, `jobs`, `password_reset_tokens`) |
+| **5b** | Jumlah 4 tabel atau lebih | 5 tabel inti (`users`, `videos`, `video_requests`, `video_accesses`, `video_access_changes`) + tabel sistem Laravel (`sessions`, `cache`, `jobs`, `password_reset_tokens`) |
 | **5c (a)** | Admin membuat data customer dan data video | Halaman `/admin/customers/create` dan `/admin/videos/create` |
 | **5c (b)** | Customer meminta akses untuk melihat video | Aksi `POST /videos/{video}/request` dari `/dashboard` |
 | **5c (c)** | Admin mengonfirmasi permintaan dengan skala waktu terbatas | Halaman `/admin/requests` (`Setujui` dengan input `starts_at` & `ends_at`, atau `Tolak`) |
 | **5c (d)** | Customer melihat video sesuai tenggang waktu yang diberikan | Halaman `/videos/{video}/watch` dengan hitung mundur + validasi waktu di setiap request `/videos/{video}/stream` |
-| **5c (e)** | Saat waktu habis customer bisa meminta akses ulang ke admin | Status akses otomatis menjadi `expired` setelah `ends_at` terlewati atau akses dibatalkan, sehingga tombol **Minta Akses** aktif kembali |
+| **5c (e)** | Saat waktu habis customer bisa meminta akses ulang ke admin | Status akses otomatis menjadi `expired` setelah `ends_at` terlewati atau akses dibatalkan, sehingga tombol **Ajukan Akses** aktif kembali |
 
 > **Catatan Soft Delete:** Penghapusan customer di UI menggunakan istilah **Nonaktifkan** (soft delete, dapat diaktifkan kembali lewat tombol **Aktifkan kembali**). Penghapusan video juga menggunakan **soft delete** (file fisik tetap dipertahankan agar riwayat permintaan/akses tetap konsisten).
 
@@ -55,18 +57,21 @@ Aplikasi web berbasis Laravel 12 dan Inertia.js (React) untuk mengatur perizinan
 
 ---
 
-## Struktur Data (4 Tabel Inti)
+## Struktur Data (5 Tabel Inti)
 
 ```text
 users ──< video_requests >── videos
   │            │ 1 : 0..1       │
   └──────< video_accesses >─────┘
+                 │
+                 └──< video_access_changes
 ```
 
 1. **`users`**: Data akun admin dan customer (`name`, `email`, `phone`, `role`, `password`, `tour_completed_at`, `deleted_at` soft delete).
 2. **`videos`**: Metadata video terunggah (`title`, `description`, `file_path`, `thumbnail_path`, `original_name`, `mime_type`, `size`, `uploaded_by`, `deleted_at` soft delete).
 3. **`video_requests`**: Permintaan akses dari customer (`user_id`, `video_id`, `status` `pending|approved|rejected`, `message`, `admin_note`, `reviewed_by`, `reviewed_at`).
-4. **`video_accesses`**: Izin menonton yang berlaku (`user_id`, `video_id`, `video_request_id` nullable, `starts_at`, `ends_at`, `granted_by`, `revoked_at`).
+4. **`video_accesses`**: Izin menonton yang berlaku (`user_id`, `video_id`, `video_request_id` nullable, `starts_at`, `ends_at`, `granted_by`, `revoked_at`, `revoked_by`).
+5. **`video_access_changes`**: Riwayat perubahan periode akses (`video_access_id`, `old_starts_at`, `old_ends_at`, `new_starts_at`, `new_ends_at`, `changed_by`, `created_at`).
 
 ---
 
@@ -154,6 +159,9 @@ Pastikan konfigurasi PHP (`php.ini` atau **MultiPHP INI Editor** di cPanel) memi
 - `upload_max_filesize` >= `VIDEO_MAX_SIZE_MB` (mis. `64M`)
 - `post_max_size` > `upload_max_filesize` (mis. `72M`)
 - `max_execution_time` dan `max_input_time` memadai untuk proses upload (mis. `300`)
+
+### Sesi Login (1 Tahun)
+- Secara default, `.env.example` mengatur masa berlaku sesi login selama **1 tahun** (`SESSION_LIFETIME=525600` menit) dan tetap aktif saat browser ditutup (`SESSION_EXPIRE_ON_CLOSE=false`), sehingga pengguna tidak perlu sering login ulang.
 
 ---
 

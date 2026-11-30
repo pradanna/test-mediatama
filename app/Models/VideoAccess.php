@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class VideoAccess extends Model
 {
@@ -19,6 +20,7 @@ class VideoAccess extends Model
         'ends_at',
         'granted_by',
         'revoked_at',
+        'revoked_by',
     ];
 
     protected function casts(): array
@@ -48,6 +50,16 @@ class VideoAccess extends Model
     public function granter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'granted_by')->withTrashed();
+    }
+
+    public function revoker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
+    }
+
+    public function changes(): HasMany
+    {
+        return $this->hasMany(VideoAccessChange::class, 'video_access_id');
     }
 
     public function scopeActive(Builder $query): Builder

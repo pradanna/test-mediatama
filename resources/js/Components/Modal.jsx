@@ -30,11 +30,6 @@ export default function Modal({
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40"
             role="dialog"
             aria-modal="true"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                    onClose?.();
-                }
-            }}
         >
             <div className={`flex max-h-[calc(100vh-4rem)] w-full ${maxWidth} flex-col rounded-2xl border border-line bg-surface p-6 shadow-sm`}>
                 <div className="flex shrink-0 items-start justify-between gap-4">

@@ -296,7 +296,7 @@ export default function Index({ customers = {}, filters = {} }) {
                 title="Aktifkan Kembali Customer"
                 message={
                     restoreTarget
-                        ? `Aktifkan kembali ${restoreTarget.name}? Customer bisa login lagi. Akses lama tidak dikembalikan, jadi customer perlu mengajukan ulang.`
+                        ? `Aktifkan kembali ${restoreTarget.name}? Customer bisa login lagi. Akses lama tidak dikembalikan, jadi customer perlu mengajukan akses lagi.`
                         : ''
                 }
                 confirmLabel="Aktifkan Kembali"

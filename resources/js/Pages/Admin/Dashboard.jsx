@@ -205,6 +205,7 @@ export default function Dashboard({
                 <DashboardSection
                     title="Aktivitas terbaru"
                     description="Riwayat permintaan dan pengelolaan akses terbaru."
+                    href="/admin/logs"
                     empty={recentActivities.length === 0}
                     emptyIcon={History}
                     emptyTitle="Belum ada aktivitas."

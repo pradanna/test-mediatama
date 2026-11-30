@@ -75,22 +75,13 @@ export default function VideoCard({ video, onRequestAccess, isTourTarget = false
                                 Tonton
                             </Button>
                         )}
-                        {status === 'none' && (
+                        {(status === 'none' || status === 'rejected' || status === 'expired') && (
                             <Button
                                 variant="warning"
                                 onClick={() => onRequestAccess?.(video)}
                                 className="w-full"
                             >
                                 Ajukan Akses
-                            </Button>
-                        )}
-                        {(status === 'rejected' || status === 'expired') && (
-                            <Button
-                                variant="warning"
-                                onClick={() => onRequestAccess?.(video)}
-                                className="w-full"
-                            >
-                                Ajukan Ulang
                             </Button>
                         )}
                         {status === 'pending' && (

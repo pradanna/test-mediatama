@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { Film, Inbox, KeyRound, LayoutGrid, Menu, Users, X } from 'lucide-react';
+import { Film, History, Inbox, KeyRound, LayoutGrid, Menu, Users, X } from 'lucide-react';
 import Avatar from '../Components/Avatar';
 import BrandLogo from '../Components/BrandLogo';
 import CountBadge from '../Components/CountBadge';
@@ -41,6 +41,7 @@ export default function AdminLayout({ children, actions = null }) {
             items: [
                 { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests, tourId: 'nav-requests' },
                 { label: 'Akses Video', href: '/admin/accesses', icon: KeyRound, tourId: 'nav-accesses' },
+                { label: 'Log Aktivitas', href: '/admin/logs', icon: History, tourId: 'nav-logs' },
             ],
         },
     ];
