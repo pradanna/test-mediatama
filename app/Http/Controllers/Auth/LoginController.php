@@ -35,11 +35,21 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
+        $isAdmin = $request->user()->isAdmin();
+        $intended = $request->session()->pull('url.intended');
+
+        if ($intended !== null) {
+            $path = parse_url($intended, PHP_URL_PATH) ?? '';
+            $matchesRole = $isAdmin
+                ? str_starts_with($path, '/admin')
+                : ! str_starts_with($path, '/admin');
+
+            if ($matchesRole) {
+                return redirect()->to($intended);
+            }
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->route($isAdmin ? 'admin.dashboard' : 'dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse

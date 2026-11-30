@@ -181,4 +181,49 @@ class AuthAndRoleTest extends TestCase
                 ->where('flash.error', null)
             );
     }
+
+    public function test_intended_redirect_only_applies_when_matching_role(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@mediatama.test',
+        ]);
+        $customer = User::factory()->customer()->create([
+            'email' => 'budi@mediatama.test',
+        ]);
+
+        // Admin with customer intended URL -> falls back to /admin
+        $this->withSession(['url.intended' => url('/dashboard')])
+            ->post('/login', [
+                'email' => 'admin@mediatama.test',
+                'password' => 'password',
+            ])
+            ->assertRedirect('/admin');
+        $this->post('/logout');
+
+        // Admin with admin intended URL -> goes to /admin/videos
+        $this->withSession(['url.intended' => url('/admin/videos')])
+            ->post('/login', [
+                'email' => 'admin@mediatama.test',
+                'password' => 'password',
+            ])
+            ->assertRedirect(url('/admin/videos'));
+        $this->post('/logout');
+
+        // Customer with admin intended URL -> falls back to /dashboard
+        $this->withSession(['url.intended' => url('/admin/customers')])
+            ->post('/login', [
+                'email' => 'budi@mediatama.test',
+                'password' => 'password',
+            ])
+            ->assertRedirect('/dashboard');
+        $this->post('/logout');
+
+        // Customer with customer intended URL -> goes to /my-requests
+        $this->withSession(['url.intended' => url('/my-requests')])
+            ->post('/login', [
+                'email' => 'budi@mediatama.test',
+                'password' => 'password',
+            ])
+            ->assertRedirect(url('/my-requests'));
+    }
 }
