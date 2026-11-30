@@ -63,42 +63,13 @@ Route::prefix('admin')
         ]))->name('videos.edit');
         Route::put('/videos/{video}', fn () => back())->name('videos.update');
         Route::delete('/videos/{video}', fn () => back())->name('videos.destroy');
-
-        Route::get('/requests', fn () => Inertia::render('Admin/Requests/Index', [
-            'requests' => ['data' => [], 'links' => []],
-            'filters' => ['status' => 'pending'],
-        ]))->name('requests.index');
-        Route::post('/requests/{videoRequest}/approve', fn () => back())->name('requests.approve');
-        Route::post('/requests/{videoRequest}/reject', fn () => back())->name('requests.reject');
-
-        Route::get('/accesses', fn () => Inertia::render('Admin/Accesses/Index', [
-            'accesses' => ['data' => [], 'links' => []],
-            'customers' => [],
-            'videos' => [],
-        ]))->name('accesses.index');
-        Route::post('/accesses', fn () => back())->name('accesses.store');
-        Route::post('/accesses/{access}/revoke', fn () => back())->name('accesses.revoke');
     });
-
-Route::middleware(['auth', 'role:customer'])->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('Customer/Dashboard', [
-        'videos' => [],
-    ]))->name('dashboard');
-    Route::post('/videos/{video}/request', fn () => back())->name('videos.request');
-    Route::get('/videos/{video}/watch', fn () => Inertia::render('Customer/Watch', [
-        'video' => null,
-        'stream_url' => '',
-        'ends_at' => null,
-        'server_now' => now()->toIso8601String(),
-    ]))->name('videos.watch');
-    Route::get('/my-requests', fn () => Inertia::render('Customer/Requests', [
-        'requests' => ['data' => [], 'links' => []],
-    ]))->name('requests.mine');
-});
 
 Route::get('/videos/{video}/stream', fn () => abort(404))
     ->middleware('auth')
     ->name('videos.stream');
+
+require __DIR__.'/access.php';
 
 if (app()->environment('local')) {
     Route::get('/dev/components', function () {
