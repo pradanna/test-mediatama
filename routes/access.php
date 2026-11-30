@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\VideoRequestController as AdminVideoRequestController;
 use App\Http\Controllers\Customer\VideoRequestController as CustomerVideoRequestController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -8,12 +9,9 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
-        Route::get('/requests', fn () => Inertia::render('Admin/Requests/Index', [
-            'requests' => ['data' => [], 'links' => []],
-            'filters' => ['status' => 'pending'],
-        ]))->name('requests.index');
-        Route::post('/requests/{videoRequest}/approve', fn () => back())->name('requests.approve');
-        Route::post('/requests/{videoRequest}/reject', fn () => back())->name('requests.reject');
+        Route::get('/requests', [AdminVideoRequestController::class, 'index'])->name('requests.index');
+        Route::post('/requests/{videoRequest}/approve', [AdminVideoRequestController::class, 'approve'])->name('requests.approve');
+        Route::post('/requests/{videoRequest}/reject', [AdminVideoRequestController::class, 'reject'])->name('requests.reject');
 
         Route::get('/accesses', fn () => Inertia::render('Admin/Accesses/Index', [
             'accesses' => ['data' => [], 'links' => []],

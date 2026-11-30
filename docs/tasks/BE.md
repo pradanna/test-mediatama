@@ -208,7 +208,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-10] Admin approve / reject request
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-08
 - Yang dikerjakan:
   - `Admin\VideoRequestController`: `index` (filter `?status=pending|approved|rejected|all`, default `pending`, eager load relasi `withTrashed`, paginate 10, `customer`/`video` di props berisi `deleted: bool` sesuai plan §7), `approve`, `reject`.
@@ -219,10 +219,10 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Flash: "Permintaan disetujui." / "Permintaan ditolak."
 - Kontrak: plan §7 Admin requests. Tanggal di props dalam ISO 8601 (`toIso8601String()`).
 - Kriteria selesai:
-  - [ ] Test approve membuat akses dengan rentang yang benar dan request menjadi approved.
-  - [ ] Test validasi `ends_at <= starts_at` dan `ends_at` di masa lalu ditolak.
-  - [ ] Test approve/reject request yang bukan pending ditolak.
-  - [ ] Test filter status.
+  - [x] Test approve membuat akses dengan rentang yang benar dan request menjadi approved.
+  - [x] Test validasi `ends_at <= starts_at` dan `ends_at` di masa lalu ditolak.
+  - [x] Test approve/reject request yang bukan pending ditolak.
+  - [x] Test filter status.
 
 ---
 
