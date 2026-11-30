@@ -15,8 +15,8 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ### BrandLogo
 - File: Components/BrandLogo.jsx
-- Kegunaan: logo kotak merah huruf "M" + teks "Mediatama Video" dan subjudul opsional
-- Props: showSubtitle (boolean, default true), className
+- Kegunaan: logo resmi Penerbit dan Percetakan Mediatama (`/images/logo-mediatama.png`) dengan subjudul opsional
+- Props: showSubtitle (boolean, default false), className, imgClassName (default `'h-9'`)
 - Contoh: `<BrandLogo />`
 
 ### Button

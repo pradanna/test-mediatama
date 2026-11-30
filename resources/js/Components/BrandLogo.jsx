@@ -1,15 +1,14 @@
-export default function BrandLogo({ showSubtitle = true, className = '' }) {
+export default function BrandLogo({ showSubtitle = false, className = '', imgClassName = 'h-9' }) {
     return (
-        <div className={`flex items-center gap-3 ${className}`}>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-red text-lg font-bold text-white">
-                M
-            </div>
-            <div className="leading-tight">
-                <div className="text-base font-bold text-ink">Mediatama Video</div>
-                {showSubtitle && (
-                    <div className="text-xs text-ink-muted">Sistem Perizinan Video</div>
-                )}
-            </div>
+        <div className={`inline-flex flex-col items-start ${className}`}>
+            <img
+                src="/images/logo-mediatama.png"
+                alt="Penerbit dan Percetakan Mediatama"
+                className={`${imgClassName} w-auto rounded-md object-contain`}
+            />
+            {showSubtitle && (
+                <span className="mt-1 text-xs text-ink-muted">Sistem Perizinan Video</span>
+            )}
         </div>
     );
 }
