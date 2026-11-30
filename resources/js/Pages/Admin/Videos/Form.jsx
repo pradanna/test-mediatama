@@ -3,15 +3,17 @@ import { Head, useForm } from '@inertiajs/react';
 import { FileVideo, UploadCloud } from 'lucide-react';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
+import ImageInput from '../../../Components/ImageInput';
 import PageHeader from '../../../Components/PageHeader';
 import TextInput from '../../../Components/TextInput';
 import Textarea from '../../../Components/Textarea';
+import VideoThumbnail from '../../../Components/Video/VideoThumbnail';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatFileSize } from '../../../lib/format';
 
 const ALLOWED_EXTENSIONS = ['mp4', 'webm'];
 
-export default function Form({ video = null, max_size_mb = 50 }) {
+export default function Form({ video = null, max_size_mb = 50, thumbnail_max_size_mb = 2 }) {
     const isEdit = Boolean(video);
     const fileInputRef = useRef(null);
     const [clientFileError, setClientFileError] = useState('');
@@ -21,6 +23,8 @@ export default function Form({ video = null, max_size_mb = 50 }) {
         title: video?.title ?? '',
         description: video?.description ?? '',
         file: null,
+        thumbnail: null,
+        remove_thumbnail: false,
     });
 
     const validateFile = (file) => {
@@ -108,6 +112,40 @@ export default function Form({ video = null, max_size_mb = 50 }) {
                             placeholder="Deskripsi singkat isi video (opsional)"
                             rows={4}
                         />
+
+                        <div className="space-y-3">
+                            <ImageInput
+                                label="Thumbnail (opsional)"
+                                value={data.thumbnail}
+                                currentUrl={video?.thumbnail_url ?? null}
+                                removed={data.remove_thumbnail}
+                                maxSizeMb={thumbnail_max_size_mb}
+                                error={errors.thumbnail}
+                                onChange={(thumbnail) =>
+                                    setData((prev) => ({
+                                        ...prev,
+                                        thumbnail,
+                                        remove_thumbnail: false,
+                                    }))
+                                }
+                                onRemove={() =>
+                                    setData((prev) => ({
+                                        ...prev,
+                                        thumbnail: null,
+                                        remove_thumbnail: true,
+                                    }))
+                                }
+                            />
+
+                            {!data.thumbnail && (!video?.thumbnail_url || data.remove_thumbnail) && (
+                                <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+                                    <VideoThumbnail size="sm" />
+                                    <p className="text-xs text-ink-muted">
+                                        Video ini memakai thumbnail default.
+                                    </p>
+                                </div>
+                            )}
+                        </div>
 
                         <div>
                             <label className="block text-sm font-medium text-ink mb-1.5">

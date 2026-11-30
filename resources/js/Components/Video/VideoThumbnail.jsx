@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { PlayCircle } from 'lucide-react';
 
 const SIZES = {
@@ -17,12 +18,48 @@ const SIZES = {
 
 export default function VideoThumbnail({
     size = 'md',
+    src = null,
+    alt = '',
     onClick = null,
     label = 'Putar video',
     className = '',
 }) {
+    const [imgError, setImgError] = useState(false);
+
+    useEffect(() => {
+        setImgError(false);
+    }, [src]);
+
     const config = SIZES[size] ?? SIZES.md;
-    const baseClasses = `aspect-video shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center ${config.container} ${className}`;
+    const showImage = Boolean(src) && !imgError;
+    const baseClasses = `relative aspect-video shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center ${config.container} ${className}`;
+
+    const content = showImage ? (
+        <>
+            <img
+                src={src}
+                alt={alt || label}
+                loading="lazy"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover"
+            />
+            {onClick && (
+                <span className="absolute inset-0 flex items-center justify-center bg-ink/20 transition-colors group-hover:bg-ink/35">
+                    <PlayCircle
+                        className={`${config.icon} text-white/95 drop-shadow transition-transform group-hover:scale-110`}
+                        aria-hidden="true"
+                    />
+                </span>
+            )}
+        </>
+    ) : (
+        <PlayCircle
+            className={`${config.icon} text-white/90 ${
+                onClick ? 'transition-transform group-hover:scale-110 group-hover:text-white' : ''
+            }`}
+            aria-hidden="true"
+        />
+    );
 
     if (onClick) {
         return (
@@ -32,17 +69,14 @@ export default function VideoThumbnail({
                 aria-label={label}
                 className={`${baseClasses} group cursor-pointer transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2`}
             >
-                <PlayCircle
-                    className={`${config.icon} text-white/90 transition-transform group-hover:scale-110 group-hover:text-white`}
-                    aria-hidden="true"
-                />
+                {content}
             </button>
         );
     }
 
     return (
-        <div className={baseClasses} aria-hidden="true">
-            <PlayCircle className={`${config.icon} text-white/90`} />
+        <div className={baseClasses} aria-hidden={!showImage}>
+            {content}
         </div>
     );
 }

@@ -41,6 +41,8 @@ export default function VideoCard({ video, onRequestAccess, isTourTarget = false
         >
             <VideoThumbnail
                 size="lg"
+                src={video.thumbnail_url}
+                alt={video.title}
                 onClick={isActive ? handleWatch : null}
                 label={isActive ? `Tonton ${video.title}` : undefined}
             />

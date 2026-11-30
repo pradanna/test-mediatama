@@ -239,7 +239,11 @@ export default function Dashboard({
                                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-canvas text-xs font-semibold text-ink-muted">
                                         {index + 1}
                                     </span>
-                                    <VideoThumbnail size="sm" />
+                                    <VideoThumbnail
+                                        size="sm"
+                                        src={video.thumbnail_url}
+                                        alt={video.title}
+                                    />
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-semibold text-ink">
                                             {video.title}

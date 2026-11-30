@@ -95,6 +95,8 @@ export default function Index({ videos = {} }) {
                                 <div className="flex min-w-0 items-center gap-4">
                                     <VideoThumbnail
                                         size="sm"
+                                        src={video.thumbnail_url}
+                                        alt={video.title}
                                         onClick={() => setPreviewVideo(video)}
                                         label={`Putar pratinjau ${video.title}`}
                                     />
