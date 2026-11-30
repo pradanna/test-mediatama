@@ -309,3 +309,20 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Checklist verifikasi: login, upload video sebesar batas, tonton + seek, akses kedaluwarsa → 403.
 - Kriteria selesai:
   - [ ] User berhasil deploy dengan mengikuti dokumen ini.
+
+---
+
+### [BE-16] Filter akses per customer
+- Milestone: M3
+- Lane: **B**
+- Status: DONE
+- Bergantung pada: BE-11
+- Konteks: menu admin dikelompokkan, dan daftar customer mendapat aksi "Lihat akses" yang membuka halaman Akses terfilter (plan §7 + changelog 30 Nov).
+- Yang dikerjakan:
+  - `Admin\VideoAccessController@index` menerima query opsional `?customer=<id>`. Jika diisi, hanya akses milik user itu yang ditampilkan (cari dengan `withTrashed`, dan id yang bukan customer/tidak ada → abaikan filter).
+  - Props tambahan: `filters.customer` (int|null) dan `filtered_customer` (`{id, name, deleted}` atau null).
+  - Paginasi mempertahankan query (`withQueryString()`).
+- Kriteria selesai:
+  - [x] Test: filter hanya menampilkan akses customer tersebut; tanpa filter tetap menampilkan semua.
+  - [x] Test: customer yang sudah di-soft-delete tetap bisa difilter (`filtered_customer.deleted = true`).
+  - [x] Test: id tidak valid → props `filters.customer = null`, semua akses tampil.

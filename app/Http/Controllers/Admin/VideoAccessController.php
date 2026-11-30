@@ -10,6 +10,7 @@ use App\Models\Video;
 use App\Models\VideoAccess;
 use App\Models\VideoRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -17,11 +18,32 @@ use Inertia\Response;
 
 class VideoAccessController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $accesses = VideoAccess::query()
+        $filteredCustomer = null;
+        $customerId = $request->integer('customer');
+
+        if ($customerId > 0) {
+            $customer = User::withTrashed()->customers()->find($customerId);
+
+            if ($customer !== null) {
+                $filteredCustomer = [
+                    'id' => $customer->id,
+                    'name' => $customer->name,
+                    'deleted' => (bool) $customer->trashed(),
+                ];
+            }
+        }
+
+        $query = VideoAccess::query()
             ->with(['user', 'video'])
-            ->latest('id')
+            ->latest('id');
+
+        if ($filteredCustomer !== null) {
+            $query->where('user_id', $filteredCustomer['id']);
+        }
+
+        $accesses = $query
             ->paginate(10)
             ->withQueryString()
             ->through(fn (VideoAccess $access): array => [
@@ -54,6 +76,10 @@ class VideoAccessController extends Controller
             'accesses' => $accesses,
             'customers' => $customers,
             'videos' => $videos,
+            'filters' => [
+                'customer' => $filteredCustomer['id'] ?? null,
+            ],
+            'filtered_customer' => $filteredCustomer,
         ]);
     }
 

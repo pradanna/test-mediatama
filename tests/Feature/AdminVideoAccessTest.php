@@ -201,6 +201,90 @@ class AdminVideoAccessTest extends TestCase
                 ->where('customers.0.id', $customer->id)
                 ->has('videos', 1)
                 ->where('videos.0.id', $video->id)
+                ->where('filters.customer', null)
+                ->where('filtered_customer', null)
+            );
+    }
+
+    public function test_index_filters_accesses_by_customer_including_soft_deleted(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customerA = User::factory()->customer()->create(['name' => 'Andi']);
+        $customerB = User::factory()->customer()->create(['name' => 'Budi']);
+        $video = Video::factory()->create(['uploaded_by' => $admin->id]);
+
+        VideoAccess::factory()->create([
+            'user_id' => $customerA->id,
+            'video_id' => $video->id,
+            'granted_by' => $admin->id,
+        ]);
+        VideoAccess::factory()->create([
+            'user_id' => $customerB->id,
+            'video_id' => $video->id,
+            'granted_by' => $admin->id,
+        ]);
+
+        // Filter by active customer A
+        $this->actingAs($admin)
+            ->get(route('admin.accesses.index', ['customer' => $customerA->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Accesses/Index', false)
+                ->has('accesses.data', 1)
+                ->where('accesses.data.0.customer.id', $customerA->id)
+                ->where('filters.customer', $customerA->id)
+                ->where('filtered_customer.id', $customerA->id)
+                ->where('filtered_customer.name', 'Andi')
+                ->where('filtered_customer.deleted', false)
+            );
+
+        // Soft delete customer B and filter by customer B
+        $customerB->delete();
+
+        $this->actingAs($admin)
+            ->get(route('admin.accesses.index', ['customer' => $customerB->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Accesses/Index', false)
+                ->has('accesses.data', 1)
+                ->where('accesses.data.0.customer.id', $customerB->id)
+                ->where('filters.customer', $customerB->id)
+                ->where('filtered_customer.id', $customerB->id)
+                ->where('filtered_customer.name', 'Budi')
+                ->where('filtered_customer.deleted', true)
+            );
+    }
+
+    public function test_index_ignores_invalid_or_non_customer_filter_id(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->customer()->create();
+        $video = Video::factory()->create(['uploaded_by' => $admin->id]);
+
+        VideoAccess::factory()->create([
+            'user_id' => $customer->id,
+            'video_id' => $video->id,
+            'granted_by' => $admin->id,
+        ]);
+
+        // Non-existent ID
+        $this->actingAs($admin)
+            ->get(route('admin.accesses.index', ['customer' => 99999]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('accesses.data', 1)
+                ->where('filters.customer', null)
+                ->where('filtered_customer', null)
+            );
+
+        // Admin user ID (not a customer)
+        $this->actingAs($admin)
+            ->get(route('admin.accesses.index', ['customer' => $admin->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('accesses.data', 1)
+                ->where('filters.customer', null)
+                ->where('filtered_customer', null)
             );
     }
 }
