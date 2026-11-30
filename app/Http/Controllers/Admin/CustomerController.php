@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCustomerRequest;
+use App\Http\Requests\Admin\UpdateCustomerRequest;
+use App\Models\User;
+use App\Services\VideoAccessService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class CustomerController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = (string) $request->query('search', '');
+
+        $customers = User::customers()
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn (User $customer): array => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'phone' => $customer->phone,
+                'created_at' => $customer->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('Admin/Customers/Index', [
+            'customers' => $customers,
+            'filters' => [
+                'search' => $search,
+            ],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Admin/Customers/Form', [
+            'customer' => null,
+        ]);
+    }
+
+    public function store(StoreCustomerRequest $request): RedirectResponse
+    {
+        User::create([
+            'name' => $request->validated('name'),
+            'email' => $request->validated('email'),
+            'phone' => $request->validated('phone'),
+            'password' => $request->validated('password'),
+            'role' => UserRole::Customer,
+        ]);
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', 'Customer berhasil ditambahkan.');
+    }
+
+    public function edit(User $customer): Response
+    {
+        $this->ensureCustomer($customer);
+
+        return Inertia::render('Admin/Customers/Form', [
+            'customer' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'phone' => $customer->phone,
+            ],
+        ]);
+    }
+
+    public function update(UpdateCustomerRequest $request, User $customer): RedirectResponse
+    {
+        $this->ensureCustomer($customer);
+
+        $data = [
+            'name' => $request->validated('name'),
+            'email' => $request->validated('email'),
+            'phone' => $request->validated('phone'),
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = $request->validated('password');
+        }
+
+        $customer->update($data);
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', 'Customer berhasil diperbarui.');
+    }
+
+    public function destroy(User $customer, VideoAccessService $videoAccessService): RedirectResponse
+    {
+        $this->ensureCustomer($customer);
+
+        DB::transaction(function () use ($customer, $videoAccessService): void {
+            $videoAccessService->closeOpenAccessFor($customer, 'Customer dihapus oleh admin.');
+            $customer->delete();
+        });
+
+        return redirect()->route('admin.customers.index')
+            ->with('success', 'Customer berhasil dihapus.');
+    }
+
+    private function ensureCustomer(User $customer): void
+    {
+        abort_unless($customer->isCustomer(), 404);
+    }
+}

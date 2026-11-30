@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
@@ -32,15 +33,7 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
 
-        Route::get('/customers', fn () => Inertia::render('Admin/Customers/Index', [
-            'customers' => ['data' => [], 'links' => []],
-            'filters' => ['search' => ''],
-        ]))->name('customers.index');
-        Route::get('/customers/create', fn () => Inertia::render('Admin/Customers/Form', ['customer' => null]))->name('customers.create');
-        Route::post('/customers', fn () => back())->name('customers.store');
-        Route::get('/customers/{customer}/edit', fn () => Inertia::render('Admin/Customers/Form', ['customer' => null]))->name('customers.edit');
-        Route::put('/customers/{customer}', fn () => back())->name('customers.update');
-        Route::delete('/customers/{customer}', fn () => back())->name('customers.destroy');
+        Route::resource('customers', CustomerController::class)->except(['show']);
 
         Route::resource('videos', VideoController::class)->except(['show']);
     });

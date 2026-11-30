@@ -129,7 +129,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-06] CRUD customer
 - Milestone: M2
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-03, BE-08
 - Yang dikerjakan:
   - `Admin\CustomerController` (resource tanpa `show`). Query hanya user role `customer`. Route model binding `{customer}` → `User`, dan role non-customer → 404.
@@ -141,11 +141,11 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Flash: "Customer berhasil ditambahkan/diperbarui/dihapus."
 - Kontrak: plan §7 Admin customers.
 - Kriteria selesai:
-  - [ ] Test create/update/delete + validasi email duplikat.
-  - [ ] Test update tanpa password tidak mengubah password.
-  - [ ] Test search memfilter hasil.
-  - [ ] Test akun admin tidak bisa diedit/dihapus lewat route customer (404).
-  - [ ] Test hapus: customer ter-soft-delete (`assertSoftDeleted`), aksesnya dicabut, request pending-nya menjadi rejected, tidak muncul di index, dan email-nya tidak bisa dipakai customer baru.
+  - [x] Test create/update/delete + validasi email duplikat.
+  - [x] Test update tanpa password tidak mengubah password.
+  - [x] Test search memfilter hasil.
+  - [x] Test akun admin tidak bisa diedit/dihapus lewat route customer (404).
+  - [x] Test hapus: customer ter-soft-delete (`assertSoftDeleted`), aksesnya dicabut, request pending-nya menjadi rejected, tidak muncul di index, dan email-nya tidak bisa dipakai customer baru.
 
 ---
 
