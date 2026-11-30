@@ -47,6 +47,18 @@ Aturan:
 - Konteks: ini soal test Web Developer Mediatama. User tidak ingin membahas target tanggal, jadi milestone ditulis tanpa jadwal.
 - Kondisi awal repo: skeleton Laravel, belum ada git repo.
 
+## Checklist review PM (setiap task selesai)
+- Kriteria selesai benar-benar terpenuhi: jalankan sendiri `php artisan test`, `npm run build`, dan cek perilakunya.
+- Commit hanya berisi file milik agent tersebut (BE/FE berbagi folder yang sama).
+- FE: **component-first**. Page hanya menyusun komponen, katalog `resources/js/Components/README.md` dan showcase `/dev/components` diperbarui, tidak ada markup/class generik yang diduplikasi di page.
+- Kontrak plan §7 tidak diubah diam-diam.
+
+## Aturan git (dari user)
+- Remote: `origin` = github.com/pradanna/test-mediatama. Branch: `main` (bawaan) dan `develop`.
+- Agent BE/FE hanya commit di `develop`. Agent **tidak pernah push**, tidak merge ke `main`, dan tidak membuat branch lain.
+- Yang di-push hanya `develop`, dan push dilakukan user. `main` diperbarui user sendiri lewat Pull Request/merge di GitHub (`develop` → `main`), lalu di-pull. Saya (PM) juga tidak push.
+- Sebelum link dikirim ke Mediatama, ingatkan user bahwa `main` di GitHub harus sudah berisi versi final (karena link repo menampilkan `main`).
+
 ## Pembagian tanggung jawab
 - **BE agent**: migration, model, seeder/factory, controller, validasi (Form Request), route, auth/policy, Inertia props, test fitur (PHPUnit/Pest).
 - **FE agent**: Vue pages/components di `resources/js`, layout, form + tampilan error validasi, styling Tailwind, navigasi Inertia.

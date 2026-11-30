@@ -54,7 +54,7 @@ Tanpa target tanggal. Kerjakan berurutan. Sebuah milestone dianggap selesai jika
 - Halaman tonton memutar video, menampilkan hitung mundur, lalu berhenti dan redirect saat waktu habis.
 - Riwayat request customer tampil.
 - Alur end-to-end brief (5.c a–e) lulus uji manual: buat customer & video → request → approve dengan rentang waktu → tonton → waktu habis → request ulang.
-- `README.md` lengkap, `database/database.sql` ter-update, repo ter-push ke GitHub (public).
+- `README.md` lengkap, `database/database.sql` ter-update, semua ter-commit di `develop`. Setelah itu user push `develop`, lalu menggabungkannya ke `main` lewat Pull Request di GitHub sebelum link dikirim ke Mediatama.
 
 ## M5 — Deploy Shared Hosting (opsional)
 **Tujuan:** aplikasi berjalan di shared hosting user.

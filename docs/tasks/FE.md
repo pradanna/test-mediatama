@@ -9,7 +9,8 @@
 6. Navigasi & form memakai `@inertiajs/react` (`Link`, `router`, `useForm`, `usePage`). URL ditulis literal sesuai plan §7.
 7. Sebelum BE menyelesaikan suatu halaman, boleh bekerja dengan props dari stub BE-03 atau data dummy **di dalam file page** (hapus setelah props asli tersedia).
 8. **Component-first** (wajib, lihat bagian [Aturan Component-First](#aturan-component-first)): sebelum membuat UI apa pun, cek dulu katalog `resources/js/Components/README.md`. Jika komponennya sudah ada, pakai. Jika belum ada, **buat komponennya dulu** dan daftarkan di katalog, baru dipakai di halaman.
-9. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`.
+9. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`. **Commit hanya file milik FE**: jangan `git add -A` / `git add .`. Tambahkan per path (`git add resources/js resources/css docs/tasks/FE.md ...`) dan cek `git status` sebelum commit. Agent BE bekerja di folder yang sama secara paralel.
+   **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
 
 ---
 

@@ -7,7 +7,8 @@
 4. Bagian frontend (`resources/js/**`, `vite.config.js`, `package.json`) adalah milik **agent FE**. Jangan diubah. Pengecualian: `resources/views/app.blade.php` juga milik FE.
 5. Validasi memakai **Form Request**. Pesan error dalam **Bahasa Indonesia** (lewat `messages()`/`attributes()` di Form Request).
 6. Setiap tugas yang menambah perilaku wajib disertai **feature test** (PHPUnit, database test pakai `RefreshDatabase`). Jalankan `php artisan test` sebelum menyatakan selesai.
-7. Setelah selesai: centang kriteria selesai, ubah `Status` menjadi `DONE`, lalu buat satu commit dengan format `BE-xx: <judul>`.
+7. Setelah selesai: centang kriteria selesai, ubah `Status` menjadi `DONE`, lalu buat satu commit dengan format `BE-xx: <judul>`. **Commit hanya file milik BE**: jangan `git add -A` / `git add .`. Tambahkan per path (`git add app database routes config tests bootstrap docs/tasks/BE.md docs/milestones.md ...`) dan cek `git status` sebelum commit. Agent FE bekerja di folder yang sama secara paralel.
+   **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
 8. **Dilarang memakai symlink** dalam bentuk apa pun (shared hosting tidak mendukungnya): jangan menjalankan `php artisan storage:link`, dan jangan memakai disk `public` untuk file yang di-upload. Semua file upload dilayani lewat controller.
 
 ---
@@ -262,11 +263,11 @@
   - `README.md` (Bahasa Indonesia): deskripsi, fitur per role, stack, diagram/daftar 4 tabel, cara install (clone, `composer install`, `npm install && npm run build`, `.env`, `key:generate`, **opsi A** `migrate --seed` / **opsi B** import `database/database.sql`), akun demo, alur penggunaan sesuai brief 5.c, dan catatan konfigurasi `VIDEO_MAX_SIZE_MB` + `upload_max_filesize`/`post_max_size`.
   - `database/database.sql`: `mysqldump` dari `migrate:fresh --seed` (struktur + data, tanpa `DEFINER`).
   - Jalankan `php artisan test` (semua lulus) dan `npm run build` (sukses).
-  - Push ke repo GitHub public (URL repo diberikan user; **jangan** membuat repo atau push tanpa konfirmasi user).
+  - Commit semua hasil ke `develop`. **Jangan push dan jangan merge ke `main`.** Laporkan ke PM bahwa `develop` siap. User yang push `develop` ke `origin` (`github.com/pradanna/test-mediatama`) dan menggabungkannya ke `main` lewat GitHub.
 - Kriteria selesai:
   - [ ] Clone bersih + ikuti README → aplikasi jalan.
   - [ ] Import `database.sql` ke DB kosong → login akun demo berhasil.
-  - [ ] Repo ter-push, tidak ada `.env` / `vendor` / `node_modules` / file video di repo.
+  - [ ] Semua hasil ter-commit di `develop`, dan tidak ada `.env` / `vendor` / `node_modules` / file video yang ter-track (`git ls-files`).
 
 ---
 
