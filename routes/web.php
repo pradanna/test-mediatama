@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,16 +29,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
-        Route::get('/', function () {
-            return Inertia::render('Admin/Dashboard', [
-                'stats' => [
-                    'customers' => 0,
-                    'videos' => 0,
-                    'pending_requests' => 0,
-                    'active_accesses' => 0,
-                ],
-            ]);
-        })->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('/customers', fn () => Inertia::render('Admin/Customers/Index', [
             'customers' => ['data' => [], 'links' => []],
