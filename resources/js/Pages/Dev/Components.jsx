@@ -21,6 +21,7 @@ import StatCard from '../../Components/StatCard';
 import StatusBadge from '../../Components/StatusBadge';
 import TextInput from '../../Components/TextInput';
 import Textarea from '../../Components/Textarea';
+import VideoThumbnail from '../../Components/Video/VideoThumbnail';
 import { formatDate, formatDateTime, formatFileSize, initials } from '../../lib/format';
 
 const DUMMY_LINKS = [
@@ -268,6 +269,31 @@ export default function Components() {
                                 title="Belum ada video"
                                 description="Video yang diunggah admin akan muncul di halaman ini."
                                 action={<Button variant="primary">Tambah Video</Button>}
+                            />
+                        </div>
+                    </div>
+                </Card>
+
+                <Card title="VideoThumbnail" description="Placeholder thumbnail video gradien navy dengan ukuran sm, md, lg dan opsi klik.">
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-end gap-4">
+                            <div>
+                                <p className="mb-1.5 text-xs text-ink-muted">sm (96px)</p>
+                                <VideoThumbnail size="sm" />
+                            </div>
+                            <div>
+                                <p className="mb-1.5 text-xs text-ink-muted">md (176px, klik)</p>
+                                <VideoThumbnail
+                                    size="md"
+                                    onClick={() => setDemoFlash({ success: 'Thumbnail video diklik!' })}
+                                />
+                            </div>
+                        </div>
+                        <div className="max-w-xs">
+                            <p className="mb-1.5 text-xs text-ink-muted">lg (full width container)</p>
+                            <VideoThumbnail
+                                size="lg"
+                                onClick={() => setDemoFlash({ success: 'Thumbnail besar diklik!' })}
                             />
                         </div>
                     </div>

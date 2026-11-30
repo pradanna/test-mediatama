@@ -133,6 +133,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: id, label, error, hint, required, rows, className, textareaClassName, ...rest
 - Contoh: `<Textarea label="Deskripsi" value={data.description} onChange={...} rows={4} />`
 
+### VideoThumbnail
+- File: Components/Video/VideoThumbnail.jsx
+- Kegunaan: placeholder thumbnail video gradien navy dengan ikon `PlayCircle` putih di tengah
+- Props: size (`sm` | `md` | `lg`, default `md`), onClick (opsional), label (default `'Putar video'`), className
+- Contoh: `<VideoThumbnail size="sm" onClick={() => openPreview(video)} />`
+
 ---
 
 ## Helper (`resources/js/lib/`)
