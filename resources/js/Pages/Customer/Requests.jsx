@@ -1,15 +1,62 @@
+import { useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
-import { Inbox } from 'lucide-react';
+import { Inbox, Search } from 'lucide-react';
 import Button from '../../Components/Button';
 import DeletedLabel from '../../Components/DeletedLabel';
 import EmptyState from '../../Components/EmptyState';
 import PageHeader from '../../Components/PageHeader';
+import PillTabs from '../../Components/PillTabs';
 import ResponsiveDataView from '../../Components/ResponsiveDataView';
+import SearchInput from '../../Components/SearchInput';
 import StatusBadge from '../../Components/StatusBadge';
 import CustomerLayout from '../../Layouts/CustomerLayout';
 import { formatDateTime } from '../../lib/format';
 
+const STATUS_TABS = [
+    { value: 'all', label: 'Semua' },
+    { value: 'pending', label: 'Menunggu' },
+    { value: 'approved', label: 'Disetujui' },
+    { value: 'rejected', label: 'Ditolak' },
+];
+
 export default function Requests({ requests = {} }) {
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [search, setSearch] = useState('');
+
+    const hasActiveFilter = statusFilter !== 'all' || search.trim() !== '';
+
+    const activePaginator = useMemo(() => {
+        if (!hasActiveFilter) {
+            return requests;
+        }
+
+        const query = search.trim().toLowerCase();
+        const filtered = (requests?.data ?? []).filter((item) => {
+            if (statusFilter !== 'all' && item.status !== statusFilter) {
+                return false;
+            }
+            if (!query) {
+                return true;
+            }
+            const title = (item.video?.title ?? '').toLowerCase();
+            const message = (item.message ?? '').toLowerCase();
+            const note = (item.admin_note ?? '').toLowerCase();
+            return title.includes(query) || message.includes(query) || note.includes(query);
+        });
+
+        return {
+            ...requests,
+            data: filtered,
+            current_page: 1,
+            last_page: 1,
+            from: filtered.length > 0 ? 1 : 0,
+            to: filtered.length,
+            total: filtered.length,
+            next_page_url: null,
+            links: [],
+        };
+    }, [requests, hasActiveFilter, statusFilter, search]);
+
     const columns = [
         {
             key: 'video',
@@ -78,19 +125,52 @@ export default function Requests({ requests = {} }) {
                 subtitle="Riwayat pengajuan izin menonton video Anda."
             />
 
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <PillTabs
+                    items={STATUS_TABS}
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    aria-label="Filter status permintaan"
+                />
+
+                <SearchInput
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Cari judul video atau pesan..."
+                    className="w-full sm:max-w-xs"
+                />
+            </div>
+
             <ResponsiveDataView
-                paginator={requests}
+                paginator={activePaginator}
                 propName="requests"
+                resetKey={`${statusFilter}-${search}`}
                 columns={columns}
                 empty={
                     <EmptyState
-                        icon={Inbox}
-                        title="Belum ada permintaan"
-                        description="Anda belum pernah mengajukan izin menonton video."
+                        icon={hasActiveFilter ? Search : Inbox}
+                        title={hasActiveFilter ? 'Permintaan tidak ditemukan' : 'Belum ada permintaan'}
+                        description={
+                            hasActiveFilter
+                                ? 'Tidak ada permintaan yang cocok dengan filter atau pencarian Anda.'
+                                : 'Anda belum pernah mengajukan izin menonton video.'
+                        }
                         action={
-                            <Button variant="primary" href="/dashboard">
-                                Lihat Video
-                            </Button>
+                            hasActiveFilter ? (
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setStatusFilter('all');
+                                        setSearch('');
+                                    }}
+                                >
+                                    Reset Filter
+                                </Button>
+                            ) : (
+                                <Button variant="primary" href="/dashboard">
+                                    Lihat Video
+                                </Button>
+                            )
                         }
                     />
                 }

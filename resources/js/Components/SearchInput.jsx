@@ -4,19 +4,30 @@ import { Search, X } from 'lucide-react';
 
 export default function SearchInput({
     initialValue = '',
+    value: controlledValue,
+    onChange,
     paramName = 'search',
     placeholder = 'Cari...',
     routeUrl,
     className = '',
 }) {
-    const [value, setValue] = useState(initialValue ?? '');
+    const isControlled = typeof onChange === 'function';
+    const [internalValue, setInternalValue] = useState(initialValue ?? '');
     const isFirstRender = useRef(true);
 
-    useEffect(() => {
-        setValue(initialValue ?? '');
-    }, [initialValue]);
+    const value = isControlled ? (controlledValue ?? '') : internalValue;
 
     useEffect(() => {
+        if (!isControlled) {
+            setInternalValue(initialValue ?? '');
+        }
+    }, [initialValue, isControlled]);
+
+    useEffect(() => {
+        if (isControlled) {
+            return undefined;
+        }
+
         if (isFirstRender.current) {
             isFirstRender.current = false;
             return undefined;
@@ -24,7 +35,7 @@ export default function SearchInput({
 
         const timer = setTimeout(() => {
             const targetUrl = routeUrl ?? window.location.pathname;
-            const query = value.trim() ? { [paramName]: value.trim() } : {};
+            const query = internalValue.trim() ? { [paramName]: internalValue.trim() } : {};
 
             router.get(targetUrl, query, {
                 preserveState: true,
@@ -33,7 +44,15 @@ export default function SearchInput({
         }, 300);
 
         return () => clearTimeout(timer);
-    }, [value, paramName, routeUrl]);
+    }, [internalValue, paramName, routeUrl, isControlled]);
+
+    const handleChange = (nextValue) => {
+        if (isControlled) {
+            onChange(nextValue);
+        } else {
+            setInternalValue(nextValue);
+        }
+    };
 
     return (
         <div className={`relative ${className}`}>
@@ -44,14 +63,14 @@ export default function SearchInput({
             <input
                 type="text"
                 value={value}
-                onChange={(event) => setValue(event.target.value)}
+                onChange={(event) => handleChange(event.target.value)}
                 placeholder={placeholder}
                 className="h-11 w-full rounded-xl border border-line bg-surface pl-10 pr-9 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
             />
             {value && (
                 <button
                     type="button"
-                    onClick={() => setValue('')}
+                    onClick={() => handleChange('')}
                     aria-label="Hapus pencarian"
                     className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-ink-faint hover:bg-canvas hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer"
                 >
