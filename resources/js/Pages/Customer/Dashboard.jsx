@@ -90,7 +90,7 @@ export default function Dashboard({ videos = [] }) {
                 />
 
                 {videos.length > 0 && (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
                         <div data-tour="catalog-filter" className="inline-block">
                             <PillTabs
                                 items={filterItems}
