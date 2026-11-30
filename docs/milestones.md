@@ -6,10 +6,10 @@ Tanpa target tanggal. Kerjakan berurutan. Sebuah milestone dianggap selesai jika
 | # | Milestone | BE | FE | Status |
 |---|---|---|---|---|
 | M0 | Setup | BE-01 | FE-01 | ✅ |
-| M1 | Auth & Role | BE-02, BE-03, BE-04 | FE-02, FE-03 | ☐ |
-| M2 | Admin CRUD Customer & Video | BE-05, BE-06, BE-07 | FE-04, FE-05, FE-06 | ☐ |
-| M3 | Alur Akses & Stream | BE-08, BE-09, BE-10, BE-11, BE-12 | FE-07, FE-08 | ☐ |
-| M4 | Halaman Customer & Finishing | BE-13, BE-14 | FE-09, FE-10, FE-11 | ☐ |
+| M1 | Auth & Role | BE-02, BE-03, BE-04 | FE-02, FE-03 | ✅ |
+| M2 | Admin CRUD Customer & Video | BE-05, BE-06, BE-07 | FE-04, FE-05, FE-06 | ✅ |
+| M3 | Alur Akses & Stream | BE-08, BE-09, BE-10, BE-11, BE-12, BE-16 | FE-07, FE-08, FE-12, FE-13, FE-14, FE-15 | ☐ |
+| M4 | Halaman Customer & Finishing | BE-13, BE-14, BE-17 | FE-09, FE-10, FE-11 | ☐ |
 | M5 | Deploy Shared Hosting (opsional) | BE-15 | — | ☐ |
 
 > Semua task BE dan FE sudah lengkap. Aturan desain ada di bagian "Aturan Desain" pada [tasks/FE.md](tasks/FE.md).

@@ -282,6 +282,8 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 - Bergantung pada: semua tugas BE & FE M0–M4 selesai
 - Yang dikerjakan:
   - `README.md` (Bahasa Indonesia): deskripsi, fitur per role, stack, diagram/daftar 4 tabel, cara install (clone, `composer install`, `npm install && npm run build`, `.env`, `key:generate`, **opsi A** `migrate --seed` / **opsi B** import `database/database.sql`), akun demo, alur penggunaan sesuai brief 5.c, dan catatan konfigurasi `VIDEO_MAX_SIZE_MB` + `upload_max_filesize`/`post_max_size`.
+  - **Bertahap:** bagian README boleh dikerjakan lebih dulu (commit `BE-14: README`). Dump SQL, penghapusan halaman dev, dan cek akhir dikerjakan setelah semua task FE DONE.
+  - Hapus route `/dev/components` dari `routes/web.php` dan file `resources/js/Pages/Dev/Components.jsx` (pengecualian izin menyentuh file FE, disetujui PM). Pastikan `npm run build` tetap sukses.
   - `database/database.sql`: `mysqldump` dari `migrate:fresh --seed` (struktur + data, tanpa `DEFINER`).
   - Jalankan `php artisan test` (semua lulus) dan `npm run build` (sukses).
   - Commit semua hasil ke `develop`. **Jangan push dan jangan merge ke `main`.** Laporkan ke PM bahwa `develop` siap. User yang push `develop` ke `origin` (`github.com/pradanna/test-mediatama`) dan menggabungkannya ke `main` lewat GitHub.
@@ -326,3 +328,24 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - [x] Test: filter hanya menampilkan akses customer tersebut; tanpa filter tetap menampilkan semua.
   - [x] Test: customer yang sudah di-soft-delete tetap bisa difilter (`filtered_customer.deleted = true`).
   - [x] Test: id tidak valid → props `filters.customer = null`, semua akses tampil.
+
+---
+
+### [BE-17] Test end-to-end alur brief + perapian pesan
+- Milestone: M4
+- Lane: **B**
+- Status: TODO
+- Bergantung pada: BE-13, BE-16
+- Konteks: memastikan alur brief 5.c (a–e) berjalan utuh dalam satu skenario, sebagai bukti untuk reviewer.
+- Yang dikerjakan:
+  - `tests/Feature/BriefFlowTest.php`, satu test berurutan dengan `travelTo`:
+    1. Admin login → membuat customer (POST `admin.customers.store`) dan meng-upload video (`Storage::fake`).
+    2. Customer login → dashboard menunjukkan `access_status = none` → POST `videos.request` → status `pending`.
+    3. Admin approve dengan `starts_at = now+1 jam`, `ends_at = now+3 jam` → status customer `scheduled`, dan stream 403.
+    4. `travelTo(+2 jam)` → status `active`, halaman watch 200, stream 200 + Range 206.
+    5. `travelTo(+4 jam)` → status `expired`, watch redirect ke dashboard, stream 403.
+    6. Customer request ulang → `pending` lagi → admin reject → `rejected` → customer bisa request lagi.
+  - Perapian pesan validasi tanggal (`ApproveRequest`, `GrantAccessRequest`): `ends_at.after` untuk `after:now` harus berbunyi "Waktu selesai harus setelah waktu sekarang.", dan untuk `after:starts_at` "Waktu selesai harus setelah waktu mulai." (pisahkan rule menjadi dua `after` atau gunakan closure/`Rule`, dan pastikan tidak ada kata bahasa Inggris "now" di pesan).
+- Kriteria selesai:
+  - [ ] `php artisan test --filter=BriefFlowTest` lulus.
+  - [ ] Test pesan validasi bahasa Indonesia untuk kedua kasus.

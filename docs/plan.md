@@ -173,7 +173,7 @@ flash: { success: string|null, error: string|null }
 | GET | `/admin/requests` | `admin.requests.index` | `Admin/Requests/Index` — `requests` (paginated: id, customer{id,name,deleted}, video{id,title,deleted}, status, message, admin_note, created_at, reviewed_at), `filters.status` (default `pending`) |
 | POST | `/admin/requests/{videoRequest}/approve` | `admin.requests.approve` | `{starts_at, ends_at, admin_note?}` |
 | POST | `/admin/requests/{videoRequest}/reject` | `admin.requests.reject` | `{admin_note?}` |
-| GET | `/admin/accesses` | `admin.accesses.index` | `Admin/Accesses/Index` — `accesses` (paginated: id, customer{id,name,deleted}, video{id,title,deleted}, starts_at, ends_at, revoked_at, status), `customers` & `videos` (id+nama untuk form grant) |
+| GET | `/admin/accesses` | `admin.accesses.index` | `Admin/Accesses/Index` — `accesses` (paginated: id, customer{id,name,deleted}, video{id,title,deleted}, starts_at, ends_at, revoked_at, status), `customers` & `videos` (id+nama untuk form grant), `filters.customer` (id atau null), `filtered_customer` ({id,name,deleted} atau null). Query opsional `?customer=<id>` memfilter akses milik satu customer (termasuk customer terhapus). |
 | POST | `/admin/accesses` | `admin.accesses.store` | `{user_id, video_id, starts_at, ends_at}` |
 | POST | `/admin/accesses/{access}/revoke` | `admin.accesses.revoke` | |
 
@@ -222,3 +222,4 @@ Format tanggal di props: ISO 8601 dengan offset timezone (`2026-11-30T20:00:00+0
 - 30 Nov 2026 — §7: ditambahkan bentuk props paginated (klarifikasi, tidak mengubah route). Arah desain FE ditetapkan di `tasks/FE.md` (layout ala referensi dashboard "Jurnal", warna merah & biru navy dari website Mediatama).
 - 30 Nov 2026 — **Soft delete** untuk `users` & `videos` (§5, §6 no. 8, 10, 12; props `deleted` di §7). Relasi `video_accesses` ↔ `video_requests` diperjelas di §5. `video_views` dinyatakan di luar scope.
 - 30 Nov 2026 — §2: larangan symlink dibuat eksplisit (shared hosting tidak mendukung symlink).
+- 30 Nov 2026 — Menu admin dikelompokkan: Dashboard / **MASTER DATA** (Customer, Video) / **PERIZINAN** (Permintaan, Akses Video). Halaman Akses tetap ada. §7: `admin.accesses.index` menerima filter `?customer=<id>` (+ props `filters.customer`, `filtered_customer`), dan daftar customer mendapat aksi "Lihat akses" ke halaman itu.
