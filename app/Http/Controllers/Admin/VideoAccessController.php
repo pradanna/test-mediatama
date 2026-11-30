@@ -11,7 +11,6 @@ use App\Models\VideoAccess;
 use App\Models\VideoRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,11 +26,7 @@ class VideoAccessController extends Controller
             $customer = User::withTrashed()->customers()->find($customerId);
 
             if ($customer !== null) {
-                $filteredCustomer = [
-                    'id' => $customer->id,
-                    'name' => $customer->name,
-                    'deleted' => (bool) $customer->trashed(),
-                ];
+                $filteredCustomer = $customer->toSummary();
             }
         }
 
@@ -48,16 +43,8 @@ class VideoAccessController extends Controller
             ->withQueryString()
             ->through(fn (VideoAccess $access): array => [
                 'id' => $access->id,
-                'customer' => [
-                    'id' => $access->user?->id,
-                    'name' => $access->user?->name,
-                    'deleted' => (bool) $access->user?->trashed(),
-                ],
-                'video' => [
-                    'id' => $access->video?->id,
-                    'title' => $access->video?->title,
-                    'deleted' => (bool) $access->video?->trashed(),
-                ],
+                'customer' => User::summaryFor($access->user),
+                'video' => Video::summaryFor($access->video),
                 'starts_at' => $access->starts_at?->toIso8601String(),
                 'ends_at' => $access->ends_at?->toIso8601String(),
                 'revoked_at' => $access->revoked_at?->toIso8601String(),
@@ -87,9 +74,7 @@ class VideoAccessController extends Controller
     {
         $userId = (int) $request->validated('user_id');
         $videoId = (int) $request->validated('video_id');
-        $timezone = config('app.timezone');
-        $startsAt = Carbon::parse($request->validated('starts_at'), $timezone);
-        $endsAt = Carbon::parse($request->validated('ends_at'), $timezone);
+        [$startsAt, $endsAt] = $request->accessPeriod();
         $adminId = $request->user()->id;
 
         $granted = DB::transaction(function () use ($userId, $videoId, $startsAt, $endsAt, $adminId): bool {

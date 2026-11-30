@@ -55,4 +55,28 @@ class Video extends Model
 
         return route('videos.thumbnail', $this).($version !== '' ? '?v='.$version : '');
     }
+
+    /**
+     * @return array{id: ?int, title: ?string, deleted: bool}
+     */
+    public function toSummary(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'deleted' => (bool) $this->trashed(),
+        ];
+    }
+
+    /**
+     * @return array{id: ?int, title: ?string, deleted: bool}
+     */
+    public static function summaryFor(?self $video): array
+    {
+        return $video?->toSummary() ?? [
+            'id' => null,
+            'title' => null,
+            'deleted' => false,
+        ];
+    }
 }

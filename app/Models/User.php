@@ -78,4 +78,28 @@ class User extends Authenticatable
     {
         return $this->hasMany(VideoAccess::class);
     }
+
+    /**
+     * @return array{id: ?int, name: ?string, deleted: bool}
+     */
+    public function toSummary(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'deleted' => (bool) $this->trashed(),
+        ];
+    }
+
+    /**
+     * @return array{id: ?int, name: ?string, deleted: bool}
+     */
+    public static function summaryFor(?self $user): array
+    {
+        return $user?->toSummary() ?? [
+            'id' => null,
+            'name' => null,
+            'deleted' => false,
+        ];
+    }
 }
