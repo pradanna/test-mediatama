@@ -43,5 +43,7 @@ class DatabaseSeeder extends Seeder
                 $user,
             );
         }
+
+        $this->call(VideoSeeder::class);
     }
 }

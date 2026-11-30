@@ -106,7 +106,7 @@ users ──< video_requests >── videos
    ```
    Buka `http://127.0.0.1:8000` di browser.
 
-> **Catatan:** File video tidak di-seed secara otomatis. Login sebagai Admin terlebih dahulu lalu unggah video melalui menu **Video** sebelum customer dapat mengajukan akses.
+> **Catatan:** Seeder (`php artisan db:seed`) juga menyediakan 5 video pembelajaran contoh beserta thumbnail-nya ke `storage/app/private/` (`VideoSeeder`). Jika mengimpor `database/database.sql` secara manual, jalankan `php artisan db:seed --class=VideoSeeder` agar file video dan thumbnail contoh disalin ke `storage/app/private/`.
 
 ---
 
