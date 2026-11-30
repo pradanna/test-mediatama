@@ -157,6 +157,9 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 - **Modal**: overlay `bg-ink/40`, kartu `rounded-2xl` maksimal `max-w-lg`, tutup dengan tombol X / Esc / klik overlay. Tombol: batal (sekunder) di kiri, aksi di kanan.
 - **Tombol ikon** (hamburger, logout, aksi Edit/Hapus/Preview di baris tabel, tutup modal): wajib memakai komponen `IconButton` (prop `icon`, `label` untuk `aria-label` + tooltip `title`, `variant` `default|danger`, `size` `sm|md`, `href` opsional). Jangan menulis `<button>` ikon langsung di layout/page.
 - **Badge angka** (mis. jumlah permintaan di sidebar): komponen `CountBadge`.
+- **Pill label umum** (mis. "Perlu ditinjau", "Dihapus"): komponen `Badge` dengan prop `tone` `neutral|navy|ok|warn|danger`. `StatusBadge` sebaiknya memakai `Badge` di dalamnya. Pemilik: lane A.
+- **Filter tab berbentuk pill** (FE-07 status request, FE-09 filter katalog, dan filter lain): komponen `PillTabs` (props `items: [{value,label,count?}]`, `value`, `onChange`, `aria-label`). Tab aktif `bg-brand-navy text-white`. Pemilik: lane B.
+- **Tombol teks/link** (mis. "Lihat pesan penuh"): `Button` varian `link` (tambahkan secara aditif jika belum ada).
 - **Empty state**: ikon lucide besar abu-abu, judul singkat, satu kalimat penjelasan, dan tombol aksi jika relevan.
 - **Error validasi**: teks `text-xs text-danger` di bawah field, dan border input berubah merah.
 - **Data terhapus** (`deleted: true` pada customer/video di daftar request, akses, dan riwayat): nama dicoret tipis (`line-through text-ink-faint`) + pill kecil abu-abu "Dihapus". Aksi pada baris itu (Setujui, Cabut) disembunyikan. Buat komponen `DeletedLabel`.
@@ -267,7 +270,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-07] Kelola permintaan akses
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-10
 - Yang dikerjakan: `Pages/Admin/Requests/Index.jsx`.
   - Header "Permintaan Akses". Tab pill: Menunggu / Disetujui / Ditolak / Semua (memakai `router.get` dengan `?status=`, tab aktif pill navy).
@@ -277,8 +280,8 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - **Modal Tolak**: textarea alasan (opsional), lalu submit ke route reject.
   - Baris yang sudah direview menampilkan `admin_note` dan `reviewed_at` (muted).
 - Kriteria selesai:
-  - [ ] Approve dengan rentang waktu tersimpan benar; toast muncul; request pindah dari tab Menunggu.
-  - [ ] Error validasi tanggal dari server tampil di modal.
+  - [x] Approve dengan rentang waktu tersimpan benar; toast muncul; request pindah dari tab Menunggu.
+  - [x] Error validasi tanggal dari server tampil di modal.
 
 ---
 

@@ -9,6 +9,7 @@ import EmptyState from '../../../Components/EmptyState';
 import Modal from '../../../Components/Modal';
 import PageHeader from '../../../Components/PageHeader';
 import Pagination from '../../../Components/Pagination';
+import PillTabs from '../../../Components/PillTabs';
 import StatusBadge from '../../../Components/StatusBadge';
 import Textarea from '../../../Components/Textarea';
 import AdminLayout from '../../../Layouts/AdminLayout';
@@ -21,66 +22,8 @@ const STATUS_TABS = [
     { value: 'all', label: 'Semua' },
 ];
 
-// Data dummy sementara sampai BE-10 selesai mengirim props asli
-const DUMMY_ITEMS = [
-    {
-        id: 1,
-        customer: { id: 2, name: 'Budi Santoso', deleted: false },
-        video: { id: 1, title: 'Pelatihan K3 Dasar & Prosedur Keselamatan Gudang', deleted: false },
-        status: 'pending',
-        message: 'Untuk materi onboarding tim operasional baru minggu ini di cabang Semarang.',
-        admin_note: null,
-        created_at: '2026-11-30T09:15:00+07:00',
-        reviewed_at: null,
-    },
-    {
-        id: 2,
-        customer: { id: 3, name: 'Sari Wijaya', deleted: false },
-        video: { id: 2, title: 'Panduan Quality Control Percetakan Offset', deleted: false },
-        status: 'pending',
-        message: 'Mohon akses untuk evaluasi standar cetak bersama supervisor produksi dan tim QC shift malam.',
-        admin_note: null,
-        created_at: '2026-11-30T08:40:00+07:00',
-        reviewed_at: null,
-    },
-    {
-        id: 3,
-        customer: { id: 2, name: 'Budi Santoso', deleted: false },
-        video: { id: 3, title: 'Pengenalan Sistem Manajemen Mutu ISO 9001', deleted: false },
-        status: 'approved',
-        message: 'Persiapan audit internal bulan Desember.',
-        admin_note: 'Akses diberikan selama 7 hari.',
-        created_at: '2026-11-28T13:20:00+07:00',
-        reviewed_at: '2026-11-28T14:05:00+07:00',
-    },
-    {
-        id: 4,
-        customer: { id: 4, name: 'Andi Pratama', deleted: true },
-        video: { id: 1, title: 'Pelatihan K3 Dasar & Prosedur Keselamatan Gudang', deleted: false },
-        status: 'rejected',
-        message: 'Ingin menonton ulang materi.',
-        admin_note: 'Customer dihapus oleh admin.',
-        created_at: '2026-11-25T10:00:00+07:00',
-        reviewed_at: '2026-11-26T09:00:00+07:00',
-    },
-];
-
-function getDummyRequests(status) {
-    const filtered = status === 'all' ? DUMMY_ITEMS : DUMMY_ITEMS.filter((item) => item.status === status);
-    return {
-        data: filtered,
-        links: [],
-        current_page: 1,
-        last_page: 1,
-        from: filtered.length > 0 ? 1 : null,
-        to: filtered.length,
-        total: filtered.length,
-    };
-}
-
-export default function Index({ requests: propRequests = null, filters = {} }) {
+export default function Index({ requests, filters = {} }) {
     const activeStatus = filters?.status ?? 'pending';
-    const requests = propRequests ?? getDummyRequests(activeStatus);
     const items = requests?.data ?? [];
 
     const [expandedIds, setExpandedIds] = useState({});
@@ -174,27 +117,12 @@ export default function Index({ requests: propRequests = null, filters = {} }) {
                     subtitle="Tinjau permintaan menonton video dari customer dan tentukan masa berlaku akses."
                 />
 
-                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter status permintaan">
-                    {STATUS_TABS.map((tab) => {
-                        const isActive = activeStatus === tab.value;
-                        return (
-                            <button
-                                key={tab.value}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                onClick={() => handleTabChange(tab.value)}
-                                className={`inline-flex h-9 items-center rounded-full px-4 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
-                                    isActive
-                                        ? 'bg-brand-navy text-white'
-                                        : 'border border-line bg-surface text-ink hover:bg-canvas'
-                                }`}
-                            >
-                                {tab.label}
-                            </button>
-                        );
-                    })}
-                </div>
+                <PillTabs
+                    items={STATUS_TABS}
+                    value={activeStatus}
+                    onChange={handleTabChange}
+                    aria-label="Filter status permintaan"
+                />
 
                 <Card noPadding>
                     {items.length === 0 ? (
