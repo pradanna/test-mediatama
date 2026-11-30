@@ -174,7 +174,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-08] Service status akses
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-02
 - Konteks: status `none|pending|rejected|scheduled|active|expired` dipakai di beberapa tempat (dashboard customer, validasi request, stream). Logikanya harus ada di **satu tempat**.
 - Yang dikerjakan:
@@ -185,8 +185,8 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
     - `canRequest(User $user, Video $video): bool` → true jika status ∈ `none|rejected|expired`.
     - `closeOpenAccessFor(User|Video $subject, string $note): void` → untuk customer/video yang dihapus: cabut semua akses `scheduled`/`active` (`revoked_at = now`) dan ubah semua request `pending` menjadi `rejected` dengan `admin_note = $note`, `reviewed_at = now`, `reviewed_by = auth()->id()`. Dipanggil di dalam transaction oleh BE-06 dan BE-07.
 - Kriteria selesai:
-  - [ ] Unit test setiap status, termasuk akses yang dicabut (→ `expired`) dan pergantian waktu dengan `travelTo` (scheduled → active → expired).
-  - [ ] Test `statusesFor` untuk 10 video tidak memicu N+1 (`DB::enableQueryLog`, jumlah query ≤ 3).
+  - [x] Unit test setiap status, termasuk akses yang dicabut (→ `expired`) dan pergantian waktu dengan `travelTo` (scheduled → active → expired).
+  - [x] Test `statusesFor` untuk 10 video tidak memicu N+1 (`DB::enableQueryLog`, jumlah query ≤ 3).
 
 ---
 
