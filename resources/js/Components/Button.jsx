@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 
 const VARIANTS = {
     primary: 'bg-brand-navy text-white hover:bg-brand-navy-dark focus-visible:ring-brand-navy rounded-full',
+    warning: 'bg-brand-orange text-white hover:bg-brand-orange-dark focus-visible:ring-brand-orange rounded-full',
     secondary: 'bg-surface text-ink border border-line hover:bg-canvas focus-visible:ring-brand-navy rounded-full',
     danger: 'bg-danger-soft text-danger hover:bg-brand-red/15 focus-visible:ring-danger rounded-full',
     'danger-solid': 'bg-brand-red text-white hover:bg-brand-red-dark focus-visible:ring-brand-red rounded-full',

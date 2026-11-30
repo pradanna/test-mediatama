@@ -77,7 +77,7 @@ export default function VideoCard({ video, onRequestAccess, isTourTarget = false
                         )}
                         {status === 'none' && (
                             <Button
-                                variant="primary"
+                                variant="warning"
                                 onClick={() => onRequestAccess?.(video)}
                                 className="w-full"
                             >
@@ -86,7 +86,7 @@ export default function VideoCard({ video, onRequestAccess, isTourTarget = false
                         )}
                         {(status === 'rejected' || status === 'expired') && (
                             <Button
-                                variant="primary"
+                                variant="warning"
                                 onClick={() => onRequestAccess?.(video)}
                                 className="w-full"
                             >

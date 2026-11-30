@@ -17,6 +17,8 @@
     --color-brand-navy: #233A8B;       /* WARNA UTAMA: tombol primer, menu aktif, fokus */
     --color-brand-navy-dark: #1A2C6E;  /* hover navy */
     --color-brand-navy-soft: #EBEEF8;  /* latar lembut navy (hover menu, badge terjadwal) */
+    --color-brand-orange: #EA580C;     /* aksi ajukan akses */
+    --color-brand-orange-dark: #C2410C;/* hover oranye */
 
     /* Netral */
     --color-canvas: #F6F6F8;           /* latar halaman */
