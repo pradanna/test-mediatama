@@ -46,12 +46,12 @@ export default function Login() {
 
                     <div className="relative z-10 max-w-sm">
                         <h2 className="text-3xl font-bold leading-tight tracking-tight">
-                            Belajar Terarah,
+                            Kelola &amp; Akses
                             <br />
-                            Akses Terjadwal
+                            Video Pembelajaran
                         </h2>
                         <p className="mt-3 text-sm leading-relaxed text-white/85">
-                            Ajukan izin menonton video pendamping materi Mediatama dan akses sesuai jadwal yang ditentukan admin.
+                            Platform pengelolaan materi video dan pemberian izin akses menonton terjadwal Mediatama.
                         </p>
                     </div>
                 </div>
@@ -115,7 +115,7 @@ export default function Login() {
                         </form>
 
                         <p className="mt-8 text-center text-xs text-ink-faint">
-                            Akun customer dibuat dan dikelola oleh admin Mediatama.
+                            Masuk sebagai admin untuk memberi akses video, atau sebagai customer.
                         </p>
                     </div>
                 </div>
