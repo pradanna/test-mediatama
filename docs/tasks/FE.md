@@ -287,15 +287,15 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-08] Kelola akses (grant & revoke)
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-11
 - Yang dikerjakan: `Pages/Admin/Accesses/Index.jsx`.
   - Header "Akses Video" + tombol "+ Beri Akses".
   - Daftar baris: customer, video, rentang "Mulai – Selesai", `StatusBadge` (type `grant`), aksi "Cabut" (danger sm, **hanya** untuk scheduled/active, dengan `ConfirmDialog`).
   - **Modal Beri Akses**: `Select` customer (dari props `customers`), `Select` video (`videos`), mulai/selesai + preset durasi yang sama dengan FE-07 (ekstrak menjadi komponen `AccessPeriodFields` agar dipakai bersama).
 - Kriteria selesai:
-  - [ ] Grant & revoke berjalan, status badge berubah sesuai.
-  - [ ] Error "sudah punya akses aktif" dari server tampil di modal/toast.
+  - [x] Grant & revoke berjalan, status badge berubah sesuai.
+  - [x] Error "sudah punya akses aktif" dari server tampil di modal/toast.
 
 ---
 
