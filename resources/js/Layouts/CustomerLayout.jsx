@@ -17,7 +17,7 @@ export default function CustomerLayout({ children }) {
 
     const navItems = [
         { label: 'Video', href: '/dashboard' },
-        { label: 'Permintaan Saya', href: '/my-requests' },
+        { label: 'Permintaan Saya', href: '/my-requests', tourId: 'nav-my-requests' },
     ];
 
     return (
@@ -38,6 +38,7 @@ export default function CustomerLayout({ children }) {
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        data-tour={item.tourId}
                                         className={`rounded-full px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy ${
                                             active
                                                 ? 'bg-brand-navy text-white'

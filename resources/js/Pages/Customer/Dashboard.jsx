@@ -9,8 +9,11 @@ import PillTabs from '../../Components/PillTabs';
 import Textarea from '../../Components/Textarea';
 import VideoCard from '../../Components/Video/VideoCard';
 import CustomerLayout from '../../Layouts/CustomerLayout';
+import { useOnboardingTour } from '../../lib/useOnboardingTour';
 
 export default function Dashboard({ videos = [] }) {
+    useOnboardingTour('customer');
+
     const { auth } = usePage().props;
     const userName = auth?.user?.name ?? 'Customer';
 
@@ -78,12 +81,14 @@ export default function Dashboard({ videos = [] }) {
                 />
 
                 {videos.length > 0 && (
-                    <PillTabs
-                        items={filterItems}
-                        value={filter}
-                        onChange={setFilter}
-                        aria-label="Filter katalog video"
-                    />
+                    <div data-tour="catalog-filter" className="inline-block">
+                        <PillTabs
+                            items={filterItems}
+                            value={filter}
+                            onChange={setFilter}
+                            aria-label="Filter katalog video"
+                        />
+                    </div>
                 )}
 
                 {videos.length === 0 ? (
@@ -109,10 +114,11 @@ export default function Dashboard({ videos = [] }) {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4 wide:gap-6">
-                        {filteredVideos.map((video) => (
+                        {filteredVideos.map((video, index) => (
                             <VideoCard
                                 key={video.id}
                                 video={video}
+                                isTourTarget={index === 0}
                                 onRequestAccess={openRequestModal}
                             />
                         ))}

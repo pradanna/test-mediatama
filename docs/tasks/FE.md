@@ -510,7 +510,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 ### [FE-18] Onboarding tour (driver.js)
 - Milestone: M4
 - Lane: **B** (izin khusus PM: boleh mengubah `UserMenu`, kedua layout, `Admin/Dashboard`, `Customer/Dashboard`, dan `VideoCard` secara **aditif**: hanya menambah atribut `data-tour` dan item menu. FE-A sedang mengerjakan FE-17 di file lain.)
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-18 (props `auth.user.tour_completed` & route `tour.complete`). Boleh mulai lebih dulu dengan fallback `tour_completed ?? true`.
 - Konteks: tour muncul otomatis sekali untuk user baru, bisa dibuka ulang lewat menu profil (plan changelog 30 Nov).
 - Yang dikerjakan:
@@ -545,7 +545,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Responsif: lebar popover maks ±320px; di mobile tetap terbaca (verifikasi kode, tanpa browser).
   - Catat `OnboardingTour`/hook dan perubahan `UserMenu` di katalog komponen.
 - Kriteria selesai:
-  - [ ] `npm run build` sukses, dan `driver.js` hanya diimpor di modul tour.
-  - [ ] Logika mulai-otomatis, lewati langkah tanpa elemen, dan POST complete sesuai spesifikasi (verifikasi kode).
-  - [ ] Item "Lihat panduan" ada di UserMenu admin & customer.
-  - [ ] Tidak ada warna hex di override CSS.
+  - [x] `npm run build` sukses, dan `driver.js` hanya diimpor di modul tour.
+  - [x] Logika mulai-otomatis, lewati langkah tanpa elemen, dan POST complete sesuai spesifikasi (verifikasi kode).
+  - [x] Item "Lihat panduan" ada di UserMenu admin & customer.
+  - [x] Tidak ada warna hex di override CSS.

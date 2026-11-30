@@ -32,15 +32,15 @@ export default function AdminLayout({ children, actions = null }) {
         {
             group: 'Master Data',
             items: [
-                { label: 'Customer', href: '/admin/customers', icon: Users },
-                { label: 'Video', href: '/admin/videos', icon: Film },
+                { label: 'Customer', href: '/admin/customers', icon: Users, tourId: 'nav-customers' },
+                { label: 'Video', href: '/admin/videos', icon: Film, tourId: 'nav-videos' },
             ],
         },
         {
             group: 'Perizinan',
             items: [
-                { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests },
-                { label: 'Akses Video', href: '/admin/accesses', icon: KeyRound },
+                { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests, tourId: 'nav-requests' },
+                { label: 'Akses Video', href: '/admin/accesses', icon: KeyRound, tourId: 'nav-accesses' },
             ],
         },
     ];
@@ -74,6 +74,7 @@ export default function AdminLayout({ children, actions = null }) {
                                         <Link
                                             key={item.href}
                                             href={item.href}
+                                            data-tour={item.tourId}
                                             onClick={() => setMobileOpen(false)}
                                             className={`flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy ${
                                                 active

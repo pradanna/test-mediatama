@@ -1,11 +1,12 @@
 import { router, usePage } from '@inertiajs/react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, CircleHelp, LogOut } from 'lucide-react';
 import Avatar from './Avatar';
 import Badge from './Badge';
 import Dropdown from './Dropdown';
+import { TOUR_START_EVENT } from '../lib/useOnboardingTour';
 
 export default function UserMenu({ user: overrideUser = null, className = '' }) {
-    const { props } = usePage();
+    const { url, props } = usePage();
     const user = overrideUser ?? props?.auth?.user ?? {
         name: 'Pengguna',
         email: '',
@@ -13,6 +14,17 @@ export default function UserMenu({ user: overrideUser = null, className = '' }) 
     };
 
     const isAdmin = user.role === 'admin';
+    const homePath = isAdmin ? '/admin' : '/dashboard';
+
+    const handleOpenTour = (close) => {
+        close();
+        const currentPath = (url ?? '').split('?')[0];
+        if (currentPath === homePath) {
+            window.dispatchEvent(new CustomEvent(TOUR_START_EVENT));
+        } else {
+            router.visit(`${homePath}?tour=1`);
+        }
+    };
 
     return (
         <Dropdown
@@ -20,7 +32,10 @@ export default function UserMenu({ user: overrideUser = null, className = '' }) 
             width="w-64"
             className={className}
             trigger={
-                <span className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 sm:pr-2.5 text-sm font-medium text-ink hover:bg-canvas transition-colors">
+                <span
+                    data-tour="user-menu"
+                    className="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 sm:pr-2.5 text-sm font-medium text-ink hover:bg-canvas transition-colors"
+                >
                     <Avatar name={user.name} size="sm" />
                     <span className="hidden sm:inline max-w-[140px] wide:max-w-[180px] truncate">
                         {user.name}
@@ -52,6 +67,16 @@ export default function UserMenu({ user: overrideUser = null, className = '' }) 
                     </div>
 
                     <div className="my-2 border-t border-line" />
+
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleOpenTour(close)}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer transition-colors"
+                    >
+                        <CircleHelp className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                        <span>Lihat panduan</span>
+                    </button>
 
                     <button
                         type="button"

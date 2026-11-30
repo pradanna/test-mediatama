@@ -189,15 +189,15 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ### UserMenu
 - File: Components/UserMenu.jsx
-- Kegunaan: tombol profil (`Avatar` + nama + `ChevronDown`) dan dropdown info akun (nama, email, `Badge` role) + aksi Keluar (`POST /logout`)
+- Kegunaan: tombol profil (`Avatar` + nama + `ChevronDown`) dan dropdown info akun (nama, email, `Badge` role) + aksi "Lihat panduan" (memicu onboarding tour) + aksi Keluar (`POST /logout`)
 - Props: user (opsional override; default membaca `usePage().props.auth.user`), className
 - Contoh: `<UserMenu />`
 
 ### VideoCard
 - File: Components/Video/VideoCard.jsx
 - Kegunaan: kartu video katalog customer (thumbnail, judul, deskripsi, `StatusBadge`, info waktu, dan tombol aksi sesuai status akses)
-- Props: video (`{ id, title, description, access_status, starts_at, ends_at }`), onRequestAccess (`(video) => void`)
-- Contoh: `<VideoCard video={video} onRequestAccess={openRequestModal} />`
+- Props: video (`{ id, title, description, access_status, starts_at, ends_at }`), onRequestAccess (`(video) => void`), isTourTarget (boolean opsional untuk menandai `data-tour` pada kartu pertama)
+- Contoh: `<VideoCard video={video} isTourTarget={index === 0} onRequestAccess={openRequestModal} />`
 
 ### VideoThumbnail
 - File: Components/Video/VideoThumbnail.jsx
@@ -219,3 +219,8 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
   - `formatFileSize(bytes)` → `"12,4 MB"`
   - `initials(name)` → `"BS"`
 - Contoh: `formatDateTime(access.ends_at)`
+
+### lib/tours.js & lib/useOnboardingTour.js
+- File: lib/tours.js, lib/useOnboardingTour.js
+- Kegunaan: definisi langkah onboarding tour (`ADMIN_TOUR_STEPS`, `CUSTOMER_TOUR_STEPS`) dan hook/runner `driver.js` (`useOnboardingTour(role)`, `startOnboardingTour({ role, markComplete })`) dengan filter elemen terlihat, mulai-otomatis saat `tour_completed === false`, dukungan `?tour=1`, dan `POST /tour/complete` saat selesai/dilewati
+- Contoh: `useOnboardingTour('admin')`

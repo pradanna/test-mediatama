@@ -4,8 +4,11 @@ import Badge from '../../Components/Badge';
 import PageHeader from '../../Components/PageHeader';
 import StatCard from '../../Components/StatCard';
 import AdminLayout from '../../Layouts/AdminLayout';
+import { useOnboardingTour } from '../../lib/useOnboardingTour';
 
 export default function Dashboard({ stats = {} }) {
+    useOnboardingTour('admin');
+
     const {
         customers = 0,
         videos = 0,
@@ -22,7 +25,7 @@ export default function Dashboard({ stats = {} }) {
                 subtitle="Ringkasan data customer, video, dan perizinan."
             />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div data-tour="stats" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     label="Total Customer"
                     value={customers}

@@ -22,7 +22,7 @@ function getTimeInfo(video) {
     }
 }
 
-export default function VideoCard({ video, onRequestAccess }) {
+export default function VideoCard({ video, onRequestAccess, isTourTarget = false }) {
     const status = video.access_status ?? 'none';
     const isActive = status === 'active';
     const timeInfo = getTimeInfo(video);
@@ -34,6 +34,7 @@ export default function VideoCard({ video, onRequestAccess }) {
 
     return (
         <article
+            data-tour={isTourTarget ? 'video-card' : undefined}
             className={`flex flex-col rounded-2xl border bg-surface p-5 transition-colors ${
                 isActive ? 'border-line border-t-4 border-t-ok' : 'border-line'
             }`}
@@ -46,7 +47,9 @@ export default function VideoCard({ video, onRequestAccess }) {
 
             <div className="mt-4 flex flex-1 flex-col">
                 <div className="flex items-start justify-between gap-2">
-                    <StatusBadge type="access" value={status} />
+                    <div data-tour={isTourTarget ? 'video-status' : undefined}>
+                        <StatusBadge type="access" value={status} />
+                    </div>
                 </div>
 
                 <h3 className="mt-3 line-clamp-2 text-lg font-semibold text-ink">
@@ -65,7 +68,7 @@ export default function VideoCard({ video, onRequestAccess }) {
                         </p>
                     )}
 
-                    <div>
+                    <div data-tour={isTourTarget ? 'video-action' : undefined}>
                         {status === 'active' && (
                             <Button variant="primary" href={watchUrl} className="w-full">
                                 <Play className="h-4 w-4" aria-hidden="true" />
