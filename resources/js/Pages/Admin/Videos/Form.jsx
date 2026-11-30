@@ -153,6 +153,17 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                 rows={4}
                             />
 
+                            <VideoFileInput
+                                label={isEdit ? 'Ganti File Video (Opsional)' : 'File Video'}
+                                file={data.file}
+                                currentFileName={isEdit ? video?.original_name : null}
+                                currentFileSize={isEdit ? video?.size : null}
+                                maxSizeMb={max_size_mb}
+                                required={!isEdit}
+                                error={fileError}
+                                onChange={handleFileChange}
+                            />
+
                             <ImageInput
                                 label="Thumbnail (opsional)"
                                 value={data.thumbnail}
@@ -176,17 +187,6 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                         remove_thumbnail: true,
                                     }));
                                 }}
-                            />
-
-                            <VideoFileInput
-                                label={isEdit ? 'Ganti File Video (Opsional)' : 'File Video'}
-                                file={data.file}
-                                currentFileName={isEdit ? video?.original_name : null}
-                                currentFileSize={isEdit ? video?.size : null}
-                                maxSizeMb={max_size_mb}
-                                required={!isEdit}
-                                error={fileError}
-                                onChange={handleFileChange}
                             />
 
                             {processing && progress && (
