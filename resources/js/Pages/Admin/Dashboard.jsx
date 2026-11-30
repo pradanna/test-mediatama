@@ -17,18 +17,12 @@ import AdminLayout from '../../Layouts/AdminLayout';
 import { formatRelative, formatRemaining } from '../../lib/format';
 import { useOnboardingTour } from '../../lib/useOnboardingTour';
 
-// Fallback sementara sampai BE-19 selesai mengirim props §7a
-const DUMMY_PENDING_LIST = [];
-const DUMMY_EXPIRING_ACCESSES = [];
-const DUMMY_RECENT_ACTIVITIES = [];
-const DUMMY_POPULAR_VIDEOS = [];
-
 export default function Dashboard({
     stats = {},
-    pending_list = null,
-    expiring_accesses = null,
-    recent_activities = null,
-    popular_videos = null,
+    pending_list = [],
+    expiring_accesses = [],
+    recent_activities = [],
+    popular_videos = [],
 }) {
     useOnboardingTour('admin');
 
@@ -42,10 +36,10 @@ export default function Dashboard({
         active_accesses = 0,
     } = stats;
 
-    const pendingList = pending_list ?? DUMMY_PENDING_LIST;
-    const expiringAccesses = expiring_accesses ?? DUMMY_EXPIRING_ACCESSES;
-    const recentActivities = recent_activities ?? DUMMY_RECENT_ACTIVITIES;
-    const popularVideos = popular_videos ?? DUMMY_POPULAR_VIDEOS;
+    const pendingList = pending_list;
+    const expiringAccesses = expiring_accesses;
+    const recentActivities = recent_activities;
+    const popularVideos = popular_videos;
 
     return (
         <>

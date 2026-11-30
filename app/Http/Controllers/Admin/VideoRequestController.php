@@ -6,11 +6,12 @@ use App\Enums\VideoRequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ApproveRequest;
 use App\Http\Requests\Admin\RejectRequest;
+use App\Models\User;
+use App\Models\Video;
 use App\Models\VideoAccess;
 use App\Models\VideoRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -37,16 +38,8 @@ class VideoRequestController extends Controller
             ->withQueryString()
             ->through(fn (VideoRequest $videoRequest): array => [
                 'id' => $videoRequest->id,
-                'customer' => [
-                    'id' => $videoRequest->user?->id,
-                    'name' => $videoRequest->user?->name,
-                    'deleted' => (bool) $videoRequest->user?->trashed(),
-                ],
-                'video' => [
-                    'id' => $videoRequest->video?->id,
-                    'title' => $videoRequest->video?->title,
-                    'deleted' => (bool) $videoRequest->video?->trashed(),
-                ],
+                'customer' => User::summaryFor($videoRequest->user),
+                'video' => Video::summaryFor($videoRequest->video),
                 'status' => $videoRequest->status->value,
                 'message' => $videoRequest->message,
                 'admin_note' => $videoRequest->admin_note,
@@ -72,9 +65,7 @@ class VideoRequestController extends Controller
             return back()->with('error', 'Customer atau video sudah dihapus.');
         }
 
-        $timezone = config('app.timezone');
-        $startsAt = Carbon::parse($request->validated('starts_at'), $timezone);
-        $endsAt = Carbon::parse($request->validated('ends_at'), $timezone);
+        [$startsAt, $endsAt] = $request->accessPeriod();
         $adminNote = $request->validated('admin_note');
         $adminId = $request->user()->id;
 

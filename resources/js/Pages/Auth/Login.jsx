@@ -1,4 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
+import AuthCard from '../../Components/Auth/AuthCard';
+import AuthIllustrationPanel from '../../Components/Auth/AuthIllustrationPanel';
 import BrandLogo from '../../Components/BrandLogo';
 import Button from '../../Components/Button';
 import Checkbox from '../../Components/Checkbox';
@@ -32,37 +34,17 @@ export default function Login() {
             <Head title="Masuk" />
             <FlashToast />
 
-            <div className="w-full max-w-4xl wide:max-w-5xl rounded-3xl border border-line bg-surface p-2.5 shadow-sm sm:p-3 wide:p-4 grid grid-cols-1 lg:grid-cols-2 gap-3 wide:gap-4">
-                {/* Panel kiri: ilustrasi buku full-bleed di dalam kartu */}
-                <div className="hidden lg:flex relative lg:min-h-[420px] wide:min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-6 wide:p-8 text-white">
-                    <img
-                        src="/images/login-books.jpg"
-                        alt="Koleksi buku pembelajaran Mediatama"
-                        className="absolute inset-0 h-full w-full object-cover"
-                    />
-                    <div
-                        className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/35 to-brand-navy-dark/55"
-                        aria-hidden="true"
-                    />
-
-                    <div className="relative z-10 flex items-center gap-3">
-                        <span className="text-xs font-medium uppercase tracking-widest text-white/90">
-                            Mediatama Video
-                        </span>
-                        <span className="h-px w-16 bg-white/45" aria-hidden="true" />
-                    </div>
-
-                    <div className="relative z-10 max-w-sm">
-                        <h2 className="text-3xl font-bold leading-tight tracking-tight">
+            <AuthCard>
+                <AuthIllustrationPanel
+                    title={
+                        <>
                             Kelola &amp; Akses
                             <br />
                             Video Pembelajaran
-                        </h2>
-                        <p className="mt-3 text-sm leading-relaxed text-white/85">
-                            Platform pengelolaan materi video dan pemberian izin akses menonton terjadwal Mediatama.
-                        </p>
-                    </div>
-                </div>
+                        </>
+                    }
+                    description="Platform pengelolaan materi video dan pemberian izin akses menonton terjadwal Mediatama."
+                />
 
                 {/* Panel kanan: form login */}
                 <div className="flex flex-col justify-center px-5 py-4 sm:px-8 lg:py-4 wide:px-12 wide:py-8">
@@ -149,7 +131,7 @@ export default function Login() {
                         </p>
                     </div>
                 </div>
-            </div>
+            </AuthCard>
         </div>
     );
 }

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Video;
 use App\Models\VideoAccess;
 use App\Models\VideoRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class VideoAccessService
@@ -14,7 +15,7 @@ class VideoAccessService
     /**
      * Hitung status akses satu customer untuk satu video.
      *
-     * @return array{status: string, starts_at: ?\Illuminate\Support\Carbon, ends_at: ?\Illuminate\Support\Carbon}
+     * @return array{status: string, starts_at: ?Carbon, ends_at: ?Carbon}
      */
     public function statusFor(User $user, Video $video): array
     {
@@ -27,7 +28,7 @@ class VideoAccessService
      * Hitung status akses satu customer untuk banyak video tanpa N+1 (maksimal 2 query).
      *
      * @param  Collection<int, Video>  $videos
-     * @return array<int, array{status: string, starts_at: ?\Illuminate\Support\Carbon, ends_at: ?\Illuminate\Support\Carbon}>
+     * @return array<int, array{status: string, starts_at: ?Carbon, ends_at: ?Carbon}>
      */
     public function statusesFor(User $user, Collection $videos): array
     {
@@ -111,7 +112,7 @@ class VideoAccessService
     /**
      * @param  Collection<int, VideoAccess>  $accesses
      * @param  Collection<int, VideoRequest>  $requests
-     * @return array{status: string, starts_at: ?\Illuminate\Support\Carbon, ends_at: ?\Illuminate\Support\Carbon}
+     * @return array{status: string, starts_at: ?Carbon, ends_at: ?Carbon}
      */
     private function resolveStatus(Collection $accesses, Collection $requests): array
     {

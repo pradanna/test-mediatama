@@ -10,7 +10,6 @@
         "@inertiajs/react": "^3.11.0",
         "@tailwindcss/vite": "^4.0.0",
         "@vitejs/plugin-react": "^5.2.0",
-        "axios": "^1.11.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "lucide-react": "^1.84.0",

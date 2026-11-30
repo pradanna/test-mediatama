@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { FileVideo, UploadCloud } from 'lucide-react';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
 import ImageInput from '../../../Components/ImageInput';
 import PageHeader from '../../../Components/PageHeader';
+import ProgressBar from '../../../Components/ProgressBar';
 import TextInput from '../../../Components/TextInput';
 import Textarea from '../../../Components/Textarea';
 import VideoCard from '../../../Components/Video/VideoCard';
+import VideoFileInput from '../../../Components/Video/VideoFileInput';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatFileSize } from '../../../lib/format';
 import { captureVideoThumbnail } from '../../../lib/videoFrame';
@@ -16,7 +17,6 @@ const ALLOWED_EXTENSIONS = ['mp4', 'webm'];
 
 export default function Form({ video = null, max_size_mb = 50, thumbnail_max_size_mb = 2 }) {
     const isEdit = Boolean(video);
-    const fileInputRef = useRef(null);
     const manualThumbRef = useRef(false);
     const [clientFileError, setClientFileError] = useState('');
     const [selectedThumbUrl, setSelectedThumbUrl] = useState(null);
@@ -178,80 +178,23 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                 }}
                             />
 
-                        <div>
-                            <label className="block text-sm font-medium text-ink mb-1.5">
-                                {isEdit ? 'Ganti File Video (Opsional)' : 'File Video'}
-                                {!isEdit && <span className="text-danger ml-0.5">*</span>}
-                            </label>
-
-                            {isEdit && video?.original_name && (
-                                <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-xs text-ink-muted">
-                                    <FileVideo className="h-4 w-4 shrink-0 text-brand-navy" aria-hidden="true" />
-                                    <span className="truncate font-medium text-ink">
-                                        File saat ini: {video.original_name}
-                                    </span>
-                                    {video.size && (
-                                        <span className="shrink-0">({formatFileSize(video.size)})</span>
-                                    )}
-                                </div>
-                            )}
-
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".mp4,.webm,video/mp4,video/webm"
+                            <VideoFileInput
+                                label={isEdit ? 'Ganti File Video (Opsional)' : 'File Video'}
+                                file={data.file}
+                                currentFileName={isEdit ? video?.original_name : null}
+                                currentFileSize={isEdit ? video?.size : null}
+                                maxSizeMb={max_size_mb}
+                                required={!isEdit}
+                                error={fileError}
                                 onChange={handleFileChange}
-                                className="sr-only"
                             />
 
-                            <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                className={`flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
-                                    fileError
-                                        ? 'border-danger bg-danger-soft/40'
-                                        : 'border-line bg-canvas/50 hover:border-brand-navy hover:bg-brand-navy-soft/30'
-                                }`}
-                            >
-                                <UploadCloud className="h-8 w-8 text-ink-muted mb-2" aria-hidden="true" />
-                                {data.file ? (
-                                    <>
-                                        <p className="text-sm font-semibold text-ink">{data.file.name}</p>
-                                        <p className="mt-0.5 text-xs text-ink-muted">
-                                            {formatFileSize(data.file.size)} · Klik untuk mengganti file
-                                        </p>
-                                    </>
-                                ) : (
-                                    <>
-                                        <p className="text-sm font-medium text-ink">
-                                            Klik untuk memilih file video
-                                        </p>
-                                        <p className="mt-1 text-xs text-ink-muted">
-                                            Format MP4 atau WebM, maksimal {max_size_mb} MB
-                                        </p>
-                                    </>
-                                )}
-                            </button>
-
-                            {fileError && (
-                                <p className="mt-1.5 text-xs text-danger">{fileError}</p>
+                            {processing && progress && (
+                                <ProgressBar
+                                    percentage={progress.percentage}
+                                    label="Mengunggah video..."
+                                />
                             )}
-                        </div>
-
-                        {processing && progress && (
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between text-xs text-ink-muted">
-                                    <span>Mengunggah video...</span>
-                                    <span className="font-medium text-ink">{progress.percentage}%</span>
-                                </div>
-                                <div className="h-2 w-full overflow-hidden rounded-full bg-canvas">
-                                    <div
-                                        className="h-full rounded-full bg-brand-navy transition-all duration-150"
-                                        style={{ width: `${progress.percentage}%` }}
-                                    />
-                                </div>
-                            </div>
-                        )}
 
                         <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
                             <Button variant="secondary" href="/admin/videos" disabled={processing}>

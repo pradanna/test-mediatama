@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Video;
 use App\Models\VideoRequest;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,11 +21,7 @@ class MyRequestController extends Controller
             ->withQueryString()
             ->through(fn (VideoRequest $videoRequest): array => [
                 'id' => $videoRequest->id,
-                'video' => [
-                    'id' => $videoRequest->video?->id,
-                    'title' => $videoRequest->video?->title,
-                    'deleted' => (bool) $videoRequest->video?->trashed(),
-                ],
+                'video' => Video::summaryFor($videoRequest->video),
                 'status' => $videoRequest->status->value,
                 'message' => $videoRequest->message,
                 'admin_note' => $videoRequest->admin_note,

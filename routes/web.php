@@ -9,7 +9,6 @@ use App\Http\Controllers\VideoStreamController;
 use App\Http\Controllers\VideoThumbnailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', function (Request $request) {
     $user = $request->user();

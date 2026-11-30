@@ -20,6 +20,18 @@ const STATUS_TABS = [
     { value: 'all', label: 'Semua' },
 ];
 
+function isCustomerActive(customer) {
+    return Boolean(customer.is_active);
+}
+
+function renderStatusBadge(isActive) {
+    return (
+        <Badge tone={isActive ? 'ok' : 'neutral'} dot>
+            {isActive ? 'Aktif' : 'Tidak aktif'}
+        </Badge>
+    );
+}
+
 export default function Index({ customers = {}, filters = {} }) {
     const searchQuery = filters?.search ?? '';
     const statusFilter = filters?.status ?? 'active';
@@ -68,7 +80,7 @@ export default function Index({ customers = {}, filters = {} }) {
     };
 
     const renderActions = (customer) => {
-        const isActive = customer.is_active ?? true;
+        const isActive = isCustomerActive(customer);
 
         return (
             <div className="inline-flex items-center justify-end gap-1">
@@ -111,7 +123,7 @@ export default function Index({ customers = {}, filters = {} }) {
             key: 'customer',
             header: 'Customer',
             render: (customer) => {
-                const isActive = customer.is_active ?? true;
+                const isActive = isCustomerActive(customer);
                 return (
                     <div className="flex min-w-0 items-center gap-3">
                         <Avatar name={customer.name} size="sm" />
@@ -149,14 +161,7 @@ export default function Index({ customers = {}, filters = {} }) {
             key: 'status',
             header: 'Status',
             className: 'whitespace-nowrap',
-            render: (customer) => {
-                const isActive = customer.is_active ?? true;
-                return (
-                    <Badge tone={isActive ? 'ok' : 'neutral'} dot>
-                        {isActive ? 'Aktif' : 'Tidak aktif'}
-                    </Badge>
-                );
-            },
+            render: (customer) => renderStatusBadge(isCustomerActive(customer)),
         },
         {
             key: 'created_at',
@@ -239,7 +244,7 @@ export default function Index({ customers = {}, filters = {} }) {
                     />
                 }
                 renderCard={(customer) => {
-                    const isActive = customer.is_active ?? true;
+                    const isActive = isCustomerActive(customer);
                     return (
                         <div className="space-y-3">
                             <div className="flex items-start gap-3">
@@ -249,9 +254,7 @@ export default function Index({ customers = {}, filters = {} }) {
                                         <p className="truncate text-sm font-semibold text-ink">
                                             {customer.name}
                                         </p>
-                                        <Badge tone={isActive ? 'ok' : 'neutral'} dot>
-                                            {isActive ? 'Aktif' : 'Tidak aktif'}
-                                        </Badge>
+                                        {renderStatusBadge(isActive)}
                                     </div>
                                     <p className="truncate text-xs text-ink-muted">
                                         {customer.email}

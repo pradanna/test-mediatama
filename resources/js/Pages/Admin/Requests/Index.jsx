@@ -243,13 +243,14 @@ export default function Index({ requests, filters = {} }) {
                                             “{item.message}”
                                         </p>
                                         {hasLongMessage && (
-                                            <button
-                                                type="button"
+                                            <Button
+                                                variant="link"
+                                                size="sm"
                                                 onClick={() => toggleExpandMessage(item.id)}
-                                                className="mt-0.5 text-xs font-medium text-brand-navy hover:underline cursor-pointer"
+                                                className="mt-0.5"
                                             >
                                                 {isExpanded ? 'Ringkas pesan' : 'Lihat pesan penuh'}
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 )}

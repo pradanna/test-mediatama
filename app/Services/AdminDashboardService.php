@@ -82,16 +82,16 @@ class AdminDashboardService
 
         $pendingList = $pendingRows->map(fn (VideoRequest $req): array => [
             'id' => $req->id,
-            'customer' => $this->formatCustomer($users->get($req->user_id)),
-            'video' => $this->formatVideo($videos->get($req->video_id)),
+            'customer' => User::summaryFor($users->get($req->user_id)),
+            'video' => Video::summaryFor($videos->get($req->video_id)),
             'message' => $req->message,
             'created_at' => $req->created_at?->toIso8601String(),
         ])->values()->all();
 
         $expiringAccesses = $expiringRows->map(fn (VideoAccess $access): array => [
             'id' => $access->id,
-            'customer' => $this->formatCustomer($users->get($access->user_id)),
-            'video' => $this->formatVideo($videos->get($access->video_id)),
+            'customer' => User::summaryFor($users->get($access->user_id)),
+            'video' => Video::summaryFor($videos->get($access->video_id)),
             'starts_at' => $access->starts_at?->toIso8601String(),
             'ends_at' => $access->ends_at?->toIso8601String(),
         ])->values()->all();
@@ -99,8 +99,8 @@ class AdminDashboardService
         $recentActivities = $activityRows->map(fn (object $row): array => [
             'type' => $row->type,
             'at' => Carbon::parse($row->at, config('app.timezone'))->toIso8601String(),
-            'customer' => $this->formatCustomer($users->get($row->user_id)),
-            'video' => $this->formatVideo($videos->get($row->video_id)),
+            'customer' => User::summaryFor($users->get($row->user_id)),
+            'video' => Video::summaryFor($videos->get($row->video_id)),
         ])->values()->all();
 
         $popularVideos = Video::query()
@@ -180,29 +180,5 @@ class AdminDashboardService
             ->orderByDesc('at')
             ->limit(8)
             ->get();
-    }
-
-    /**
-     * @return array{id: ?int, name: ?string, deleted: bool}
-     */
-    private function formatCustomer(?User $customer): array
-    {
-        return [
-            'id' => $customer?->id,
-            'name' => $customer?->name,
-            'deleted' => (bool) $customer?->trashed(),
-        ];
-    }
-
-    /**
-     * @return array{id: ?int, title: ?string, deleted: bool}
-     */
-    private function formatVideo(?Video $video): array
-    {
-        return [
-            'id' => $video?->id,
-            'title' => $video?->title,
-            'deleted' => (bool) $video?->trashed(),
-        ];
     }
 }
