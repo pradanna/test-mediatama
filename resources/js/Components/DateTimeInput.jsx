@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDateTime } from '../lib/format';
+import Button from './Button';
 import FormField, { inputControlClasses } from './FormField';
 import IconButton from './IconButton';
 
@@ -43,6 +44,14 @@ function parseDateTimeLocal(value) {
 
 function toLocalValue(date) {
     return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+function toDatePart(date) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function toTimePart(date) {
+    return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 function buildCalendarDays(viewYear, viewMonth) {
@@ -94,19 +103,26 @@ export default function DateTimeInput({
         const base = parsedValue ?? new Date();
         return { year: base.getFullYear(), month: base.getMonth() };
     });
+    const [manualDate, setManualDate] = useState(() => (parsedValue ? toDatePart(parsedValue) : ''));
+    const [manualTime, setManualTime] = useState(() => (parsedValue ? toTimePart(parsedValue) : ''));
     const [coords, setCoords] = useState({ top: 0, left: 0 });
 
     useEffect(() => {
         if (parsedValue) {
             setViewDate({ year: parsedValue.getFullYear(), month: parsedValue.getMonth() });
+            setManualDate(toDatePart(parsedValue));
+            setManualTime(toTimePart(parsedValue));
+        } else {
+            setManualDate('');
+            setManualTime('');
         }
-    }, [parsedValue?.getFullYear(), parsedValue?.getMonth()]);
+    }, [value]);
 
     const updatePosition = () => {
         if (!triggerRef.current) return;
         const rect = triggerRef.current.getBoundingClientRect();
-        const popoverWidth = Math.min(372, window.innerWidth - 24);
-        const popoverHeight = 330;
+        const popoverWidth = Math.min(430, window.innerWidth - 24);
+        const popoverHeight = 420;
 
         const spaceBelow = window.innerHeight - rect.bottom;
         const openUpward = spaceBelow < popoverHeight && rect.top > spaceBelow;
@@ -158,6 +174,32 @@ export default function DateTimeInput({
 
     const emitChange = (nextValue) => {
         onChange?.({ target: { value: nextValue } });
+    };
+
+    const handleManualDateChange = (raw) => {
+        setManualDate(raw);
+        const match = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) return;
+        const year = Number(match[1]);
+        const month = Number(match[2]) - 1;
+        const day = Number(match[3]);
+        const base = parsedValue ?? new Date();
+        const next = new Date(year, month, day, base.getHours(), base.getMinutes());
+        if (!Number.isNaN(next.getTime()) && next.getMonth() === month && next.getDate() === day) {
+            emitChange(toLocalValue(next));
+        }
+    };
+
+    const handleManualTimeChange = (raw) => {
+        setManualTime(raw);
+        const match = raw.trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!match) return;
+        const hour = Number(match[1]);
+        const minute = Number(match[2]);
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return;
+        const base = parsedValue ?? new Date();
+        const next = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hour, minute);
+        emitChange(toLocalValue(next));
     };
 
     const handleSelectDate = (dayDate) => {
@@ -246,12 +288,40 @@ export default function DateTimeInput({
                         role="dialog"
                         aria-label={label ?? 'Pilih tanggal dan waktu'}
                         style={{ top: `${coords.top}px`, left: `${coords.left}px` }}
-                        className="fixed z-[60] w-[min(372px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-3.5 shadow-sm"
+                        className="fixed z-[60] w-[min(430px,calc(100vw-24px))] rounded-2xl border border-line bg-surface p-4 shadow-sm"
                     >
+                        {/* Input manual tanggal & waktu */}
+                        <div className="mb-3 grid grid-cols-2 gap-2.5 border-b border-line pb-3">
+                            <div>
+                                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                                    Tanggal (YYYY-MM-DD)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={manualDate}
+                                    onChange={(e) => handleManualDateChange(e.target.value)}
+                                    placeholder="2026-11-30"
+                                    className="h-9 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-faint focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+                                />
+                            </div>
+                            <div>
+                                <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                                    Waktu (HH:MM)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={manualTime}
+                                    onChange={(e) => handleManualTimeChange(e.target.value)}
+                                    placeholder="19:40"
+                                    className="h-9 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-faint focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+                                />
+                            </div>
+                        </div>
+
                         <div className="flex gap-3">
                             {/* Kalender */}
                             <div className="min-w-0 flex-1">
-                                <div className="mb-2.5 flex items-center justify-between gap-2">
+                                <div className="mb-2 flex items-center justify-between gap-2">
                                     <span className="text-sm font-semibold text-ink">
                                         {MONTHS[viewDate.month]} {viewDate.year}
                                     </span>
@@ -308,7 +378,7 @@ export default function DateTimeInput({
                                     })}
                                 </div>
 
-                                <div className="mt-2.5 flex items-center justify-between border-t border-line pt-2">
+                                <div className="mt-2.5 flex items-center justify-between pt-1">
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -334,12 +404,12 @@ export default function DateTimeInput({
                             </div>
 
                             {/* Pemilih Jam & Menit (24 jam) */}
-                            <div className="flex shrink-0 gap-1 border-l border-line pl-3">
+                            <div className="flex shrink-0 gap-1.5 border-l border-line pl-3">
                                 <div className="flex flex-col">
-                                    <span className="mb-1 text-center text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                                    <span className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-ink-faint">
                                         Jam
                                     </span>
-                                    <div className="max-h-56 w-11 overflow-y-auto space-y-0.5 pr-0.5">
+                                    <div className="max-h-56 w-14 overflow-y-auto space-y-1 pr-0.5">
                                         {HOURS.map((hour) => {
                                             const active = activeHour === hour;
                                             return (
@@ -347,7 +417,7 @@ export default function DateTimeInput({
                                                     key={hour}
                                                     type="button"
                                                     onClick={() => handleSelectHour(hour)}
-                                                    className={`flex h-7 w-full items-center justify-center rounded-lg text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
+                                                    className={`flex h-9 w-full items-center justify-center rounded-xl text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
                                                         active
                                                             ? 'bg-brand-navy font-semibold text-white'
                                                             : 'text-ink hover:bg-canvas'
@@ -361,10 +431,10 @@ export default function DateTimeInput({
                                 </div>
 
                                 <div className="flex flex-col">
-                                    <span className="mb-1 text-center text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-                                        Mnt
+                                    <span className="mb-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                                        Menit
                                     </span>
-                                    <div className="max-h-56 w-11 overflow-y-auto space-y-0.5 pr-0.5">
+                                    <div className="max-h-56 w-14 overflow-y-auto space-y-1 pr-0.5">
                                         {MINUTES.map((minute) => {
                                             const active = activeMinute === minute;
                                             return (
@@ -372,7 +442,7 @@ export default function DateTimeInput({
                                                     key={minute}
                                                     type="button"
                                                     onClick={() => handleSelectMinute(minute)}
-                                                    className={`flex h-7 w-full items-center justify-center rounded-lg text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
+                                                    className={`flex h-9 w-full items-center justify-center rounded-xl text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer ${
                                                         active
                                                             ? 'bg-brand-navy font-semibold text-white'
                                                             : 'text-ink hover:bg-canvas'
@@ -385,6 +455,21 @@ export default function DateTimeInput({
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="mt-3 flex justify-end border-t border-line pt-3">
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                    if (!parsedValue) {
+                                        emitChange(toLocalValue(new Date()));
+                                    }
+                                    setOpen(false);
+                                }}
+                            >
+                                Gunakan Tanggal
+                            </Button>
                         </div>
                     </div>,
                     document.body,
