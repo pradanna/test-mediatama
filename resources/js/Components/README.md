@@ -73,6 +73,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: name, deleted, className
 - Contoh: `<DeletedLabel name={item.customer.name} deleted={item.customer.deleted} />`
 
+### Dropdown
+- File: Components/Dropdown.jsx
+- Kegunaan: panel dropdown generik yang menutup saat klik di luar, tekan `Esc`, atau setelah navigasi Inertia
+- Props: trigger (ReactNode atau `({ open }) => ReactNode`), align (right|left), width (class Tailwind, default `w-64`), className, children
+- Contoh: `<Dropdown trigger={<span>Menu</span>} align="right">{({ close }) => ...}</Dropdown>`
+
 ### EmptyState
 - File: Components/EmptyState.jsx
 - Kegunaan: tampilan saat daftar/data kosong dengan ikon, judul, deskripsi, dan tombol aksi opsional
@@ -168,6 +174,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Kegunaan: input teks multi-baris dengan label, hint, dan error
 - Props: id, label, error, hint, required, rows, className, textareaClassName, ...rest
 - Contoh: `<Textarea label="Deskripsi" value={data.description} onChange={...} rows={4} />`
+
+### UserMenu
+- File: Components/UserMenu.jsx
+- Kegunaan: tombol profil (`Avatar` + nama + `ChevronDown`) dan dropdown info akun (nama, email, `Badge` role) + aksi Keluar (`POST /logout`)
+- Props: user (opsional override; default membaca `usePage().props.auth.user`), className
+- Contoh: `<UserMenu />`
 
 ### VideoCard
 - File: Components/Video/VideoCard.jsx

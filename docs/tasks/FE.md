@@ -12,6 +12,7 @@
 9. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`. **Commit hanya file milik FE**: jangan `git add -A` / `git add .`. Tambahkan per path (`git add resources/js resources/css docs/tasks/FE.md ...`) dan cek `git status` sebelum commit. Agent BE bekerja di folder yang sama secara paralel.
    **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
 10. **Ada 2 agent FE yang bekerja paralel** (lihat [Pembagian Lane FE](#pembagian-lane-fe)). Kerjakan hanya task di lane-mu.
+11. **Tidak perlu cek lewat browser** (aturan user 30 Nov): agent **tidak** membuka browser/DevTools dan tidak melakukan uji klik manual. Verifikasi cukup dengan: (a) `npm run build` sukses, (b) membaca ulang kode terhadap kontrak plan §7, Aturan Desain, dan tabel Resolusi Layar (class `lg:`/`wide:` yang benar sudah dipasang), (c) props/route yang dipakai sesuai kontrak. Kriteria selesai yang menyebut "uji", "cek di 1366 × 768", dan sejenisnya dibaca sebagai **verifikasi kode**. Di laporan, sebutkan penyesuaian responsif yang dipasang per kelas resolusi.
 
 ---
 
@@ -156,22 +157,22 @@ Aturan umum:
 - Di 1366 × 768 tidak boleh ada **scroll horizontal**, teks terpotong tanpa `truncate`/tooltip, atau tombol aksi yang terdorong keluar kartu.
 - Elemen penting di atas lipatan pada 1366 × 768: header halaman + aksi utama + awal daftar/form harus terlihat tanpa scroll.
 
-**Uji wajib setiap task FE**: cek di DevTools pada **1366 × 768**, **1920 × 1080**, dan **375 × 812**. Sebutkan ketiganya di laporan task.
+**Verifikasi setiap task FE** (tanpa browser, lihat instruksi umum no. 11): pastikan lewat kode bahwa aturan ketiga kelas (**mobile**, **≤ 1366**, **> 1366**) sudah diterapkan, lalu sebutkan penyesuaiannya per kelas di laporan task.
 
 ### Layout Admin (`Layouts/AdminLayout.jsx`)
 - **Sidebar kiri** lebar 240px (compact) / 272px (wide), `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
   - Atas: komponen `BrandLogo` (logo resmi Mediatama `public/images/logo-mediatama.png`, disetujui user 30 Nov 2026) dengan subjudul kecil "Sistem Perizinan Video". Di semua tempat, logo **hanya** dirender lewat `BrandLogo`.
   - Menu (ikon lucide + label), dikelompokkan dengan judul grup (lihat FE-12): Dashboard (`LayoutGrid`) · **MASTER DATA**: Customer (`Users`), Video (`Film`) · **PERIZINAN**: Permintaan (`Inbox` + `CountBadge` jumlah pending), Akses Video (`KeyRound`).
   - Item aktif: pill `bg-brand-navy text-white rounded-full`. Item lain: `text-ink`, hover `bg-brand-navy-soft`.
-  - Bawah (dipisah divider): avatar bulat berisi inisial (`bg-brand-navy-soft text-brand-navy`), nama + email kecil, tombol ikon logout (`LogOut`).
-- **Topbar** tipis di area konten (`bg-canvas`, border bawah `border-line`): di kanan tombol aksi utama halaman jika ada (mis. "+ Tambah Video", tombol bulat navy).
+  - Bawah (dipisah divider): avatar inisial + nama + email kecil (informasi saja). **Tidak ada tombol logout di sidebar**: logout hanya lewat `UserMenu` di topbar (keputusan user 30 Nov).
+- **Topbar** tipis di area konten (`bg-canvas`, border bawah `border-line`): paling kanan **`UserMenu`** (profil + dropdown, lihat FE-16), dan tombol aksi utama halaman (jika ada) di sebelah kirinya.
 - Mobile (< `lg`): sidebar menjadi drawer, dibuka lewat tombol hamburger di topbar.
 
 ### Layout Customer (`Layouts/CustomerLayout.jsx`)
 - **Top-nav** `bg-surface` dengan **garis aksen merah 3px** di paling atas dan border bawah `border-line`.
   - Kiri: logo yang sama dengan admin.
   - Tengah/kiri: menu "Video" (`/dashboard`) dan "Permintaan Saya" (`/my-requests`). Item aktif berbentuk pill navy seperti tombol "Beranda" di website Mediatama.
-  - Kanan: avatar inisial + nama, dropdown sederhana berisi "Keluar".
+  - Kanan: **`UserMenu`**, komponen yang sama dengan admin (lihat FE-16).
 - Konten maksimal `max-w-6xl mx-auto`.
 - Mobile: menu masuk ke tombol hamburger.
 
@@ -460,3 +461,31 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Halaman lane B berikutnya (FE-09 katalog 3/4 kolom, FE-10 player berdampingan di `wide:`) langsung dibuat mengikuti aturan ini.
 - Kriteria selesai:
   - [x] Halaman Requests & Accesses rapi di 1366 × 768, 1920 × 1080, dan 375 × 812.
+
+---
+
+### [FE-16] Profil + dropdown di kanan atas (UserMenu)
+- Milestone: M4
+- Lane: **A**
+- Status: DONE
+- Bergantung pada: FE-11 (kerjakan setelah FE-11)
+- Konteks: permintaan user 30 Nov. Topbar admin di kanan atas masih kosong, jadi profil user ditaruh di sana. Logout dipindah dari sidebar ke dropdown profil. Customer memakai komponen yang sama agar konsisten.
+- Yang dikerjakan (component-first):
+  - Komponen dasar `Components/Dropdown.jsx` (jika belum ada): trigger + panel, buka/tutup dengan klik, tutup dengan klik di luar dan `Esc`, fokus keyboard, `aria-expanded`/`aria-haspopup`, panel rata kanan (`align="right"`), `rounded-2xl border border-line bg-surface shadow-sm`, lebar ±256px. Jika `CustomerLayout` sudah punya dropdown inline, pindahkan logikanya ke komponen ini.
+  - Komponen `Components/UserMenu.jsx` (membaca `usePage().props.auth.user`):
+    - **Trigger**: `Avatar` inisial + nama + ikon `ChevronDown`. Di mobile hanya avatar. Di compact nama di-`truncate` (maks ±140px).
+    - **Panel dropdown**:
+      1. Bagian info: `Avatar` lebih besar, **nama** (semibold), **email** (muted, `truncate` + `title`), dan `Badge` role ("Admin" tone `navy` / "Customer" tone `neutral`).
+      2. Divider.
+      3. Item **"Keluar"** (ikon `LogOut`, warna danger) → `router.post('/logout')`.
+  - `AdminLayout`:
+    - Pasang `UserMenu` di **paling kanan topbar** (aksi halaman, jika ada, di sebelah kirinya).
+    - **Hapus tombol logout di sidebar.** Blok info user di bawah sidebar tetap ada tanpa tombol.
+    - Drawer mobile: tidak ada tombol logout terpisah, karena logout lewat `UserMenu` di topbar.
+  - `CustomerLayout`: ganti dropdown lama dengan `UserMenu`, dengan isi panel yang sama.
+  - Daftarkan `Dropdown` dan `UserMenu` di katalog + showcase.
+- Kriteria selesai:
+  - [x] Admin: profil tampil di kanan atas, dropdown berisi nama, email, role, dan Keluar. Logout berfungsi. Tidak ada tombol logout di sidebar maupun drawer.
+  - [x] Customer: dropdown sama persis isinya.
+  - [x] Dropdown tertutup saat klik di luar, `Esc`, dan setelah navigasi.
+  - [x] Rapi di 1366 × 768, 1920 × 1080, dan 375 × 812 (email panjang tidak merusak layout).

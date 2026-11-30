@@ -12,6 +12,7 @@ import ConfirmDialog from '../../Components/ConfirmDialog';
 import CountBadge from '../../Components/CountBadge';
 import DateTimeInput from '../../Components/DateTimeInput';
 import DeletedLabel from '../../Components/DeletedLabel';
+import Dropdown from '../../Components/Dropdown';
 import EmptyState from '../../Components/EmptyState';
 import FileInput from '../../Components/FileInput';
 import FlashToast from '../../Components/FlashToast';
@@ -27,6 +28,7 @@ import StatCard from '../../Components/StatCard';
 import StatusBadge from '../../Components/StatusBadge';
 import TextInput from '../../Components/TextInput';
 import Textarea from '../../Components/Textarea';
+import UserMenu from '../../Components/UserMenu';
 import VideoCard from '../../Components/Video/VideoCard';
 import VideoThumbnail from '../../Components/Video/VideoThumbnail';
 import { formatDate, formatDateTime, formatFileSize, initials } from '../../lib/format';
@@ -143,6 +145,24 @@ export default function Components() {
                             <CountBadge count={3} variant="warn" />
                         </div>
                         <NavGroupLabel className="mt-0 mb-0">Master Data</NavGroupLabel>
+                        <Dropdown trigger={<Button variant="secondary" size="sm">Dropdown</Button>} align="left">
+                            {({ close }) => (
+                                <button
+                                    type="button"
+                                    onClick={close}
+                                    className="w-full rounded-xl px-3 py-2 text-left text-sm text-ink hover:bg-canvas cursor-pointer"
+                                >
+                                    Contoh Item
+                                </button>
+                            )}
+                        </Dropdown>
+                        <UserMenu
+                            user={{
+                                name: 'Admin Mediatama',
+                                email: 'admin.panjang.sekali@mediatama.test',
+                                role: 'admin',
+                            }}
+                        />
                     </div>
                 </Card>
 

@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
-import { Film, Inbox, KeyRound, LayoutGrid, LogOut, Menu, Users, X } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { Film, Inbox, KeyRound, LayoutGrid, Menu, Users, X } from 'lucide-react';
 import Avatar from '../Components/Avatar';
 import BrandLogo from '../Components/BrandLogo';
 import CountBadge from '../Components/CountBadge';
 import FlashToast from '../Components/FlashToast';
 import IconButton from '../Components/IconButton';
 import NavGroupLabel from '../Components/NavGroupLabel';
+import UserMenu from '../Components/UserMenu';
 
 function isMenuActive(currentUrl, href, exact = false) {
     const path = currentUrl.split('?')[0];
@@ -43,10 +44,6 @@ export default function AdminLayout({ children, actions = null }) {
             ],
         },
     ];
-
-    const handleLogout = () => {
-        router.post('/logout');
-    };
 
     const sidebarContent = (
         <div className="flex h-full flex-col justify-between">
@@ -99,21 +96,12 @@ export default function AdminLayout({ children, actions = null }) {
             </div>
 
             <div className="border-t border-line p-4">
-                <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={user.name} size="md" />
-                        <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-                            <p className="truncate text-xs text-ink-muted">{user.email}</p>
-                        </div>
+                <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={user.name} size="md" />
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                        <p className="truncate text-xs text-ink-muted">{user.email}</p>
                     </div>
-                    <IconButton
-                        icon={LogOut}
-                        label="Keluar"
-                        variant="danger"
-                        size="sm"
-                        onClick={handleLogout}
-                    />
                 </div>
             </div>
         </div>
@@ -154,8 +142,9 @@ export default function AdminLayout({ children, actions = null }) {
                         />
                         <BrandLogo imgClassName="h-8" />
                     </div>
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-3">
                         {actions}
+                        <UserMenu />
                     </div>
                 </header>
 
