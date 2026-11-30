@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Film } from 'lucide-react';
+import { Film, Search } from 'lucide-react';
 import Button from '../../Components/Button';
 import EmptyState from '../../Components/EmptyState';
 import Modal from '../../Components/Modal';
 import PageHeader from '../../Components/PageHeader';
 import PillTabs from '../../Components/PillTabs';
+import SearchInput from '../../Components/SearchInput';
 import Textarea from '../../Components/Textarea';
 import VideoCard from '../../Components/Video/VideoCard';
 import CustomerLayout from '../../Layouts/CustomerLayout';
@@ -18,6 +19,7 @@ export default function Dashboard({ videos = [] }) {
     const userName = auth?.user?.name ?? 'Customer';
 
     const [filter, setFilter] = useState('all');
+    const [search, setSearch] = useState('');
     const [requestTarget, setRequestTarget] = useState(null);
 
     const requestForm = useForm({
@@ -38,16 +40,23 @@ export default function Dashboard({ videos = [] }) {
     }, [videos]);
 
     const filteredVideos = useMemo(() => {
-        if (filter === 'watchable') {
-            return videos.filter((v) => v.access_status === 'active');
-        }
-        if (filter === 'waiting') {
-            return videos.filter(
-                (v) => v.access_status === 'pending' || v.access_status === 'scheduled',
-            );
-        }
-        return videos;
-    }, [videos, filter]);
+        const query = search.trim().toLowerCase();
+
+        return videos.filter((v) => {
+            if (filter === 'watchable' && v.access_status !== 'active') {
+                return false;
+            }
+            if (filter === 'waiting' && v.access_status !== 'pending' && v.access_status !== 'scheduled') {
+                return false;
+            }
+            if (query) {
+                const title = (v.title ?? '').toLowerCase();
+                const description = (v.description ?? '').toLowerCase();
+                return title.includes(query) || description.includes(query);
+            }
+            return true;
+        });
+    }, [videos, filter, search]);
 
     const openRequestModal = (video) => {
         requestForm.setData({ message: '' });
@@ -81,12 +90,21 @@ export default function Dashboard({ videos = [] }) {
                 />
 
                 {videos.length > 0 && (
-                    <div data-tour="catalog-filter" className="inline-block">
-                        <PillTabs
-                            items={filterItems}
-                            value={filter}
-                            onChange={setFilter}
-                            aria-label="Filter katalog video"
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div data-tour="catalog-filter" className="inline-block">
+                            <PillTabs
+                                items={filterItems}
+                                value={filter}
+                                onChange={setFilter}
+                                aria-label="Filter katalog video"
+                            />
+                        </div>
+
+                        <SearchInput
+                            value={search}
+                            onChange={setSearch}
+                            placeholder="Cari judul atau deskripsi video..."
+                            className="w-full sm:max-w-xs"
                         />
                     </div>
                 )}
@@ -102,11 +120,21 @@ export default function Dashboard({ videos = [] }) {
                 ) : filteredVideos.length === 0 ? (
                     <div className="rounded-2xl border border-line bg-surface p-6">
                         <EmptyState
-                            icon={Film}
-                            title="Tidak ada video di kategori ini"
-                            description="Coba pilih filter lain untuk melihat seluruh daftar video."
+                            icon={search.trim() ? Search : Film}
+                            title={search.trim() ? 'Video tidak ditemukan' : 'Tidak ada video di kategori ini'}
+                            description={
+                                search.trim()
+                                    ? 'Tidak ada video yang cocok dengan kata kunci pencarian Anda.'
+                                    : 'Coba pilih filter lain untuk melihat seluruh daftar video.'
+                            }
                             action={
-                                <Button variant="secondary" onClick={() => setFilter('all')}>
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => {
+                                        setFilter('all');
+                                        setSearch('');
+                                    }}
+                                >
                                     Tampilkan semua
                                 </Button>
                             }
