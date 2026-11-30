@@ -419,15 +419,15 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 ### [FE-13] Tampilan filter customer di halaman Akses
 - Milestone: M3
 - Lane: **B**
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-08, BE-16
 - Yang dikerjakan (`Admin/Accesses/Index`):
   - Jika `filtered_customer` ada: tampilkan di bawah header sebuah chip/baris info "Menampilkan akses untuk: **{nama}**" (+ `DeletedLabel` jika terhapus) dengan tombol "× Hapus filter" → `/admin/accesses`. Pakai komponen yang ada (`Badge`, `Button` varian `link`/`ghost`, `IconButton`). Jika butuh komponen baru (mis. `FilterChip`), buat dulu sesuai aturan component-first.
   - Modal "Beri Akses" yang dibuka saat filter aktif: pilihan customer otomatis terisi customer tersebut.
   - Empty state khusus: "Customer ini belum memiliki akses video."
 - Kriteria selesai:
-  - [ ] Filter tampil & bisa dihapus; paginasi mempertahankan filter.
-  - [ ] Modal Beri Akses ter-prefill customer.
+  - [x] Filter tampil & bisa dihapus; paginasi mempertahankan filter.
+  - [x] Modal Beri Akses ter-prefill customer.
 
 ---
 

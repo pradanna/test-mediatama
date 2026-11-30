@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CalendarRange, KeyRound, Plus } from 'lucide-react';
+import { CalendarRange, KeyRound, Plus, X } from 'lucide-react';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/Access/AccessPeriodFields';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
@@ -15,7 +15,7 @@ import StatusBadge from '../../../Components/StatusBadge';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDateTime } from '../../../lib/format';
 
-export default function Index({ accesses, customers = [], videos = [] }) {
+export default function Index({ accesses, customers = [], videos = [], filtered_customer = null }) {
     const items = accesses?.data ?? [];
 
     const [grantOpen, setGrantOpen] = useState(false);
@@ -32,8 +32,10 @@ export default function Index({ accesses, customers = [], videos = [] }) {
 
     const openGrantModal = () => {
         const defaults = getDefaultAccessPeriod();
+        const prefilledUserId =
+            filtered_customer && !filtered_customer.deleted ? String(filtered_customer.id) : '';
         grantForm.setData({
-            user_id: '',
+            user_id: prefilledUserId,
             video_id: '',
             starts_at: defaults.starts_at,
             ends_at: defaults.ends_at,
@@ -98,18 +100,46 @@ export default function Index({ accesses, customers = [], videos = [] }) {
                     }
                 />
 
+                {filtered_customer && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+                        <span className="text-ink-muted">
+                            Menampilkan akses untuk:{' '}
+                            <strong className="font-semibold text-ink">
+                                <DeletedLabel
+                                    name={filtered_customer.name}
+                                    deleted={filtered_customer.deleted}
+                                />
+                            </strong>
+                        </span>
+                        <Button variant="ghost" size="sm" href="/admin/accesses">
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                            Hapus filter
+                        </Button>
+                    </div>
+                )}
+
                 <Card noPadding>
                     {items.length === 0 ? (
                         <div className="p-6">
                             <EmptyState
                                 icon={KeyRound}
-                                title="Belum ada akses video"
-                                description="Berikan akses langsung kepada customer atau setujui permintaan yang masuk."
+                                title={
+                                    filtered_customer
+                                        ? 'Customer ini belum memiliki akses video.'
+                                        : 'Belum ada akses video'
+                                }
+                                description={
+                                    filtered_customer
+                                        ? 'Berikan akses video ke customer ini atau hapus filter untuk melihat semua akses.'
+                                        : 'Berikan akses langsung kepada customer atau setujui permintaan yang masuk.'
+                                }
                                 action={
-                                    <Button variant="primary" onClick={openGrantModal}>
-                                        <Plus className="h-4 w-4" aria-hidden="true" />
-                                        Beri Akses
-                                    </Button>
+                                    !filtered_customer?.deleted && (
+                                        <Button variant="primary" onClick={openGrantModal}>
+                                            <Plus className="h-4 w-4" aria-hidden="true" />
+                                            Beri Akses
+                                        </Button>
+                                    )
                                 }
                             />
                         </div>
