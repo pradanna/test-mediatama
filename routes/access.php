@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Admin\VideoAccessController as AdminVideoAccessController;
 use App\Http\Controllers\Admin\VideoRequestController as AdminVideoRequestController;
+use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
+use App\Http\Controllers\Customer\MyRequestController as CustomerMyRequestController;
 use App\Http\Controllers\Customer\VideoRequestController as CustomerVideoRequestController;
+use App\Http\Controllers\Customer\WatchController as CustomerWatchController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::prefix('admin')
     ->name('admin.')
@@ -20,17 +22,8 @@ Route::prefix('admin')
     });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
-    Route::get('/dashboard', fn () => Inertia::render('Customer/Dashboard', [
-        'videos' => [],
-    ]))->name('dashboard');
+    Route::get('/dashboard', CustomerDashboardController::class)->name('dashboard');
     Route::post('/videos/{video}/request', [CustomerVideoRequestController::class, 'store'])->name('videos.request');
-    Route::get('/videos/{video}/watch', fn () => Inertia::render('Customer/Watch', [
-        'video' => null,
-        'stream_url' => '',
-        'ends_at' => null,
-        'server_now' => now()->toIso8601String(),
-    ]))->name('videos.watch');
-    Route::get('/my-requests', fn () => Inertia::render('Customer/Requests', [
-        'requests' => ['data' => [], 'links' => []],
-    ]))->name('requests.mine');
+    Route::get('/videos/{video}/watch', CustomerWatchController::class)->name('videos.watch');
+    Route::get('/my-requests', CustomerMyRequestController::class)->name('requests.mine');
 });

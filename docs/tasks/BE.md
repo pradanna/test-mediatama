@@ -260,7 +260,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-13] Halaman customer: dashboard, tonton, riwayat
 - Milestone: M4
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-08, BE-12
 - Yang dikerjakan:
   - `Customer\DashboardController` → `Customer/Dashboard` dengan `videos` (semua video, terbaru dulu) + `access_status`, `starts_at`, `ends_at` dari `statusesFor`.
@@ -270,9 +270,9 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Ganti semua stub dari BE-03 dengan implementasi asli.
 - Kontrak: plan §7 Customer.
 - Kriteria selesai:
-  - [ ] Test props dashboard memuat status yang benar untuk beberapa skenario.
-  - [ ] Test watch redirect saat tidak aktif; 200 saat aktif.
-  - [ ] Test customer hanya melihat request miliknya.
+  - [x] Test props dashboard memuat status yang benar untuk beberapa skenario.
+  - [x] Test watch redirect saat tidak aktif; 200 saat aktif.
+  - [x] Test customer hanya melihat request miliknya.
 
 ---
 
