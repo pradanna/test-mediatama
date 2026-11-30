@@ -227,13 +227,13 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-04] Dashboard admin
 - Milestone: M2
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-05
 - Yang dikerjakan: `Pages/Admin/Dashboard.jsx`.
   - `PageHeader` "Dashboard" + subjudul "Ringkasan data customer, video, dan perizinan."
   - Grid 4 `StatCard` (1 kolom di mobile, 2 di tablet, 4 di desktop): Total Customer (`Users`, link "Kelola customer →"), Total Video (`Film`, "Kelola video →"), Permintaan Menunggu (`Inbox`; jika > 0 beri badge "Perlu ditinjau" warna warn; link "Tinjau →" ke `/admin/requests`), Akses Aktif (`KeyRound`, "Lihat akses →").
 - Kriteria selesai:
-  - [ ] Angka sesuai props `stats`, dan semua link berfungsi.
+  - [x] Angka sesuai props `stats`, dan semua link berfungsi.
 
 ---
 
