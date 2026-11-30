@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { CalendarClock, Inbox } from 'lucide-react';
 import ApproveRequestModal from '../../../Components/Access/ApproveRequestModal';
@@ -9,6 +9,7 @@ import EmptyState from '../../../Components/EmptyState';
 import PageHeader from '../../../Components/PageHeader';
 import PillTabs from '../../../Components/PillTabs';
 import ResponsiveDataView from '../../../Components/ResponsiveDataView';
+import SearchInput from '../../../Components/SearchInput';
 import StatusBadge from '../../../Components/StatusBadge';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDateTime } from '../../../lib/format';
@@ -23,9 +24,28 @@ const STATUS_TABS = [
 export default function Index({ requests, filters = {} }) {
     const activeStatus = filters?.status ?? 'pending';
 
+    const [search, setSearch] = useState('');
     const [expandedIds, setExpandedIds] = useState({});
     const [approveTarget, setApproveTarget] = useState(null);
     const [rejectTarget, setRejectTarget] = useState(null);
+
+    const filteredPaginator = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+        if (!keyword) return requests;
+
+        const filteredData = (requests?.data ?? []).filter((item) =>
+            (item.customer?.name ?? '').toLowerCase().includes(keyword),
+        );
+
+        return {
+            ...requests,
+            data: filteredData,
+            from: filteredData.length > 0 ? 1 : null,
+            to: filteredData.length,
+            total: filteredData.length,
+            next_page_url: null,
+        };
+    }, [requests, search]);
 
     const handleTabChange = (status) => {
         router.get('/admin/requests', { status }, { preserveState: true, replace: true });
@@ -138,27 +158,49 @@ export default function Index({ requests, filters = {} }) {
                     subtitle="Tinjau permintaan menonton video dari customer dan tentukan masa berlaku akses."
                 />
 
-                <PillTabs
-                    items={STATUS_TABS}
-                    value={activeStatus}
-                    onChange={handleTabChange}
-                    aria-label="Filter status permintaan"
-                />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <PillTabs
+                        items={STATUS_TABS}
+                        value={activeStatus}
+                        onChange={handleTabChange}
+                        aria-label="Filter status permintaan"
+                    />
+
+                    <SearchInput
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="Cari nama customer..."
+                        className="w-full sm:w-72"
+                    />
+                </div>
 
                 <ResponsiveDataView
-                    paginator={requests}
+                    paginator={filteredPaginator}
                     propName="requests"
-                    resetKey={activeStatus}
+                    resetKey={`${activeStatus}:${search.trim()}`}
                     columns={columns}
                     empty={
                         <div className="p-6">
                             <EmptyState
                                 icon={Inbox}
-                                title="Tidak ada permintaan"
+                                title={
+                                    search.trim()
+                                        ? 'Nama customer tidak ditemukan'
+                                        : 'Tidak ada permintaan'
+                                }
                                 description={
-                                    activeStatus === 'pending'
-                                        ? 'Semua permintaan akses sudah ditinjau.'
-                                        : 'Belum ada data permintaan untuk filter ini.'
+                                    search.trim()
+                                        ? `Tidak ada permintaan dari "${search.trim()}" pada halaman ini.`
+                                        : activeStatus === 'pending'
+                                          ? 'Semua permintaan akses sudah ditinjau.'
+                                          : 'Belum ada data permintaan untuk filter ini.'
+                                }
+                                action={
+                                    search.trim() ? (
+                                        <Button variant="secondary" onClick={() => setSearch('')}>
+                                            Reset pencarian
+                                        </Button>
+                                    ) : null
                                 }
                             />
                         </div>
