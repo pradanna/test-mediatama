@@ -242,29 +242,29 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-05] CRUD customer
 - Milestone: M2
-- Status: IN PROGRESS
+- Status: DONE
 - Bergantung pada: FE-03, BE-06
 - Yang dikerjakan:
   - `Pages/Admin/Customers/Index.jsx`: header "Customer" + tombol "+ Tambah Customer". Kartu berisi `SearchInput` (nilai awal `filters.search`) lalu daftar baris: avatar inisial, nama (bold), email (muted), telepon, tanggal dibuat, serta aksi ikon Edit (`Pencil`) & Hapus (`Trash2`). Hapus memakai `ConfirmDialog` ("Hapus customer <nama>? Customer tidak bisa login lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.") lalu `router.delete`. `Pagination` di bawah. `EmptyState` jika kosong (bedakan "belum ada data" vs "tidak ditemukan").
   - `Pages/Admin/Customers/Form.jsx`: satu halaman untuk tambah/edit (berdasarkan `customer` null atau tidak). Field nama, email, telepon, password (pada mode edit ada hint "Kosongkan jika tidak diubah"). Tombol "Simpan" + "Batal" (kembali ke index). Edit dikirim dengan `useForm().put`.
 - Kriteria selesai:
-  - [ ] Tambah, edit, dan hapus berjalan dengan toast sukses.
-  - [ ] Error validasi server tampil per field.
-  - [ ] Search mempertahankan input dan berfungsi bersama paginasi.
+  - [x] Tambah, edit, dan hapus berjalan dengan toast sukses.
+  - [x] Error validasi server tampil per field.
+  - [x] Search mempertahankan input dan berfungsi bersama paginasi.
 
 ---
 
 ### [FE-06] CRUD video dengan upload
 - Milestone: M2
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-07
 - Yang dikerjakan:
   - `Pages/Admin/Videos/Index.jsx`: header "Video" + "+ Tambah Video". Daftar baris: placeholder thumbnail kecil (gradien navy, 96px), judul, ukuran file, tanggal upload, serta aksi Preview (`Play`), Edit, Hapus. **Preview** membuka `Modal` berisi `<video controls src={stream_url}>`. Hapus memakai konfirmasi ("Hapus video <judul>? Video tidak bisa ditonton lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.").
   - `Pages/Admin/Videos/Form.jsx`: judul, deskripsi, dan area upload (kotak dashed `rounded-2xl`, klik untuk memilih file, tampilkan nama + ukuran file terpilih, hint "Format MP4 atau WebM, maksimal {max_size_mb} MB"). **Validasi di sisi klien** untuk ukuran > `max_size_mb` dan ekstensi, sebelum submit. Saat upload tampilkan **progress bar** (navy) dari `form.progress`. Mode edit: tampilkan file saat ini + opsi ganti file. Submit edit memakai `form.post(url, { forceFormData: true })` dengan `_method: 'put'` di data.
 - Kriteria selesai:
-  - [ ] Upload menampilkan progress dan berhasil; toast muncul.
-  - [ ] File terlalu besar ditolak di klien dengan pesan yang jelas, dan error server tetap ditampilkan.
-  - [ ] Preview memutar video.
+  - [x] Upload menampilkan progress dan berhasil; toast muncul.
+  - [x] File terlalu besar ditolak di klien dengan pesan yang jelas, dan error server tetap ditampilkan.
+  - [x] Preview memutar video.
 
 ---
 
