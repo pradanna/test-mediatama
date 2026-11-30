@@ -1,19 +1,18 @@
 import { useState } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { CalendarClock, Inbox } from 'lucide-react';
-import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/Access/AccessPeriodFields';
+import ApproveRequestModal from '../../../Components/Access/ApproveRequestModal';
+import RejectRequestModal from '../../../Components/Access/RejectRequestModal';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
 import DataList from '../../../Components/DataList';
 import DataListRow from '../../../Components/DataListRow';
 import DeletedLabel from '../../../Components/DeletedLabel';
 import EmptyState from '../../../Components/EmptyState';
-import Modal from '../../../Components/Modal';
 import PageHeader from '../../../Components/PageHeader';
 import Pagination from '../../../Components/Pagination';
 import PillTabs from '../../../Components/PillTabs';
 import StatusBadge from '../../../Components/StatusBadge';
-import Textarea from '../../../Components/Textarea';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDateTime } from '../../../lib/format';
 
@@ -31,17 +30,6 @@ export default function Index({ requests, filters = {} }) {
     const [expandedIds, setExpandedIds] = useState({});
     const [approveTarget, setApproveTarget] = useState(null);
     const [rejectTarget, setRejectTarget] = useState(null);
-    const [clientEndsAtError, setClientEndsAtError] = useState(null);
-
-    const approveForm = useForm({
-        starts_at: '',
-        ends_at: '',
-        admin_note: '',
-    });
-
-    const rejectForm = useForm({
-        admin_note: '',
-    });
 
     const handleTabChange = (status) => {
         router.get('/admin/requests', { status }, { preserveState: true, replace: true });
@@ -49,64 +37,6 @@ export default function Index({ requests, filters = {} }) {
 
     const toggleExpandMessage = (id) => {
         setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-    };
-
-    const openApproveModal = (item) => {
-        const defaults = getDefaultAccessPeriod();
-        approveForm.setData({
-            starts_at: defaults.starts_at,
-            ends_at: defaults.ends_at,
-            admin_note: '',
-        });
-        approveForm.clearErrors();
-        setClientEndsAtError(null);
-        setApproveTarget(item);
-    };
-
-    const closeApproveModal = () => {
-        setApproveTarget(null);
-        setClientEndsAtError(null);
-        approveForm.clearErrors();
-    };
-
-    const handleApproveSubmit = (e) => {
-        e.preventDefault();
-        if (!approveTarget) return;
-
-        const startMs = Date.parse(approveForm.data.starts_at);
-        const endMs = Date.parse(approveForm.data.ends_at);
-
-        if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
-            setClientEndsAtError('Waktu selesai harus lebih besar dari waktu mulai.');
-            return;
-        }
-
-        setClientEndsAtError(null);
-        approveForm.post(`/admin/requests/${approveTarget.id}/approve`, {
-            preserveScroll: true,
-            onSuccess: () => closeApproveModal(),
-        });
-    };
-
-    const openRejectModal = (item) => {
-        rejectForm.setData({ admin_note: '' });
-        rejectForm.clearErrors();
-        setRejectTarget(item);
-    };
-
-    const closeRejectModal = () => {
-        setRejectTarget(null);
-        rejectForm.clearErrors();
-    };
-
-    const handleRejectSubmit = (e) => {
-        e.preventDefault();
-        if (!rejectTarget) return;
-
-        rejectForm.post(`/admin/requests/${rejectTarget.id}/reject`, {
-            preserveScroll: true,
-            onSuccess: () => closeRejectModal(),
-        });
     };
 
     return (
@@ -156,14 +86,14 @@ export default function Index({ requests, filters = {} }) {
                                                     <Button
                                                         variant="primary"
                                                         size="sm"
-                                                        onClick={() => openApproveModal(item)}
+                                                        onClick={() => setApproveTarget(item)}
                                                     >
                                                         Setujui
                                                     </Button>
                                                     <Button
                                                         variant="danger"
                                                         size="sm"
-                                                        onClick={() => openRejectModal(item)}
+                                                        onClick={() => setRejectTarget(item)}
                                                     >
                                                         Tolak
                                                     </Button>
@@ -236,113 +166,15 @@ export default function Index({ requests, filters = {} }) {
                 <Pagination links={requests?.links} />
             </div>
 
-            <Modal
-                open={Boolean(approveTarget)}
-                onClose={closeApproveModal}
-                title="Setujui Permintaan Akses"
-                description="Tentukan rentang waktu aktif agar customer dapat menonton video ini."
-                footer={
-                    <>
-                        <Button
-                            variant="secondary"
-                            onClick={closeApproveModal}
-                            disabled={approveForm.processing}
-                        >
-                            Batal
-                        </Button>
-                        <Button
-                            type="submit"
-                            form="approve-request-form"
-                            variant="primary"
-                            loading={approveForm.processing}
-                        >
-                            Setujui Akses
-                        </Button>
-                    </>
-                }
-            >
-                {approveTarget && (
-                    <form id="approve-request-form" onSubmit={handleApproveSubmit} className="space-y-4">
-                        <div className="rounded-xl border border-line bg-canvas p-3.5 text-sm space-y-1">
-                            <p className="font-semibold text-ink">{approveTarget.customer?.name}</p>
-                            <p className="text-ink-muted">{approveTarget.video?.title}</p>
-                            {approveTarget.message && (
-                                <p className="pt-1 text-xs text-ink-muted">
-                                    Pesan: “{approveTarget.message}”
-                                </p>
-                            )}
-                        </div>
+            <ApproveRequestModal
+                request={approveTarget}
+                onClose={() => setApproveTarget(null)}
+            />
 
-                        <AccessPeriodFields
-                            startsAt={approveForm.data.starts_at}
-                            endsAt={approveForm.data.ends_at}
-                            onStartsAtChange={(value) => {
-                                setClientEndsAtError(null);
-                                approveForm.setData('starts_at', value);
-                            }}
-                            onEndsAtChange={(value) => {
-                                setClientEndsAtError(null);
-                                approveForm.setData('ends_at', value);
-                            }}
-                            startsAtError={approveForm.errors.starts_at}
-                            endsAtError={clientEndsAtError || approveForm.errors.ends_at}
-                        />
-
-                        <Textarea
-                            label="Catatan Admin (Opsional)"
-                            placeholder="Contoh: Akses berlaku selama sesi pelatihan."
-                            value={approveForm.data.admin_note}
-                            onChange={(e) => approveForm.setData('admin_note', e.target.value)}
-                            error={approveForm.errors.admin_note}
-                            rows={2}
-                        />
-                    </form>
-                )}
-            </Modal>
-
-            <Modal
-                open={Boolean(rejectTarget)}
-                onClose={closeRejectModal}
-                title="Tolak Permintaan Akses"
-                description="Customer dapat melihat alasan penolakan dan mengajukan permintaan ulang."
-                footer={
-                    <>
-                        <Button
-                            variant="secondary"
-                            onClick={closeRejectModal}
-                            disabled={rejectForm.processing}
-                        >
-                            Batal
-                        </Button>
-                        <Button
-                            type="submit"
-                            form="reject-request-form"
-                            variant="danger-solid"
-                            loading={rejectForm.processing}
-                        >
-                            Tolak Permintaan
-                        </Button>
-                    </>
-                }
-            >
-                {rejectTarget && (
-                    <form id="reject-request-form" onSubmit={handleRejectSubmit} className="space-y-4">
-                        <div className="rounded-xl border border-line bg-canvas p-3.5 text-sm space-y-1">
-                            <p className="font-semibold text-ink">{rejectTarget.customer?.name}</p>
-                            <p className="text-ink-muted">{rejectTarget.video?.title}</p>
-                        </div>
-
-                        <Textarea
-                            label="Alasan Penolakan (Opsional)"
-                            placeholder="Tulis alasan penolakan untuk customer..."
-                            value={rejectForm.data.admin_note}
-                            onChange={(e) => rejectForm.setData('admin_note', e.target.value)}
-                            error={rejectForm.errors.admin_note}
-                            rows={3}
-                        />
-                    </form>
-                )}
-            </Modal>
+            <RejectRequestModal
+                request={rejectTarget}
+                onClose={() => setRejectTarget(null)}
+            />
         </>
     );
 }
