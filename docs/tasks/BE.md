@@ -11,6 +11,7 @@
    **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
 8. **Dilarang memakai symlink** dalam bentuk apa pun (shared hosting tidak mendukungnya): jangan menjalankan `php artisan storage:link`, dan jangan memakai disk `public` untuk file yang di-upload. Semua file upload dilayani lewat controller.
 9. **Ada 2 agent BE yang bekerja paralel** (lihat [Pembagian Lane BE](#pembagian-lane-be)). Kerjakan hanya task di lane-mu.
+10. **Tidak perlu cek lewat browser** (aturan user 30 Nov): verifikasi cukup lewat feature test (`php artisan test`) dan `php artisan route:list`. Kriteria yang menyebut uji manual di browser diganti dengan test otomatis yang setara.
 
 ---
 
@@ -254,7 +255,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 - Kriteria selesai:
   - [x] Test: admin 200; customer akses aktif 200; customer tanpa akses / scheduled / expired / revoked 403; tamu → redirect login; video yang di-soft-delete → 404.
   - [x] Test: header `Range: bytes=0-99` → status 206 dengan `Content-Range`.
-  - [ ] Uji manual di browser: video bisa di-seek.
+  - [ ] Seek tercakup oleh test Range 206 (tanpa uji browser).
 
 ---
 

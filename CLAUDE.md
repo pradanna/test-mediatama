@@ -52,7 +52,8 @@ Aturan:
 - Commit hanya berisi file milik agent tersebut (BE/FE berbagi folder yang sama).
 - FE: **component-first**. Page hanya menyusun komponen, katalog `resources/js/Components/README.md` dan showcase `/dev/components` diperbarui, tidak ada markup/class generik yang diduplikasi di page.
 - Kontrak plan §7 tidak diubah diam-diam.
-- FE: rapi di 1366 × 768 (compact), 1920 × 1080 (wide, breakpoint `wide:` 1367px), dan 375 × 812, sesuai "Resolusi Layar" di FE.md.
+- FE: aturan resolusi (mobile, ≤ 1366, > 1366 dengan breakpoint `wide:` 1367px) dicek dengan membaca kode, sesuai "Resolusi Layar" di FE.md.
+- **Tanpa uji browser** (aturan user 30 Nov): agent dan PM tidak membuka browser. Verifikasi = `php artisan test` + `npm run build` + review kode.
 
 ## Aturan git (dari user)
 - Remote: `origin` = github.com/pradanna/test-mediatama. Branch: `main` (bawaan) dan `develop`.

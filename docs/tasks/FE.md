@@ -489,3 +489,18 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - [x] Customer: dropdown sama persis isinya.
   - [x] Dropdown tertutup saat klik di luar, `Esc`, dan setelah navigasi.
   - [x] Rapi di 1366 × 768, 1920 × 1080, dan 375 × 812 (email panjang tidak merusak layout).
+
+---
+
+### [FE-17] Komponen daftar (DataList) — perapian component-first
+- Milestone: M4
+- Lane: **A** (izin khusus PM: boleh mengubah halaman lane B karena FE-B sudah idle)
+- Status: TODO
+- Bergantung pada: FE-16
+- Konteks: temuan review PM. Markup daftar baris (`<ul className="divide-y divide-line">` + `<li>` dengan `px-4 py-4 hover:bg-canvas sm:flex-row ... lg:px-6`) ditulis ulang di **5 halaman**. Ini melanggar aturan component-first no. 3.
+- Yang dikerjakan:
+  - Buat `Components/DataList.jsx` (container daftar di dalam `Card noPadding`) dan `Components/DataListRow.jsx` (baris: slot konten kiri + slot `actions` kanan, padding & hover standar, responsif sesuai Resolusi Layar). Daftarkan di katalog + showcase.
+  - Refactor ke komponen tersebut **tanpa mengubah tampilan/perilaku**: `Admin/Customers/Index`, `Admin/Videos/Index`, `Admin/Requests/Index`, `Admin/Accesses/Index`, `Customer/Requests`.
+- Kriteria selesai:
+  - [ ] Tidak ada lagi `divide-y divide-line` atau class baris daftar yang ditulis langsung di `Pages/**` (kecuali showcase).
+  - [ ] `npm run build` sukses; tampilan tetap sama (verifikasi kode).
