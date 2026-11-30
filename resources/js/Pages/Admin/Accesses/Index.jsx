@@ -153,7 +153,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                 return (
                                     <li
                                         key={item.id}
-                                        className="flex flex-col gap-4 px-6 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:justify-between"
+                                        className="flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:justify-between lg:px-6"
                                     >
                                         <div className="min-w-0 flex-1 space-y-1.5">
                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

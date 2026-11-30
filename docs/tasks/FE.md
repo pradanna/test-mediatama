@@ -453,10 +453,10 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 ### [FE-15] Penyesuaian dua resolusi: halaman lane B
 - Milestone: M3
 - Lane: **B**
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-14 (breakpoint `wide:` & komponen dasar)
 - Yang dikerjakan:
   - Rapikan halaman lane B yang sudah ada (Admin/Requests, Admin/Accesses) sesuai tabel [Resolusi Layar](#resolusi-layar).
   - Halaman lane B berikutnya (FE-09 katalog 3/4 kolom, FE-10 player berdampingan di `wide:`) langsung dibuat mengikuti aturan ini.
 - Kriteria selesai:
-  - [ ] Halaman Requests & Accesses rapi di 1366 × 768, 1920 × 1080, dan 375 × 812.
+  - [x] Halaman Requests & Accesses rapi di 1366 × 768, 1920 × 1080, dan 375 × 812.

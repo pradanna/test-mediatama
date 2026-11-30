@@ -103,8 +103,8 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
-                    <div className="space-y-4 lg:col-span-2">
+                <div className="grid grid-cols-1 gap-6 wide:grid-cols-3 wide:items-start">
+                    <div className="space-y-4 wide:col-span-2">
                         <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-black">
                             <video
                                 ref={videoRef}
@@ -138,7 +138,7 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                         </div>
 
                         <Card>
-                            <h1 className="text-2xl font-bold text-ink">{video.title}</h1>
+                            <h1 className="text-xl wide:text-2xl font-bold text-ink">{video.title}</h1>
                             {video.description && (
                                 <p className="mt-2 whitespace-pre-line text-sm text-ink-muted">
                                     {video.description}
