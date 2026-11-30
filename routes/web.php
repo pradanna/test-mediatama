@@ -49,9 +49,3 @@ Route::get('/videos/{video}/stream', VideoStreamController::class)
     ->name('videos.stream');
 
 require __DIR__.'/access.php';
-
-if (app()->environment('local')) {
-    Route::get('/dev/components', function () {
-        return Inertia::render('Dev/Components');
-    })->name('dev.components');
-}
