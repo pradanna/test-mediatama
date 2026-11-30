@@ -36,7 +36,7 @@
 
 ### [BE-02] Migration & model data inti
 - Milestone: M1
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-01
 - Konteks: 4 tabel inti sesuai plan §5.
 - Yang dikerjakan:
@@ -53,9 +53,9 @@
   - Factory untuk `Video`, `VideoRequest`, `VideoAccess`. `UserFactory` punya state `admin()` dan `customer()`.
 - Kontrak: plan §5.
 - Kriteria selesai:
-  - [ ] `php artisan migrate:fresh` berhasil di MySQL.
-  - [ ] Unit/feature test: scope `active()` hanya mengembalikan akses dalam rentang waktu dan yang belum dicabut (pakai `$this->travelTo()`).
-  - [ ] Test: soft delete user/video tetap menyimpan baris request & akses terkait, dan relasi `user`/`video` dari request/akses masih mengembalikan model yang sudah dihapus.
+  - [x] `php artisan migrate:fresh` berhasil di MySQL.
+  - [x] Unit/feature test: scope `active()` hanya mengembalikan akses dalam rentang waktu dan yang belum dicabut (pakai `$this->travelTo()`).
+  - [x] Test: soft delete user/video tetap menyimpan baris request & akses terkait, dan relasi `user`/`video` dari request/akses masih mengembalikan model yang sudah dihapus.
 - Di luar cakupan: controller, route.
 
 ---

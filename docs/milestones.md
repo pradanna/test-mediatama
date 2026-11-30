@@ -5,7 +5,7 @@ Tanpa target tanggal. Kerjakan berurutan. Sebuah milestone dianggap selesai jika
 
 | # | Milestone | BE | FE | Status |
 |---|---|---|---|---|
-| M0 | Setup | BE-01 | FE-01 | ☐ |
+| M0 | Setup | BE-01 | FE-01 | ✅ |
 | M1 | Auth & Role | BE-02, BE-03, BE-04 | FE-02, FE-03 | ☐ |
 | M2 | Admin CRUD Customer & Video | BE-05, BE-06, BE-07 | FE-04, FE-05, FE-06 | ☐ |
 | M3 | Alur Akses & Stream | BE-08, BE-09, BE-10, BE-11, BE-12 | FE-07, FE-08 | ☐ |
