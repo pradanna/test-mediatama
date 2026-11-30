@@ -41,6 +41,9 @@ Route::prefix('admin')
         Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::resource('customers', CustomerController::class)->except(['show']);
+        Route::post('/customers/{customer}/restore', [CustomerController::class, 'restore'])
+            ->withTrashed()
+            ->name('customers.restore');
 
         Route::resource('videos', VideoController::class)->except(['show']);
     });

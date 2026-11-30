@@ -128,7 +128,7 @@ class AdminCustomerTest extends TestCase
         $this->actingAs($admin)
             ->delete(route('admin.customers.destroy', $customer))
             ->assertRedirect(route('admin.customers.index'))
-            ->assertSessionHas('success', 'Customer berhasil dihapus.');
+            ->assertSessionHas('success', 'Customer berhasil dinonaktifkan.');
 
         $this->assertSoftDeleted($customer);
 
@@ -154,5 +154,111 @@ class AdminCustomerTest extends TestCase
                 'password' => 'secret123',
             ])
             ->assertSessionHasErrors('email');
+    }
+
+    public function test_index_filters_by_status_and_search_and_includes_is_active_props(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $activeA = User::factory()->customer()->create(['name' => 'Budi Aktif', 'email' => 'budi@mediatama.test']);
+        $inactiveB = User::factory()->customer()->create(['name' => 'Budi Nonaktif', 'email' => 'budi2@mediatama.test']);
+        $inactiveC = User::factory()->customer()->create(['name' => 'Sari Nonaktif', 'email' => 'sari@mediatama.test']);
+
+        $inactiveB->delete();
+        $inactiveC->delete();
+
+        // Default / invalid status -> active
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index', ['status' => 'invalid']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.status', 'active')
+                ->has('customers.data', 1)
+                ->where('customers.data.0.id', $activeA->id)
+                ->where('customers.data.0.is_active', true)
+                ->where('customers.data.0.deactivated_at', null)
+            );
+
+        // Inactive + search
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index', ['status' => 'inactive', 'search' => 'budi']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.status', 'inactive')
+                ->where('filters.search', 'budi')
+                ->has('customers.data', 1)
+                ->where('customers.data.0.id', $inactiveB->id)
+                ->where('customers.data.0.is_active', false)
+                ->where('customers.data.0.deactivated_at', $inactiveB->deleted_at->toIso8601String())
+            );
+
+        // All
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index', ['status' => 'all']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.status', 'all')
+                ->has('customers.data', 3)
+            );
+    }
+
+    public function test_restore_reactivates_customer_without_restoring_old_access_and_handles_edge_cases(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherAdmin = User::factory()->admin()->create();
+        $customer = User::factory()->customer()->create([
+            'email' => 'restore@mediatama.test',
+            'password' => 'secret123',
+        ]);
+        $video = Video::factory()->create(['uploaded_by' => $admin->id]);
+
+        $access = VideoAccess::factory()->create([
+            'user_id' => $customer->id,
+            'video_id' => $video->id,
+            'granted_by' => $admin->id,
+        ]);
+
+        // Deactivate customer -> access revoked
+        $this->actingAs($admin)->delete(route('admin.customers.destroy', $customer));
+        $this->assertSoftDeleted($customer);
+        $this->assertNotNull($access->fresh()->revoked_at);
+
+        // Inactive customer cannot be edited
+        $this->actingAs($admin)->get(route('admin.customers.edit', $customer))->assertNotFound();
+
+        // Restore customer
+        $this->actingAs($admin)
+            ->from(route('admin.customers.index', ['status' => 'inactive']))
+            ->post(route('admin.customers.restore', $customer))
+            ->assertRedirect(route('admin.customers.index', ['status' => 'inactive']))
+            ->assertSessionHas('success', 'Customer berhasil diaktifkan kembali.');
+
+        $this->assertNotSoftDeleted($customer);
+        // Revoked access stays revoked
+        $this->assertNotNull($access->fresh()->revoked_at);
+
+        // Appears in active list again
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('customers.data', 1)
+                ->where('customers.data.0.id', $customer->id)
+            );
+
+        // Restoring already-active customer -> flash error
+        $this->actingAs($admin)
+            ->post(route('admin.customers.restore', $customer))
+            ->assertSessionHas('error', 'Customer ini sudah aktif.');
+
+        // Restoring an admin -> 404
+        $this->actingAs($admin)
+            ->post(route('admin.customers.restore', $otherAdmin))
+            ->assertNotFound();
+
+        // Restored customer can log in again
+        $this->post(route('logout'));
+        $this->post(route('login.store'), [
+            'email' => 'restore@mediatama.test',
+            'password' => 'secret123',
+        ])->assertRedirect(route('dashboard'));
     }
 }

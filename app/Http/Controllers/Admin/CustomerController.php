@@ -19,8 +19,21 @@ class CustomerController extends Controller
     public function index(Request $request): Response
     {
         $search = (string) $request->query('search', '');
+        $status = (string) $request->query('status', 'active');
 
-        $customers = User::customers()
+        if (! in_array($status, ['active', 'inactive', 'all'], true)) {
+            $status = 'active';
+        }
+
+        $query = User::customers();
+
+        if ($status === 'inactive') {
+            $query->onlyTrashed();
+        } elseif ($status === 'all') {
+            $query->withTrashed();
+        }
+
+        $customers = $query
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($sub) use ($search): void {
                     $sub->where('name', 'like', "%{$search}%")
@@ -36,12 +49,15 @@ class CustomerController extends Controller
                 'email' => $customer->email,
                 'phone' => $customer->phone,
                 'created_at' => $customer->created_at?->toIso8601String(),
+                'is_active' => ! $customer->trashed(),
+                'deactivated_at' => $customer->deleted_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Admin/Customers/Index', [
             'customers' => $customers,
             'filters' => [
                 'search' => $search,
+                'status' => $status,
             ],
         ]);
     }
@@ -111,7 +127,20 @@ class CustomerController extends Controller
         });
 
         return redirect()->route('admin.customers.index')
-            ->with('success', 'Customer berhasil dihapus.');
+            ->with('success', 'Customer berhasil dinonaktifkan.');
+    }
+
+    public function restore(User $customer): RedirectResponse
+    {
+        $this->ensureCustomer($customer);
+
+        if (! $customer->trashed()) {
+            return back()->with('error', 'Customer ini sudah aktif.');
+        }
+
+        $customer->restore();
+
+        return back()->with('success', 'Customer berhasil diaktifkan kembali.');
     }
 
     private function ensureCustomer(User $customer): void
