@@ -7,6 +7,18 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ## Komponen UI
 
+### Avatar
+- File: Components/Avatar.jsx
+- Kegunaan: avatar bulat berisi inisial nama (`bg-brand-navy-soft text-brand-navy`)
+- Props: name, size (sm|md), className
+- Contoh: `<Avatar name={user.name} size="md" />`
+
+### BrandLogo
+- File: Components/BrandLogo.jsx
+- Kegunaan: logo kotak merah huruf "M" + teks "Mediatama Video" dan subjudul opsional
+- Props: showSubtitle (boolean, default true), className
+- Contoh: `<BrandLogo />`
+
 ### Button
 - File: Components/Button.jsx
 - Kegunaan: semua tombol & link berbentuk tombol
@@ -18,6 +30,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Kegunaan: kartu konten putih berborder dengan opsi judul, deskripsi, dan slot aksi
 - Props: title, description, actions, noPadding, className, children
 - Contoh: `<Card title="Daftar Video" actions={<Button size="sm">Tambah</Button>}>...</Card>`
+
+### Checkbox
+- File: Components/Checkbox.jsx
+- Kegunaan: checkbox dengan label dan fokus ring navy
+- Props: id, label, className, ...rest
+- Contoh: `<Checkbox label="Ingat saya" checked={data.remember} onChange={...} />`
 
 ### ConfirmDialog
 - File: Components/ConfirmDialog.jsx

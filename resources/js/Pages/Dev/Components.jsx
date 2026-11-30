@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { Film, Inbox, KeyRound, Plus, Trash2, Users } from 'lucide-react';
+import Avatar from '../../Components/Avatar';
+import BrandLogo from '../../Components/BrandLogo';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
+import Checkbox from '../../Components/Checkbox';
 import ConfirmDialog from '../../Components/ConfirmDialog';
 import DateTimeInput from '../../Components/DateTimeInput';
 import DeletedLabel from '../../Components/DeletedLabel';
@@ -32,6 +35,7 @@ export default function Components() {
     const [modalOpen, setModalOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [demoFlash, setDemoFlash] = useState(null);
+    const [rememberDemo, setRememberDemo] = useState(false);
 
     return (
         <div className="min-h-screen bg-canvas px-4 py-6 lg:px-8 lg:py-8">
@@ -100,6 +104,24 @@ export default function Components() {
                         linkLabel="Lihat akses →"
                     />
                 </div>
+
+                <Card title="BrandLogo, Avatar & Checkbox" description="Komponen identitas brand, avatar inisial, dan checkbox.">
+                    <div className="flex flex-wrap items-center justify-between gap-6">
+                        <div className="flex flex-wrap items-center gap-6">
+                            <BrandLogo />
+                            <BrandLogo showSubtitle={false} />
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Avatar name="Admin Mediatama" size="md" />
+                            <Avatar name="Budi Santoso" size="sm" />
+                        </div>
+                        <Checkbox
+                            label="Ingat saya"
+                            checked={rememberDemo}
+                            onChange={(e) => setRememberDemo(e.target.checked)}
+                        />
+                    </div>
+                </Card>
 
                 <Card title="Button" description="Semua varian, ukuran, dan state tombol.">
                     <div className="space-y-4">

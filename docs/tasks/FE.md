@@ -187,7 +187,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-03] Halaman login + layout admin & customer
 - Milestone: M1
-- Status: TODO
+- Status: IN PROGRESS
 - Bergantung pada: FE-02, BE-03
 - Yang dikerjakan:
   - `Pages/Auth/Login.jsx`: layar penuh `bg-canvas`, kartu login terpusat (`max-w-md`) berisi logo di atas, judul "Masuk", subjudul "Sistem Perizinan Menonton Video", input email + password, checkbox "Ingat saya", dan tombol primer lebar penuh "Masuk" (loading saat submit). Error dari server tampil di bawah field email. Form `POST /login`.
