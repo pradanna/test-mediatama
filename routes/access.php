@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\VideoRequestController as CustomerVideoRequestController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -27,7 +28,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/dashboard', fn () => Inertia::render('Customer/Dashboard', [
         'videos' => [],
     ]))->name('dashboard');
-    Route::post('/videos/{video}/request', fn () => back())->name('videos.request');
+    Route::post('/videos/{video}/request', [CustomerVideoRequestController::class, 'store'])->name('videos.request');
     Route::get('/videos/{video}/watch', fn () => Inertia::render('Customer/Watch', [
         'video' => null,
         'stream_url' => '',

@@ -119,11 +119,11 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-05] Dashboard admin (statistik)
 - Milestone: M2
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-03
 - Yang dikerjakan: `Admin\DashboardController` → `Admin/Dashboard` dengan `stats: {customers, videos, pending_requests, active_accesses}`.
 - Kriteria selesai:
-  - [ ] Test: angka statistik sesuai data factory.
+  - [x] Test: angka statistik sesuai data factory.
 
 ---
 
@@ -192,7 +192,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-09] Customer membuat request akses
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-08
 - Yang dikerjakan:
   - `Customer\VideoRequestController@store` (`POST /videos/{video}/request`, body `message` nullable max 500).
@@ -200,9 +200,9 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Sukses: buat `video_requests` status `pending`, flash "Permintaan akses terkirim."
   - Gunakan lock/transaction agar double-submit tidak membuat 2 request pending.
 - Kriteria selesai:
-  - [ ] Test: request sukses saat status `none`, `rejected`, `expired`.
-  - [ ] Test: ditolak saat `pending`, `scheduled`, `active`.
-  - [ ] Test: admin tidak bisa mengakses route ini (403).
+  - [x] Test: request sukses saat status `none`, `rejected`, `expired`.
+  - [x] Test: ditolak saat `pending`, `scheduled`, `active`.
+  - [x] Test: admin tidak bisa mengakses route ini (403).
 
 ---
 
