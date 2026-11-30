@@ -7,21 +7,42 @@ Aplikasi web berbasis Laravel 12 dan Inertia.js (React) untuk mengatur perizinan
 ## Fitur Utama
 
 ### Admin
-- **Dashboard Statistik**: Ringkasan jumlah customer, video, permintaan akses pending, dan akses yang sedang aktif.
-- **Kelola Customer (CRUD)**: Tambah, edit, cari, dan hapus (soft delete) akun customer. Menghapus customer otomatis mencabut akses aktif/terjadwal dan menolak permintaan yang masih pending.
-- **Kelola Video (CRUD + Upload Privat)**: Unggah file video (`.mp4` / `.webm`) ke disk privat (`storage/app/private/videos`), perbarui metadata atau ganti file video (file lama otomatis dihapus), dan soft delete video (file fisik tetap dipertahankan, akses aktif/terjadwal dicabut).
-- **Kelola Permintaan Akses**: Filter berdasarkan status (`pending`, `approved`, `rejected`, `all`), setujui permintaan dengan menentukan waktu mulai (`starts_at`) dan selesai (`ends_at`), atau tolak dengan catatan admin.
-- **Kelola Akses Langsung**: Berikan akses langsung ke customer tanpa menunggu permintaan, filter riwayat akses per customer, dan cabut akses aktif/terjadwal kapan saja.
+- **Dashboard & Insight**: Ringkasan statistik (customer, video, permintaan pending, akses aktif) beserta panel **Perlu ditinjau**, **Segera berakhir**, **Aktivitas terbaru**, dan **Video terpopuler**.
+- **Kelola Customer (CRUD + Nonaktifkan / Aktifkan Kembali)**: Tambah, edit, cari, filter status (**Aktif** / **Tidak aktif**), **Nonaktifkan** (soft delete), dan **Aktifkan kembali** akun customer. Menonaktifkan customer otomatis membatalkan akses aktif/terjadwal dan menolak permintaan yang masih pending; customer yang tidak aktif tidak dapat login.
+- **Kelola Video (CRUD + Upload Privat + Thumbnail)**: Unggah file video (`.mp4` / `.webm`) ke disk privat (`storage/app/private/videos`), perbarui metadata atau ganti file video (file lama otomatis dihapus), serta soft delete video (file fisik tetap dipertahankan, akses aktif/terjadwal dibatalkan). Mendukung **thumbnail** lewat upload manual, **auto-capture frame detik ke-0** otomatis di browser saat memilih video, dan thumbnail default bawaan jika belum ada thumbnail.
+- **Kelola Permintaan Akses**: Filter berdasarkan status (`pending`, `approved`, `rejected`, `all`) dan cari nama customer, setujui permintaan dengan menentukan rentang waktu (`starts_at` dan `ends_at`), atau tolak dengan catatan admin.
+- **Kelola Akses Langsung**: Berikan akses langsung ke customer tanpa menunggu permintaan, filter riwayat akses per customer, dan **Batalkan** akses aktif/terjadwal kapan saja.
 
 ### Customer
-- **Katalog Video**: Melihat seluruh daftar video beserta status akses masing-masing (`none`, `pending`, `rejected`, `scheduled`, `active`, `expired`).
-- **Permintaan Akses**: Mengajukan permintaan akses video (dengan pesan opsional) ketika belum memiliki akses, ditolak, atau masa akses sudah berakhir/dicabut.
-- **Halaman Tonton Terproteksi**: Memutar video dengan dukungan *seeking* (HTTP `206 Partial Content` / `Range`) serta hitung mundur sisa waktu akses. Saat waktu habis, pemutaran dihentikan dan customer diarahkan kembali ke dashboard.
-- **Riwayat Permintaan**: Memantau status dan catatan admin dari seluruh permintaan akses yang pernah diajukan.
+- **Katalog Video**: Melihat seluruh daftar video beserta thumbnail, pencarian judul/deskripsi, dan status akses masing-masing (`none`, `pending`, `rejected`, `scheduled`, `active`, `expired`).
+- **Permintaan Akses**: Mengajukan permintaan akses video (dengan pesan opsional) ketika belum memiliki akses, ditolak, atau masa akses sudah berakhir/dibatalkan.
+- **Halaman Tonton Terproteksi**: Memutar video dalam satu panel bersama judul & deskripsi dengan dukungan *seeking* (HTTP `206 Partial Content` / `Range`) serta hitung mundur sisa waktu akses. Saat waktu habis, pemutaran dihentikan dan customer diarahkan kembali ke dashboard.
+- **Riwayat Permintaan**: Memantau status (dengan filter status & pencarian) serta catatan admin dari seluruh permintaan akses yang pernah diajukan.
 
-### Onboarding Tour
-- Aplikasi menyediakan **onboarding tour** interaktif otomatis saat pengguna (Admin maupun Customer) login untuk pertama kalinya.
-- Status penyelesaian tour disimpan pada kolom `users.tour_completed_at` melalui endpoint `POST /tour/complete`, sehingga tour tidak muncul berulang kali setelah diselesaikan/dilewati, namun tetap dapat dibuka ulang kapan saja melalui tombol panduan di antarmuka.
+### Pengalaman Pengguna & Navigasi
+- **Responsif (Desktop & Mobile)**: Daftar data pada layar desktop menggunakan **tabel + pagination**, sedangkan pada layar mobile menggunakan **kartu + infinite scroll**.
+- **Breadcrumb**: Halaman turunan (seperti form tambah/edit customer, form tambah/edit video, dan halaman tonton) dilengkapi **breadcrumb** dan tombol kembali.
+- **Onboarding Tour**: Panduan interaktif otomatis saat pengguna (Admin maupun Customer) login untuk pertama kalinya. Status penyelesaian disimpan pada kolom `users.tour_completed_at` melalui `POST /tour/complete`, dan tour dapat dibuka ulang kapan saja melalui tombol panduan di antarmuka.
+
+---
+
+## Kesesuaian dengan Brief
+
+| Poin Brief | Kebutuhan | Implementasi / Halaman |
+|---|---|---|
+| **1** | Sistem perizinan menonton video oleh admin (upload video, bukan link URL) | Upload file `.mp4`/`.webm` ke disk privat (`storage/app/private/videos`) di `/admin/videos` dan streaming terproteksi di `/videos/{video}/stream` |
+| **2** | Memiliki 2 user level (`admin`, `customer`) | Guard `web` + enum `UserRole` (`admin`, `customer`) + middleware `role:admin` & `role:customer` |
+| **3** | Admin memiliki hak CRUD data customer & video, serta memberi akses customer | CRUD Customer di `/admin/customers` (Delete = **Nonaktifkan** via soft delete, bisa **Aktifkan kembali**), CRUD Video di `/admin/videos` (Delete = **soft delete**), dan pemberian akses langsung di `/admin/accesses` |
+| **4** | Customer dapat request menonton video & menonton video yang disetujui admin | Katalog & tombol **Minta Akses** di `/dashboard`, halaman tonton terproteksi di `/videos/{video}/watch`, dan riwayat di `/my-requests` |
+| **5a** | Sistem dibuat dengan framework | Laravel 12 (PHP ^8.2) + Inertia.js + React + Tailwind CSS 4 |
+| **5b** | Jumlah 4 tabel atau lebih | 4 tabel inti (`users`, `videos`, `video_requests`, `video_accesses`) + tabel sistem Laravel (`sessions`, `cache`, `jobs`, `password_reset_tokens`) |
+| **5c (a)** | Admin membuat data customer dan data video | Halaman `/admin/customers/create` dan `/admin/videos/create` |
+| **5c (b)** | Customer meminta akses untuk melihat video | Aksi `POST /videos/{video}/request` dari `/dashboard` |
+| **5c (c)** | Admin mengonfirmasi permintaan dengan skala waktu terbatas | Halaman `/admin/requests` (`Setujui` dengan input `starts_at` & `ends_at`, atau `Tolak`) |
+| **5c (d)** | Customer melihat video sesuai tenggang waktu yang diberikan | Halaman `/videos/{video}/watch` dengan hitung mundur + validasi waktu di setiap request `/videos/{video}/stream` |
+| **5c (e)** | Saat waktu habis customer bisa meminta akses ulang ke admin | Status akses otomatis menjadi `expired` setelah `ends_at` terlewati atau akses dibatalkan, sehingga tombol **Minta Akses** aktif kembali |
+
+> **Catatan Soft Delete:** Penghapusan customer di UI menggunakan istilah **Nonaktifkan** (soft delete, dapat diaktifkan kembali lewat tombol **Aktifkan kembali**). Penghapusan video juga menggunakan **soft delete** (file fisik tetap dipertahankan agar riwayat permintaan/akses tetap konsisten).
 
 ---
 
@@ -30,7 +51,7 @@ Aplikasi web berbasis Laravel 12 dan Inertia.js (React) untuk mengatur perizinan
 - **Backend**: Laravel 12 (PHP ^8.2), MySQL
 - **Frontend**: Inertia.js + React (JSX), Tailwind CSS 4, Vite
 - **Autentikasi**: Session auth bawaan Laravel (guard `web`, tanpa Sanctum atau starter kit) dengan middleware role (`admin` / `customer`)
-- **Penyimpanan & Streaming**: Disk lokal privat (`storage/app/private/videos`) tanpa symlink (`storage:link`), dilayani melalui controller `/videos/{video}/stream` dengan pengecekan izin di setiap request termasuk HTTP `Range`
+- **Penyimpanan & Streaming**: Disk lokal privat (`storage/app/private/videos` dan `storage/app/private/thumbnails`) tanpa symlink (`storage:link`), dilayani melalui `/videos/{video}/stream` (HTTP `Range`) dan `/videos/{video}/thumbnail`
 
 ---
 
@@ -43,7 +64,7 @@ users ──< video_requests >── videos
 ```
 
 1. **`users`**: Data akun admin dan customer (`name`, `email`, `phone`, `role`, `password`, `tour_completed_at`, `deleted_at` soft delete).
-2. **`videos`**: Metadata video terunggah (`title`, `description`, `file_path`, `original_name`, `mime_type`, `size`, `uploaded_by`, `deleted_at` soft delete).
+2. **`videos`**: Metadata video terunggah (`title`, `description`, `file_path`, `thumbnail_path`, `original_name`, `mime_type`, `size`, `uploaded_by`, `deleted_at` soft delete).
 3. **`video_requests`**: Permintaan akses dari customer (`user_id`, `video_id`, `status` `pending|approved|rejected`, `message`, `admin_note`, `reviewed_by`, `reviewed_at`).
 4. **`video_accesses`**: Izin menonton yang berlaku (`user_id`, `video_id`, `video_request_id` nullable, `starts_at`, `ends_at`, `granted_by`, `revoked_at`).
 
@@ -99,6 +120,7 @@ users ──< video_requests >── videos
      ```bash
      mysql -u root test_mediatama < database/database.sql
      ```
+     Lalu jalankan `php artisan db:seed --class=VideoSeeder` setelah import SQL agar 5 file video & thumbnail contoh disalin ke `storage/app/private/`.
 
 5. **Jalankan server lokal:**
    ```bash
@@ -106,7 +128,7 @@ users ──< video_requests >── videos
    ```
    Buka `http://127.0.0.1:8000` di browser.
 
-> **Catatan:** Seeder (`php artisan db:seed`) juga menyediakan 5 video pembelajaran contoh beserta thumbnail-nya ke `storage/app/private/` (`VideoSeeder`). Jika mengimpor `database/database.sql` secara manual, jalankan `php artisan db:seed --class=VideoSeeder` agar file video dan thumbnail contoh disalin ke `storage/app/private/`.
+> **Catatan:** Seeder (`php artisan db:seed`) menyediakan 3 akun demo dan 5 video pembelajaran contoh beserta thumbnail-nya ke `storage/app/private/` (`VideoSeeder`). Jika mengimpor `database/database.sql` secara manual, jalankan `php artisan db:seed --class=VideoSeeder` setelah import SQL.
 
 ---
 
@@ -120,18 +142,9 @@ users ──< video_requests >── videos
 
 ---
 
-## Alur Penggunaan
-
-1. **Admin mengunggah video**: Admin login → masuk ke menu **Video** → unggah file `.mp4` atau `.webm` beserta judul dan deskripsi.
-2. **Customer meminta akses**: Customer login → melihat daftar video di **Dashboard** → klik **Minta Akses** pada video yang diinginkan (dapat menyertakan pesan).
-3. **Admin memproses permintaan**: Admin masuk ke menu **Permintaan** → klik **Setujui** lalu tentukan rentang waktu (`starts_at` dan `ends_at`), atau **Tolak** dengan catatan. Admin juga dapat memberi akses langsung atau mencabut akses dari menu **Akses**.
-4. **Customer menonton video**: Selama waktu sekarang berada di antara `starts_at` dan `ends_at` (dan belum dicabut), status berubah menjadi **Aktif** dan customer dapat membuka halaman tonton beserta hitung mundur sisa waktu. Setelah waktu habis, customer dapat mengajukan permintaan ulang.
-
----
-
 ## Konfigurasi Batas Ukuran Upload Video
 
-Ukuran maksimal upload video diatur melalui variabel `.env`:
+Ukuran maksimal upload video dan thumbnail diatur melalui variabel `.env`:
 
 ```env
 VIDEO_MAX_SIZE_MB=50
@@ -156,9 +169,9 @@ Aplikasi dirancang agar berjalan di shared hosting **tanpa `storage:link` dan ta
    - Setiap kali melakukan `npm run build` ulang, salin ulang `public/build` ke `~/public_html/build`.
 3. **Environment & Database:**
    - Siapkan `.env` produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, kredensial MySQL cPanel, `VIDEO_MAX_SIZE_MB` sesuai limit PHP hosting).
-   - Import `database/database.sql` lewat **phpMyAdmin**.
+   - Import `database/database.sql` lewat **phpMyAdmin**, lalu jalankan `php artisan db:seed --class=VideoSeeder` jika ingin menyertakan video contoh.
 4. **Permission & Cache:**
-   - Pastikan folder `storage/` (termasuk `storage/app/private/videos`) dan `bootstrap/cache/` bersifat *writable* (`755` / `775`).
+   - Pastikan folder `storage/` (termasuk `storage/app/private/videos` dan `storage/app/private/thumbnails`) serta `bootstrap/cache/` bersifat *writable* (`755` / `775`).
    - **Jangan** menjalankan `php artisan storage:link`.
    - Jalankan `php artisan config:cache`, `php artisan route:cache`, dan `php artisan view:cache`.
 
