@@ -384,12 +384,12 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-11] Riwayat permintaan customer
 - Milestone: M4
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-13
 - Yang dikerjakan: `Pages/Customer/Requests.jsx`.
   - Header "Permintaan Saya". Daftar baris: judul video, tanggal pengajuan, pesan, `StatusBadge` (type `request`), serta tanggal & catatan admin jika sudah direview. Ada `Pagination` dan `EmptyState` ("Belum ada permintaan" + tombol "Lihat Video").
 - Kriteria selesai:
-  - [ ] Data sesuai props; badge dan catatan admin tampil.
+  - [x] Data sesuai props; badge dan catatan admin tampil.
 
 ---
 
