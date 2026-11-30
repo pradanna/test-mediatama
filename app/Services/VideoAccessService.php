@@ -93,7 +93,10 @@ class VideoAccessService
         $accessQuery
             ->whereNull('revoked_at')
             ->where('ends_at', '>', $now)
-            ->update(['revoked_at' => $now]);
+            ->update([
+                'revoked_at' => $now,
+                'revoked_by' => auth()->id(),
+            ]);
 
         $requestQuery = $subject instanceof User
             ? $subject->videoRequests()

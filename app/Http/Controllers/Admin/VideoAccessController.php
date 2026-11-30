@@ -125,13 +125,16 @@ class VideoAccessController extends Controller
         return back()->with('success', 'Akses video berhasil diberikan.');
     }
 
-    public function revoke(VideoAccess $access): RedirectResponse
+    public function revoke(Request $request, VideoAccess $access): RedirectResponse
     {
         if ($access->revoked_at !== null || $access->ends_at->lte(now())) {
             return back()->with('error', 'Akses sudah dicabut atau kedaluwarsa.');
         }
 
-        $access->update(['revoked_at' => now()]);
+        $access->update([
+            'revoked_at' => now(),
+            'revoked_by' => $request->user()->id,
+        ]);
 
         return back()->with('success', 'Akses video berhasil dicabut.');
     }

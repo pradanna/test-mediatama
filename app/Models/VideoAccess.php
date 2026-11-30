@@ -19,6 +19,7 @@ class VideoAccess extends Model
         'ends_at',
         'granted_by',
         'revoked_at',
+        'revoked_by',
     ];
 
     protected function casts(): array
@@ -48,6 +49,11 @@ class VideoAccess extends Model
     public function granter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'granted_by')->withTrashed();
+    }
+
+    public function revoker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
     }
 
     public function scopeActive(Builder $query): Builder
