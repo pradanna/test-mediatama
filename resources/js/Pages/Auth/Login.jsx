@@ -28,13 +28,13 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 wide:p-8">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-3 sm:p-4 wide:p-8">
             <Head title="Masuk" />
             <FlashToast />
 
-            <div className="w-full max-w-5xl rounded-3xl border border-line bg-surface p-3 shadow-sm sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="w-full max-w-4xl wide:max-w-5xl rounded-3xl border border-line bg-surface p-2.5 shadow-sm sm:p-3 wide:p-4 grid grid-cols-1 lg:grid-cols-2 gap-3 wide:gap-4">
                 {/* Panel kiri: ilustrasi buku full-bleed di dalam kartu */}
-                <div className="hidden lg:flex relative lg:min-h-[460px] wide:min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-7 wide:p-8 text-white">
+                <div className="hidden lg:flex relative lg:min-h-[420px] wide:min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-6 wide:p-8 text-white">
                     <img
                         src="/images/login-books.jpg"
                         alt="Koleksi buku pembelajaran Mediatama"
@@ -65,20 +65,20 @@ export default function Login() {
                 </div>
 
                 {/* Panel kanan: form login */}
-                <div className="flex flex-col justify-center px-5 py-6 sm:px-10 lg:py-6 wide:px-12 wide:py-8">
+                <div className="flex flex-col justify-center px-5 py-4 sm:px-8 lg:py-4 wide:px-12 wide:py-8">
                     <div className="mx-auto w-full max-w-sm">
-                        <div className="mb-5 wide:mb-8 flex justify-center">
-                            <BrandLogo showSubtitle={false} />
+                        <div className="mb-3 wide:mb-8 flex justify-center">
+                            <BrandLogo showSubtitle={false} imgClassName="h-8 wide:h-9" />
                         </div>
 
-                        <div className="mb-5 wide:mb-7 text-center">
+                        <div className="mb-4 wide:mb-7 text-center">
                             <h1 className="text-2xl wide:text-3xl font-bold text-ink">Masuk</h1>
-                            <p className="mt-1.5 text-sm text-ink-muted">
+                            <p className="mt-1 text-sm text-ink-muted">
                                 Sistem Perizinan Menonton Video
                             </p>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form onSubmit={handleSubmit} className="space-y-3 wide:space-y-4">
                             <TextInput
                                 label="Email"
                                 type="email"
@@ -102,7 +102,7 @@ export default function Login() {
                                 required
                             />
 
-                            <div className="pt-1">
+                            <div className="pt-0.5 wide:pt-1">
                                 <Checkbox
                                     label="Ingat saya"
                                     checked={data.remember}
@@ -110,7 +110,7 @@ export default function Login() {
                                 />
                             </div>
 
-                            <div className="pt-2">
+                            <div className="pt-1 wide:pt-2">
                                 <Button
                                     type="submit"
                                     variant="primary"
@@ -122,11 +122,11 @@ export default function Login() {
                             </div>
                         </form>
 
-                        <div className="mt-5 border-t border-line pt-4">
-                            <p className="mb-2.5 text-center text-xs text-ink-faint">
+                        <div className="mt-4 wide:mt-5 border-t border-line pt-3 wide:pt-4">
+                            <p className="mb-2 text-center text-xs text-ink-faint">
                                 Isi cepat akun demo:
                             </p>
-                            <div className="grid grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-2 gap-2">
                                 <Button
                                     variant="secondary"
                                     size="sm"
@@ -144,7 +144,7 @@ export default function Login() {
                             </div>
                         </div>
 
-                        <p className="mt-5 wide:mt-6 text-center text-xs text-ink-faint">
+                        <p className="mt-3.5 wide:mt-6 text-center text-xs text-ink-faint">
                             Masuk sebagai admin untuk memberi akses video, atau sebagai customer.
                         </p>
                     </div>
