@@ -20,6 +20,7 @@ Web untuk mengatur izin menonton video. Admin mengelola data customer dan video 
 | Waktu akses | Admin menentukan **`starts_at` dan `ends_at`** (tanggal + jam). |
 | Target hosting | Shared hosting (lihat Milestone M5). |
 | Symlink | **Dilarang.** Shared hosting tidak mendukung symlink: tanpa `php artisan storage:link`, tanpa `public/storage`, dan tanpa symlink `public_html` → `public`. File yang perlu diakses publik harus diletakkan langsung di `public/`. File privat (video) dilayani lewat controller. |
+| Onboarding tour | **driver.js** (MIT, ringan): satu-satunya pengecualian aturan "tanpa library UI". Status selesai disimpan di DB (`users.tour_completed_at`). |
 
 ## 3. Asumsi default (koreksi jika tidak sesuai)
 1. Bahasa UI: **Bahasa Indonesia**.
@@ -53,6 +54,7 @@ Tabel bawaan Laravel (`sessions`, `cache`, `jobs`, `password_reset_tokens`) teta
 | phone | string nullable | |
 | role | enum(`admin`,`customer`) | default `customer` |
 | password | string | hashed |
+| tour_completed_at | datetime nullable | kapan user menyelesaikan/melewati onboarding tour; `null` = user baru |
 | timestamps | | |
 | deleted_at | datetime nullable | **soft delete** |
 
@@ -142,7 +144,7 @@ Semua halaman dirender lewat `Inertia::render('<Komponen>', props)`. Nama kompon
 
 ### Shared props (`HandleInertiaRequests`)
 ```js
-auth: { user: { id, name, email, role } | null }
+auth: { user: { id, name, email, role, tour_completed: boolean } | null }
 flash: { success: string|null, error: string|null }
 ```
 
@@ -152,6 +154,7 @@ flash: { success: string|null, error: string|null }
 | GET | `/login` | `login` | Page `Auth/Login` |
 | POST | `/login` | `login.store` | body `{email, password, remember}`. Sukses: admin → `admin.dashboard`, customer → `dashboard` |
 | POST | `/logout` | `logout` | |
+| POST | `/tour/complete` | `tour.complete` | middleware `auth`. Mengisi `tour_completed_at = now()` jika masih null (idempotent), lalu `back()` |
 | GET | `/` | — | redirect ke `login` atau dashboard sesuai role |
 
 ### Admin (prefix `/admin`, middleware `auth`, `role:admin`)
@@ -223,3 +226,4 @@ Format tanggal di props: ISO 8601 dengan offset timezone (`2026-11-30T20:00:00+0
 - 30 Nov 2026 — **Soft delete** untuk `users` & `videos` (§5, §6 no. 8, 10, 12; props `deleted` di §7). Relasi `video_accesses` ↔ `video_requests` diperjelas di §5. `video_views` dinyatakan di luar scope.
 - 30 Nov 2026 — §2: larangan symlink dibuat eksplisit (shared hosting tidak mendukung symlink).
 - 30 Nov 2026 — Menu admin dikelompokkan: Dashboard / **MASTER DATA** (Customer, Video) / **PERIZINAN** (Permintaan, Akses Video). Halaman Akses tetap ada. §7: `admin.accesses.index` menerima filter `?customer=<id>` (+ props `filters.customer`, `filtered_customer`), dan daftar customer mendapat aksi "Lihat akses" ke halaman itu.
+- 30 Nov 2026 — **Onboarding tour** untuk admin & customer (driver.js). §2: pengecualian library. §5: kolom `users.tour_completed_at`. §7: shared prop `auth.user.tour_completed` + route `POST /tour/complete`. Tour muncul otomatis sekali untuk user baru dan bisa dibuka ulang lewat menu profil.

@@ -280,7 +280,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 ### [BE-14] Dokumentasi, dump database, dan publikasi
 - Milestone: M4
 - Status: TODO
-- Bergantung pada: semua tugas BE & FE M0–M4 selesai
+- Bergantung pada: semua tugas BE & FE M0–M4 selesai (termasuk BE-18 & FE-18, agar dump SQL memuat kolom `tour_completed_at`)
 - Yang dikerjakan:
   - `README.md` (Bahasa Indonesia): deskripsi, fitur per role, stack, diagram/daftar 4 tabel, cara install (clone, `composer install`, `npm install && npm run build`, `.env`, `key:generate`, **opsi A** `migrate --seed` / **opsi B** import `database/database.sql`), akun demo, alur penggunaan sesuai brief 5.c, dan catatan konfigurasi `VIDEO_MAX_SIZE_MB` + `upload_max_filesize`/`post_max_size`.
   - **Bertahap:** bagian README boleh dikerjakan lebih dulu (commit `BE-14: README`). Dump SQL, penghapusan halaman dev, dan cek akhir dikerjakan setelah semua task FE DONE.
@@ -350,3 +350,21 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 - Kriteria selesai:
   - [x] `php artisan test --filter=BriefFlowTest` lulus.
   - [x] Test pesan validasi bahasa Indonesia untuk kedua kasus.
+
+---
+
+### [BE-18] Data onboarding tour
+- Milestone: M4
+- Lane: **B**
+- Status: TODO
+- Bergantung pada: BE-03
+- Konteks: onboarding tour untuk user baru (plan §2, §5, §7 + changelog 30 Nov).
+- Yang dikerjakan:
+  - Migration **baru** (jangan edit migration lama): tambah `users.tour_completed_at` datetime nullable setelah `password`. Tambahkan juga ke cast `datetime` di model `User`.
+  - `HandleInertiaRequests`: tambahkan `tour_completed` (`bool`, `tour_completed_at !== null`) ke `auth.user`.
+  - Route `POST /tour/complete` (nama `tour.complete`, middleware `auth`, file `routes/web.php`; izin PM karena BE-A sedang idle) → `TourController@complete`: isi `tour_completed_at = now()` **hanya jika masih null**, lalu `return back();`.
+  - Seeder: akun demo dibiarkan `tour_completed_at = null` agar reviewer melihat tour saat login pertama. `updateOrCreate` tidak boleh mereset kolom ini untuk user yang sudah ada.
+- Kriteria selesai:
+  - [ ] Test: user baru → `auth.user.tour_completed = false`. Setelah POST `/tour/complete` → `true`, dan `tour_completed_at` tidak berubah saat dipanggil kedua kali.
+  - [ ] Test: tamu → redirect `/login`.
+  - [ ] `php artisan migrate` berjalan di MySQL tanpa `migrate:fresh`.

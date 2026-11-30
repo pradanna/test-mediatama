@@ -3,7 +3,7 @@
 ## Instruksi umum (baca sebelum mengerjakan tugas apa pun)
 1. **Wajib baca [../plan.md](../plan.md)**, terutama §6 (status akses) dan §7 (kontrak route, nama komponen Inertia, props, bentuk paginasi). Jangan mengubah kontrak. Jika butuh props tambahan, laporkan ke PM.
 2. **Wajib ikuti bagian [Aturan Desain](#aturan-desain) di bawah** untuk setiap halaman.
-3. Stack: Inertia.js + **React (JavaScript/JSX, bukan TypeScript)** + Tailwind CSS 4 + Vite. Ikon memakai `lucide-react`. **Tanpa** component library lain (shadcn, MUI, Headless UI, dll.) dan tanpa Ziggy.
+3. Stack: Inertia.js + **React (JavaScript/JSX, bukan TypeScript)** + Tailwind CSS 4 + Vite. Ikon memakai `lucide-react`. **Tanpa** component library lain (shadcn, MUI, Headless UI, dll.) dan tanpa Ziggy. Satu-satunya pengecualian: `driver.js` khusus untuk onboarding tour (FE-18).
 4. Area milik FE: `resources/js/**`, `resources/css/**`, `resources/views/app.blade.php`, `vite.config.js`, `package.json`. Jangan mengubah file PHP selain `app.blade.php`.
 5. Semua teks UI dalam **Bahasa Indonesia**.
 6. Navigasi & form memakai `@inertiajs/react` (`Link`, `router`, `useForm`, `usePage`). URL ditulis literal sesuai plan §7.
@@ -504,3 +504,48 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 - Kriteria selesai:
   - [x] Tidak ada lagi `divide-y divide-line` atau class baris daftar yang ditulis langsung di `Pages/**` (kecuali showcase).
   - [x] `npm run build` sukses; tampilan tetap sama (verifikasi kode).
+
+---
+
+### [FE-18] Onboarding tour (driver.js)
+- Milestone: M4
+- Lane: **B** (izin khusus PM: boleh mengubah `UserMenu`, kedua layout, `Admin/Dashboard`, `Customer/Dashboard`, dan `VideoCard` secara **aditif**: hanya menambah atribut `data-tour` dan item menu. FE-A sedang mengerjakan FE-17 di file lain.)
+- Status: TODO
+- Bergantung pada: BE-18 (props `auth.user.tour_completed` & route `tour.complete`). Boleh mulai lebih dulu dengan fallback `tour_completed ?? true`.
+- Konteks: tour muncul otomatis sekali untuk user baru, bisa dibuka ulang lewat menu profil (plan changelog 30 Nov).
+- Yang dikerjakan:
+  - `npm install driver.js` (versi 1.x, pin di `package.json`). Ini satu-satunya library UI tambahan yang diizinkan.
+  - **Target langkah memakai atribut `data-tour="..."`**, bukan class/id styling. Tambahkan atribut ke elemen terkait:
+    - Admin: `stats` (grid StatCard), `nav-customers`, `nav-videos`, `nav-requests`, `nav-accesses` (item sidebar), `user-menu` (trigger UserMenu).
+    - Customer: `video-card` (kartu **pertama** saja), `video-status` (badge di kartu pertama), `video-action` (tombol aksi di kartu pertama), `catalog-filter` (PillTabs), `nav-my-requests`, `user-menu`.
+  - `resources/js/lib/tours.js`: definisi langkah sebagai data (judul + deskripsi Bahasa Indonesia):
+    - **Admin** (dijalankan di `/admin`):
+      1. *(tanpa elemen)* "Selamat datang di Mediatama Video": panduan singkat mengelola izin menonton video.
+      2. `stats`: ringkasan jumlah customer, video, permintaan menunggu, dan akses aktif.
+      3. `nav-customers`: buat & kelola akun customer (customer tidak bisa daftar sendiri).
+      4. `nav-videos`: upload video MP4/WebM; file disimpan privat.
+      5. `nav-requests`: setujui permintaan dengan menentukan waktu mulai & selesai, atau tolak.
+      6. `nav-accesses`: pantau akses berjalan, beri akses langsung, atau cabut akses.
+      7. `user-menu`: profil, buka ulang panduan lewat "Lihat panduan", dan tombol Keluar.
+    - **Customer** (dijalankan di `/dashboard`):
+      1. *(tanpa elemen)* "Selamat datang": minta akses lalu tonton video yang disetujui admin.
+      2. `video-card`: daftar video yang tersedia.
+      3. `video-status`: arti status (Belum ada akses, Menunggu, Terjadwal, Aktif, Ditolak, Kedaluwarsa).
+      4. `video-action`: "Ajukan Akses". Admin menentukan rentang waktu tonton, dan setelah habis bisa ajukan ulang.
+      5. `catalog-filter`: saring video yang bisa ditonton / menunggu.
+      6. `nav-my-requests`: riwayat permintaan & catatan admin.
+      7. `user-menu`: profil, "Lihat panduan", dan Keluar.
+  - Hook `resources/js/lib/useOnboardingTour.js` (atau komponen `OnboardingTour`):
+    - Bahasa: `nextBtnText: 'Lanjut'`, `prevBtnText: 'Kembali'`, `doneBtnText: 'Selesai'`, `progressText: '{{current}} dari {{total}}'`, `showProgress: true`, bisa ditutup dengan `Esc`/klik overlay/tombol ×.
+    - **Langkah yang elemennya tidak ada atau tidak terlihat** (mis. katalog kosong, atau sidebar tersembunyi di mobile) dilewati, kecuali langkah sambutan.
+    - Mulai otomatis **sekali** jika `auth.user.tour_completed === false` dan user berada di halaman awal role-nya. Tunda ±300 ms agar layout selesai render.
+    - Saat tour selesai **atau dilewati** (`onDestroyed`): jika belum completed, `router.post('/tour/complete', {}, { preserveScroll: true, preserveState: true })`.
+  - `UserMenu`: tambah item **"Lihat panduan"** (ikon `CircleHelp`) di atas "Keluar". Jika sudah berada di halaman awal role, tour langsung dijalankan. Jika tidak, navigasi ke `/admin?tour=1` atau `/dashboard?tour=1`, dan halaman awal menjalankan tour jika ada query `tour=1`.
+  - **Styling** popover driver.js memakai token (tanpa hex) di `resources/css/app.css` (override class `.driver-popover*`): kartu `bg-surface rounded-2xl border-line`, judul semibold `text-ink`, deskripsi `text-ink-muted`, tombol Lanjut/Selesai seperti `Button primary` (navy, `rounded-full`), tombol Kembali seperti `secondary`, progress `text-ink-faint`, font Outfit.
+  - Responsif: lebar popover maks ±320px; di mobile tetap terbaca (verifikasi kode, tanpa browser).
+  - Catat `OnboardingTour`/hook dan perubahan `UserMenu` di katalog komponen.
+- Kriteria selesai:
+  - [ ] `npm run build` sukses, dan `driver.js` hanya diimpor di modul tour.
+  - [ ] Logika mulai-otomatis, lewati langkah tanpa elemen, dan POST complete sesuai spesifikasi (verifikasi kode).
+  - [ ] Item "Lihat panduan" ada di UserMenu admin & customer.
+  - [ ] Tidak ada warna hex di override CSS.
