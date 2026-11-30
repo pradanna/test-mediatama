@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { Film, Inbox, KeyRound, Plus, Trash2, Users } from 'lucide-react';
 import Avatar from '../../Components/Avatar';
+import AccessPeriodFields, { getDefaultAccessPeriod } from '../../Components/Access/AccessPeriodFields';
 import BrandLogo from '../../Components/BrandLogo';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
@@ -37,6 +38,7 @@ export default function Components() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [demoFlash, setDemoFlash] = useState(null);
     const [rememberDemo, setRememberDemo] = useState(false);
+    const [periodDemo, setPeriodDemo] = useState(() => getDefaultAccessPeriod());
 
     return (
         <div className="min-h-screen bg-canvas px-4 py-6 lg:px-8 lg:py-8">
@@ -297,6 +299,15 @@ export default function Components() {
                             />
                         </div>
                     </div>
+                </Card>
+
+                <Card title="AccessPeriodFields" description="Input rentang waktu akses (Mulai & Selesai) dengan preset durasi.">
+                    <AccessPeriodFields
+                        startsAt={periodDemo.starts_at}
+                        endsAt={periodDemo.ends_at}
+                        onStartsAtChange={(starts_at) => setPeriodDemo((prev) => ({ ...prev, starts_at }))}
+                        onEndsAtChange={(ends_at) => setPeriodDemo((prev) => ({ ...prev, ends_at }))}
+                    />
                 </Card>
             </div>
 

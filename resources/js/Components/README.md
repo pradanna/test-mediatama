@@ -7,6 +7,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ## Komponen UI
 
+### AccessPeriodFields
+- File: Components/Access/AccessPeriodFields.jsx
+- Kegunaan: pasangan input `Mulai` & `Selesai` (`datetime-local`) dengan tombol preset durasi (`+1 jam`, `+1 hari`, `+7 hari`) dan helper `getDefaultAccessPeriod()`
+- Props: startsAt, endsAt, onStartsAtChange, onEndsAtChange, startsAtError, endsAtError
+- Contoh: `<AccessPeriodFields startsAt={data.starts_at} endsAt={data.ends_at} onStartsAtChange={...} onEndsAtChange={...} />`
+
 ### Avatar
 - File: Components/Avatar.jsx
 - Kegunaan: avatar bulat berisi inisial nama (`bg-brand-navy-soft text-brand-navy`)
