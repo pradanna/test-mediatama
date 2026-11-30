@@ -8,7 +8,38 @@
 5. Semua teks UI dalam **Bahasa Indonesia**.
 6. Navigasi & form memakai `@inertiajs/react` (`Link`, `router`, `useForm`, `usePage`). URL ditulis literal sesuai plan §7.
 7. Sebelum BE menyelesaikan suatu halaman, boleh bekerja dengan props dari stub BE-03 atau data dummy **di dalam file page** (hapus setelah props asli tersedia).
-8. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`.
+8. **Component-first** (wajib, lihat bagian [Aturan Component-First](#aturan-component-first)): sebelum membuat UI apa pun, cek dulu katalog `resources/js/Components/README.md`. Jika komponennya sudah ada, pakai. Jika belum ada, **buat komponennya dulu** dan daftarkan di katalog, baru dipakai di halaman.
+9. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`.
+
+---
+
+## Aturan Component-First
+
+**Alur wajib setiap kali membuat/mengubah halaman:**
+1. Pecah tampilan halaman menjadi bagian-bagian UI (tombol, kartu, baris daftar, modal, form field, badge, dll.).
+2. Untuk setiap bagian, **cek katalog** `resources/js/Components/README.md`:
+   - **Sudah ada** → pakai. Jika perlu variasi kecil, tambahkan prop/varian pada komponen yang ada (jangan menyalin komponen menjadi versi kedua). Pastikan pemakai lama tidak rusak.
+   - **Belum ada** → buat komponen baru di `resources/js/Components/` **terlebih dulu**, tambahkan ke katalog, tampilkan di halaman showcase `Dev/Components`, baru dipakai di halaman.
+3. Halaman (`Pages/**`) hanya **menyusun** komponen + mengatur data/props/state. Di dalam page **dilarang**:
+   - menulis ulang markup yang sudah ada sebagai komponen (mis. `<button className="rounded-full bg-brand-navy ...">` langsung → wajib `<Button>`);
+   - membuat elemen UI yang sama ≥ 2 kali (di page yang sama atau berbeda) tanpa dijadikan komponen;
+   - menulis kombinasi class panjang untuk elemen generik (tombol, input, kartu, badge, modal).
+   Class Tailwind di page hanya untuk tata letak (grid, flex, gap, margin, lebar).
+4. Komponen yang spesifik untuk satu fitur tetapi dipakai di lebih dari satu page (mis. `AccessPeriodFields` dipakai FE-07 & FE-08, `VideoThumbnail`, `VideoCard`) tetap dibuat di `Components/`, boleh di subfolder (`Components/Video/`, `Components/Access/`).
+
+**Katalog `resources/js/Components/README.md`** (dibuat di FE-02, diperbarui setiap kali menambah/mengubah komponen). Format per komponen:
+
+```
+### Button
+- File: Components/Button.jsx
+- Kegunaan: semua tombol & link berbentuk tombol
+- Props: variant (primary|secondary|danger|danger-solid|ghost), size (md|sm), loading, href, ...rest
+- Contoh: <Button variant="primary" loading={processing}>Simpan</Button>
+```
+
+**Halaman showcase `Pages/Dev/Components.jsx`** (route `/dev/components`, hanya environment `local`) **dipertahankan sampai proyek selesai**. Setiap komponen baru wajib ditambahkan ke sana dengan semua variannya. Route & page ini dihapus di BE-14 sebelum publikasi.
+
+**Laporan akhir tugas FE wajib menyebut:** komponen yang dipakai ulang, komponen baru yang dibuat/diubah, dan konfirmasi katalog + showcase sudah diperbarui.
 
 ---
 
@@ -135,7 +166,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-02] Komponen dasar UI
 - Milestone: M1
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-01
 - Yang dikerjakan (semua di `resources/js/Components/`, mengikuti Aturan Desain):
   - `Button.jsx`: varian `primary` (navy), `secondary` (putih berborder), `danger` (soft merah), `danger-solid` (khusus modal hapus), `ghost`; ukuran `md`/`sm`; prop `loading` (spinner + disabled); bisa dirender sebagai `Link` jika diberi `href`.
@@ -147,9 +178,9 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - `EmptyState.jsx`, `PageHeader.jsx` (judul + tanggal hari ini + subjudul + slot aksi di kanan), `SearchInput.jsx` (debounce 300 ms, memakai `router.get` dengan `preserveState`, `replace`).
   - `lib/format.js`: `formatDateTime`, `formatDate`, `formatFileSize`, `initials(name)`.
 - Kriteria selesai:
-  - [ ] Semua komponen dipakai minimal di satu halaman pada tugas berikutnya (tidak ada komponen mati).
-  - [ ] Fokus keyboard terlihat (ring navy), modal bisa ditutup dengan Esc.
-  - [ ] Tidak ada warna hex di komponen; semuanya memakai token.
+  - [x] Semua komponen dipakai minimal di satu halaman pada tugas berikutnya (tidak ada komponen mati).
+  - [x] Fokus keyboard terlihat (ring navy), modal bisa ditutup dengan Esc.
+  - [x] Tidak ada warna hex di komponen; semuanya memakai token.
 
 ---
 
