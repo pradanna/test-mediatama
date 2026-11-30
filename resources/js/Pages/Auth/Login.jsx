@@ -19,10 +19,10 @@ export default function Login() {
         });
     };
 
-    const fillAdminDemo = () => {
+    const fillDemo = (email) => {
         setData((prev) => ({
             ...prev,
-            email: 'admin@mediatama.test',
+            email,
             password: 'password',
         }));
     };
@@ -65,14 +65,8 @@ export default function Login() {
                 </div>
 
                 {/* Panel kanan: form login */}
-                <div className="flex flex-col justify-between px-5 py-5 sm:px-10 lg:py-5 wide:px-12 wide:py-6">
-                    <div className="mb-3 flex justify-end">
-                        <Button variant="secondary" size="sm" onClick={fillAdminDemo}>
-                            Gunakan akun admin demo
-                        </Button>
-                    </div>
-
-                    <div className="mx-auto my-auto w-full max-w-sm">
+                <div className="flex flex-col justify-center px-5 py-6 sm:px-10 lg:py-6 wide:px-12 wide:py-8">
+                    <div className="mx-auto w-full max-w-sm">
                         <div className="mb-5 wide:mb-8 flex justify-center">
                             <BrandLogo showSubtitle={false} />
                         </div>
@@ -128,7 +122,29 @@ export default function Login() {
                             </div>
                         </form>
 
-                        <p className="mt-5 wide:mt-8 text-center text-xs text-ink-faint">
+                        <div className="mt-5 border-t border-line pt-4">
+                            <p className="mb-2.5 text-center text-xs text-ink-faint">
+                                Isi cepat akun demo:
+                            </p>
+                            <div className="grid grid-cols-2 gap-2.5">
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => fillDemo('admin@mediatama.test')}
+                                >
+                                    Admin Demo
+                                </Button>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => fillDemo('budi@mediatama.test')}
+                                >
+                                    Customer Demo
+                                </Button>
+                            </div>
+                        </div>
+
+                        <p className="mt-5 wide:mt-6 text-center text-xs text-ink-faint">
                             Masuk sebagai admin untuk memberi akses video, atau sebagai customer.
                         </p>
                     </div>
