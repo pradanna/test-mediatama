@@ -1,7 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import BrandLogo from '../../Components/BrandLogo';
 import Button from '../../Components/Button';
-import Card from '../../Components/Card';
 import Checkbox from '../../Components/Checkbox';
 import FlashToast from '../../Components/FlashToast';
 import TextInput from '../../Components/TextInput';
@@ -21,54 +20,52 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-canvas grid grid-cols-1 lg:grid-cols-2">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8">
             <Head title="Masuk" />
             <FlashToast />
 
-            {/* Panel kiri: ilustrasi buku */}
-            <div className="hidden lg:flex flex-col justify-between bg-brand-navy p-10 xl:p-14 text-white border-t-[3px] border-t-brand-red">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red text-lg font-bold text-white">
-                        M
-                    </div>
-                    <div className="leading-tight">
-                        <div className="text-base font-bold">Mediatama Video</div>
-                        <div className="text-xs text-white/75">Sistem Perizinan Video</div>
-                    </div>
-                </div>
+            <div className="w-full max-w-5xl rounded-3xl border border-line bg-surface p-3 shadow-sm sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* Panel kiri: ilustrasi buku full-bleed di dalam kartu */}
+                <div className="hidden lg:flex relative min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-8 text-white">
+                    <img
+                        src="/images/login-books.jpg"
+                        alt="Koleksi buku pembelajaran Mediatama"
+                        className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                        className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/35 to-brand-navy-dark/55"
+                        aria-hidden="true"
+                    />
 
-                <div className="my-auto py-8">
-                    <div className="overflow-hidden rounded-2xl border border-white/15 bg-surface shadow-sm">
-                        <img
-                            src="/images/login-books.jpg"
-                            alt="Koleksi buku pembelajaran Mediatama"
-                            className="w-full h-auto object-cover"
-                        />
+                    <div className="relative z-10 flex items-center gap-3">
+                        <span className="text-xs font-medium uppercase tracking-widest text-white/90">
+                            Mediatama Video
+                        </span>
+                        <span className="h-px w-16 bg-white/45" aria-hidden="true" />
                     </div>
-                    <div className="mt-6">
-                        <h2 className="text-2xl font-bold tracking-tight">
-                            Materi Video Pembelajaran Mediatama
+
+                    <div className="relative z-10 max-w-sm">
+                        <h2 className="text-3xl font-bold leading-tight tracking-tight">
+                            Belajar Terarah,
+                            <br />
+                            Akses Terjadwal
                         </h2>
-                        <p className="mt-2 text-sm text-white/80 max-w-md leading-relaxed">
-                            Ajukan izin akses dan tonton video pendamping materi secara aman sesuai jadwal yang ditentukan admin.
+                        <p className="mt-3 text-sm leading-relaxed text-white/85">
+                            Ajukan izin menonton video pendamping materi Mediatama dan akses sesuai jadwal yang ditentukan admin.
                         </p>
                     </div>
                 </div>
 
-                <p className="text-xs text-white/60">
-                    &copy; {new Date().getFullYear()} Mediatama Video
-                </p>
-            </div>
+                {/* Panel kanan: form login */}
+                <div className="flex flex-col justify-center px-5 py-8 sm:px-10 lg:px-12">
+                    <div className="mx-auto w-full max-w-sm">
+                        <div className="mb-8 flex justify-center">
+                            <BrandLogo showSubtitle={false} />
+                        </div>
 
-            {/* Panel kanan: form login */}
-            <div className="flex items-center justify-center px-4 py-8 sm:px-8 lg:px-12">
-                <div className="w-full max-w-md">
-                    <Card>
-                        <BrandLogo showSubtitle={false} className="mb-6 lg:hidden" />
-
-                        <div className="mb-6">
-                            <h1 className="text-2xl font-bold text-ink">Masuk</h1>
-                            <p className="mt-1 text-sm text-ink-muted">
+                        <div className="mb-7 text-center">
+                            <h1 className="text-3xl font-bold text-ink">Masuk</h1>
+                            <p className="mt-1.5 text-sm text-ink-muted">
                                 Sistem Perizinan Menonton Video
                             </p>
                         </div>
@@ -116,7 +113,11 @@ export default function Login() {
                                 </Button>
                             </div>
                         </form>
-                    </Card>
+
+                        <p className="mt-8 text-center text-xs text-ink-faint">
+                            Akun customer dibuat dan dikelola oleh admin Mediatama.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
