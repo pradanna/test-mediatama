@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\TourController;
 use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::post('/tour/complete', [TourController::class, 'complete'])
+    ->middleware('auth')
+    ->name('tour.complete');
 
 Route::prefix('admin')
     ->name('admin.')

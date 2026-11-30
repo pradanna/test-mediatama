@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role->value,
+                    'tour_completed' => $user->tour_completed_at !== null,
                 ] : null,
             ],
             'flash' => [
