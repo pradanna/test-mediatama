@@ -3,21 +3,16 @@ import { Head, router } from '@inertiajs/react';
 import { KeyRound, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import Avatar from '../../../Components/Avatar';
 import Button from '../../../Components/Button';
-import Card from '../../../Components/Card';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
-import DataList from '../../../Components/DataList';
-import DataListRow from '../../../Components/DataListRow';
 import EmptyState from '../../../Components/EmptyState';
 import IconButton from '../../../Components/IconButton';
 import PageHeader from '../../../Components/PageHeader';
-import Pagination from '../../../Components/Pagination';
+import ResponsiveDataView from '../../../Components/ResponsiveDataView';
 import SearchInput from '../../../Components/SearchInput';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDate } from '../../../lib/format';
 
 export default function Index({ customers = {}, filters = {} }) {
-    const items = customers?.data ?? [];
-    const links = customers?.links ?? [];
     const searchQuery = filters?.search ?? '';
 
     const [deleteTarget, setDeleteTarget] = useState(null);
@@ -35,6 +30,76 @@ export default function Index({ customers = {}, filters = {} }) {
         });
     };
 
+    const renderActions = (customer) => (
+        <div className="inline-flex items-center justify-end gap-1">
+            <IconButton
+                icon={KeyRound}
+                label={`Lihat akses ${customer.name}`}
+                size="sm"
+                href={`/admin/accesses?customer=${customer.id}`}
+            />
+            <IconButton
+                icon={Pencil}
+                label={`Edit ${customer.name}`}
+                size="sm"
+                href={`/admin/customers/${customer.id}/edit`}
+            />
+            <IconButton
+                icon={Trash2}
+                label={`Hapus ${customer.name}`}
+                variant="danger"
+                size="sm"
+                onClick={() => setDeleteTarget(customer)}
+            />
+        </div>
+    );
+
+    const columns = [
+        {
+            key: 'customer',
+            header: 'Customer',
+            render: (customer) => (
+                <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={customer.name} size="sm" />
+                    <div className="min-w-0">
+                        <p
+                            className="max-w-[220px] wide:max-w-[300px] truncate font-semibold text-ink"
+                            title={customer.name}
+                        >
+                            {customer.name}
+                        </p>
+                        <p
+                            className="max-w-[220px] wide:max-w-[300px] truncate text-xs text-ink-muted"
+                            title={customer.email}
+                        >
+                            {customer.email}
+                        </p>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            key: 'phone',
+            header: 'Telepon',
+            secondary: true,
+            className: 'whitespace-nowrap text-ink-muted',
+            render: (customer) => customer.phone || '-',
+        },
+        {
+            key: 'created_at',
+            header: 'Dibuat',
+            className: 'whitespace-nowrap text-ink-muted',
+            render: (customer) => formatDate(customer.created_at),
+        },
+        {
+            key: 'actions',
+            header: 'Aksi',
+            align: 'right',
+            className: 'whitespace-nowrap',
+            render: renderActions,
+        },
+    ];
+
     return (
         <>
             <Head title="Customer" />
@@ -50,17 +115,21 @@ export default function Index({ customers = {}, filters = {} }) {
                 }
             />
 
-            <Card noPadding>
-                <div className="border-b border-line p-4 sm:p-6">
-                    <SearchInput
-                        initialValue={searchQuery}
-                        routeUrl="/admin/customers"
-                        placeholder="Cari nama atau email customer..."
-                        className="max-w-sm"
-                    />
-                </div>
+            <div className="mb-4">
+                <SearchInput
+                    initialValue={searchQuery}
+                    routeUrl="/admin/customers"
+                    placeholder="Cari nama atau email customer..."
+                    className="max-w-sm"
+                />
+            </div>
 
-                {items.length === 0 ? (
+            <ResponsiveDataView
+                paginator={customers}
+                propName="customers"
+                resetKey={searchQuery}
+                columns={columns}
+                empty={
                     <EmptyState
                         icon={searchQuery ? Search : Users}
                         title={searchQuery ? 'Customer tidak ditemukan' : 'Belum ada customer'}
@@ -78,57 +147,30 @@ export default function Index({ customers = {}, filters = {} }) {
                             )
                         }
                     />
-                ) : (
-                    <DataList>
-                        {items.map((customer) => (
-                            <DataListRow
-                                key={customer.id}
-                                actions={
-                                    <>
-                                        <span className="hidden wide:inline text-xs text-ink-faint mr-2">
-                                            Dibuat {formatDate(customer.created_at)}
-                                        </span>
-                                        <IconButton
-                                            icon={KeyRound}
-                                            label={`Lihat akses ${customer.name}`}
-                                            size="sm"
-                                            href={`/admin/accesses?customer=${customer.id}`}
-                                        />
-                                        <IconButton
-                                            icon={Pencil}
-                                            label={`Edit ${customer.name}`}
-                                            size="sm"
-                                            href={`/admin/customers/${customer.id}/edit`}
-                                        />
-                                        <IconButton
-                                            icon={Trash2}
-                                            label={`Hapus ${customer.name}`}
-                                            variant="danger"
-                                            size="sm"
-                                            onClick={() => setDeleteTarget(customer)}
-                                        />
-                                    </>
-                                }
-                            >
-                                <div className="flex min-w-0 items-center gap-3.5">
-                                    <Avatar name={customer.name} size="md" />
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-ink">
-                                            {customer.name}
-                                        </p>
-                                        <p className="truncate text-xs text-ink-muted">
-                                            {customer.email}
-                                            {customer.phone ? ` · ${customer.phone}` : ''}
-                                        </p>
-                                    </div>
-                                </div>
-                            </DataListRow>
-                        ))}
-                    </DataList>
+                }
+                renderCard={(customer) => (
+                    <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                            <Avatar name={customer.name} size="md" />
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold text-ink">
+                                    {customer.name}
+                                </p>
+                                <p className="truncate text-xs text-ink-muted">
+                                    {customer.email}
+                                    {customer.phone ? ` · ${customer.phone}` : ''}
+                                </p>
+                                <p className="mt-0.5 text-xs text-ink-faint">
+                                    Dibuat {formatDate(customer.created_at)}
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex justify-end border-t border-line pt-2.5">
+                            {renderActions(customer)}
+                        </div>
+                    </div>
                 )}
-            </Card>
-
-            <Pagination links={links} className="mt-6" />
+            />
 
             <ConfirmDialog
                 open={Boolean(deleteTarget)}

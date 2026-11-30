@@ -3,23 +3,18 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { CalendarRange, KeyRound, Plus, X } from 'lucide-react';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/Access/AccessPeriodFields';
 import Button from '../../../Components/Button';
-import Card from '../../../Components/Card';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
-import DataList from '../../../Components/DataList';
-import DataListRow from '../../../Components/DataListRow';
 import DeletedLabel from '../../../Components/DeletedLabel';
 import EmptyState from '../../../Components/EmptyState';
 import Modal from '../../../Components/Modal';
 import PageHeader from '../../../Components/PageHeader';
-import Pagination from '../../../Components/Pagination';
+import ResponsiveDataView from '../../../Components/ResponsiveDataView';
 import Select from '../../../Components/Select';
 import StatusBadge from '../../../Components/StatusBadge';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDateTime } from '../../../lib/format';
 
 export default function Index({ accesses, customers = [], videos = [], filtered_customer = null }) {
-    const items = accesses?.data ?? [];
-
     const [grantOpen, setGrantOpen] = useState(false);
     const [revokeTarget, setRevokeTarget] = useState(null);
     const [revoking, setRevoking] = useState(false);
@@ -55,7 +50,6 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
 
     const handleGrantSubmit = (e) => {
         e.preventDefault();
-
         const startMs = Date.parse(grantForm.data.starts_at);
         const endMs = Date.parse(grantForm.data.ends_at);
 
@@ -85,6 +79,77 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
             },
         );
     };
+
+    const canRevokeRow = (item) => {
+        const isDeletedRow = Boolean(item.customer?.deleted || item.video?.deleted);
+        return !isDeletedRow && (item.status === 'scheduled' || item.status === 'active');
+    };
+
+    const columns = [
+        {
+            key: 'customer',
+            header: 'Customer',
+            render: (item) => (
+                <span className="font-semibold text-ink">
+                    <DeletedLabel
+                        name={item.customer?.name ?? '-'}
+                        deleted={item.customer?.deleted}
+                    />
+                </span>
+            ),
+        },
+        {
+            key: 'video',
+            header: 'Video',
+            render: (item) => (
+                <span className="block max-w-[220px] wide:max-w-[280px] truncate font-medium text-ink" title={item.video?.title ?? '-'}>
+                    <DeletedLabel
+                        name={item.video?.title ?? '-'}
+                        deleted={item.video?.deleted}
+                    />
+                </span>
+            ),
+        },
+        {
+            key: 'starts_at',
+            header: 'Mulai',
+            className: 'whitespace-nowrap text-xs text-ink-muted',
+            render: (item) => formatDateTime(item.starts_at),
+        },
+        {
+            key: 'ends_at',
+            header: 'Selesai',
+            className: 'whitespace-nowrap text-xs text-ink-muted',
+            render: (item) => (
+                <div>
+                    <div>{formatDateTime(item.ends_at)}</div>
+                    {item.revoked_at && (
+                        <div className="text-danger">Dicabut {formatDateTime(item.revoked_at)}</div>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            className: 'whitespace-nowrap',
+            render: (item) => <StatusBadge type="grant" value={item.status} />,
+        },
+        {
+            key: 'actions',
+            header: 'Aksi',
+            align: 'right',
+            className: 'whitespace-nowrap',
+            render: (item) =>
+                canRevokeRow(item) ? (
+                    <Button variant="danger" size="sm" onClick={() => setRevokeTarget(item)}>
+                        Cabut
+                    </Button>
+                ) : (
+                    <span className="text-xs text-ink-faint">-</span>
+                ),
+        },
+    ];
 
     return (
         <>
@@ -120,8 +185,12 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                     </div>
                 )}
 
-                <Card noPadding>
-                    {items.length === 0 ? (
+                <ResponsiveDataView
+                    paginator={accesses}
+                    propName="accesses"
+                    resetKey={filtered_customer?.id ?? null}
+                    columns={columns}
+                    empty={
                         <div className="p-6">
                             <EmptyState
                                 icon={KeyRound}
@@ -145,73 +214,59 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                 }
                             />
                         </div>
-                    ) : (
-                        <DataList>
-                            {items.map((item) => {
-                                const isDeletedRow = Boolean(item.customer?.deleted || item.video?.deleted);
-                                const canRevoke =
-                                    !isDeletedRow && (item.status === 'scheduled' || item.status === 'active');
+                    }
+                    renderCard={(item) => (
+                        <div className="space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-sm font-semibold text-ink">
+                                    <DeletedLabel
+                                        name={item.customer?.name ?? '-'}
+                                        deleted={item.customer?.deleted}
+                                    />
+                                </span>
+                                <StatusBadge type="grant" value={item.status} />
+                            </div>
 
-                                return (
-                                    <DataListRow
-                                        key={item.id}
-                                        actions={
-                                            canRevoke ? (
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => setRevokeTarget(item)}
-                                                >
-                                                    Cabut
-                                                </Button>
-                                            ) : null
-                                        }
+                            <p className="text-sm font-medium text-ink">
+                                <DeletedLabel
+                                    name={item.video?.title ?? '-'}
+                                    deleted={item.video?.deleted}
+                                />
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+                                <span className="inline-flex items-center gap-1.5">
+                                    <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {formatDateTime(item.starts_at)} – {formatDateTime(item.ends_at)}
+                                </span>
+                                {item.revoked_at && (
+                                    <span className="text-danger">
+                                        Dicabut {formatDateTime(item.revoked_at)}
+                                    </span>
+                                )}
+                            </div>
+
+                            {canRevokeRow(item) && (
+                                <div className="flex justify-end border-t border-line pt-2.5">
+                                    <Button
+                                        variant="danger"
+                                        size="sm"
+                                        onClick={() => setRevokeTarget(item)}
                                     >
-                                        <div className="space-y-1.5">
-                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                <span className="text-sm font-semibold text-ink">
-                                                    <DeletedLabel
-                                                        name={item.customer?.name ?? '-'}
-                                                        deleted={item.customer?.deleted}
-                                                    />
-                                                </span>
-                                                <StatusBadge type="grant" value={item.status} />
-                                            </div>
-
-                                            <p className="text-sm font-medium text-ink">
-                                                <DeletedLabel
-                                                    name={item.video?.title ?? '-'}
-                                                    deleted={item.video?.deleted}
-                                                />
-                                            </p>
-
-                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
-                                                    {formatDateTime(item.starts_at)} – {formatDateTime(item.ends_at)}
-                                                </span>
-                                                {item.revoked_at && (
-                                                    <span className="text-danger">
-                                                        Dicabut {formatDateTime(item.revoked_at)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </DataListRow>
-                                );
-                            })}
-                        </DataList>
+                                        Cabut
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
                     )}
-                </Card>
-
-                <Pagination links={accesses?.links} />
+                />
             </div>
 
             <Modal
                 open={grantOpen}
                 onClose={closeGrantModal}
                 title="Beri Akses Video"
-                description="Berikan izin menonton video secara langsung dengan rentang waktu tertentu."
+                description="Berikan akses langsung kepada customer tanpa menunggu permintaan."
                 footer={
                     <>
                         <Button
@@ -240,7 +295,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                         error={grantForm.errors.user_id}
                         required
                     >
-                        <option value="">-- Pilih customer --</option>
+                        <option value="">Pilih customer...</option>
                         {customers.map((customer) => (
                             <option key={customer.id} value={customer.id}>
                                 {customer.name}
@@ -255,7 +310,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                         error={grantForm.errors.video_id}
                         required
                     >
-                        <option value="">-- Pilih video --</option>
+                        <option value="">Pilih video...</option>
                         {videos.map((video) => (
                             <option key={video.id} value={video.id}>
                                 {video.title}
@@ -282,11 +337,11 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
 
             <ConfirmDialog
                 open={Boolean(revokeTarget)}
-                onClose={() => !revoking && setRevokeTarget(null)}
+                onClose={() => setRevokeTarget(null)}
                 title="Cabut Akses Video"
                 message={
                     revokeTarget
-                        ? `Cabut akses ${revokeTarget.customer?.name ?? 'customer'} untuk video "${revokeTarget.video?.title ?? ''}"? Customer tidak akan bisa menonton video ini lagi.`
+                        ? `Cabut akses ${revokeTarget.customer?.name} untuk video "${revokeTarget.video?.title}"? Customer tidak akan bisa menonton video ini lagi.`
                         : ''
                 }
                 confirmLabel="Cabut Akses"
