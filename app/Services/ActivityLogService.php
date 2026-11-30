@@ -19,6 +19,7 @@ class ActivityLogService
         'access_granted' => 'Akses Diberikan',
         'access_revoked' => 'Akses Dibatalkan',
         'access_expired' => 'Akses Kedaluwarsa',
+        'access_updated' => 'Periode Akses Diubah',
     ];
 
     /**
@@ -44,38 +45,43 @@ class ActivityLogService
         $timezone = config('app.timezone');
 
         $requestCreated = DB::table('video_requests')
-            ->selectRaw("'request_created' as type, created_at as at, id as source_id, user_id, video_id, user_id as actor_id, message as note, NULL as starts_at, NULL as ends_at");
+            ->selectRaw("'request_created' as type, created_at as at, id as source_id, user_id, video_id, user_id as actor_id, message as note, NULL as starts_at, NULL as ends_at, NULL as previous_starts_at, NULL as previous_ends_at");
 
         $requestApproved = DB::table('video_requests')
             ->leftJoin('video_accesses as va', 'va.video_request_id', '=', 'video_requests.id')
-            ->selectRaw("'request_approved' as type, video_requests.reviewed_at as at, video_requests.id as source_id, video_requests.user_id, video_requests.video_id, video_requests.reviewed_by as actor_id, video_requests.admin_note as note, va.starts_at, va.ends_at")
+            ->selectRaw("'request_approved' as type, video_requests.reviewed_at as at, video_requests.id as source_id, video_requests.user_id, video_requests.video_id, video_requests.reviewed_by as actor_id, video_requests.admin_note as note, va.starts_at, va.ends_at, NULL as previous_starts_at, NULL as previous_ends_at")
             ->where('video_requests.status', VideoRequestStatus::Approved->value)
             ->whereNotNull('video_requests.reviewed_at');
 
         $requestRejected = DB::table('video_requests')
-            ->selectRaw("'request_rejected' as type, reviewed_at as at, id as source_id, user_id, video_id, reviewed_by as actor_id, admin_note as note, NULL as starts_at, NULL as ends_at")
+            ->selectRaw("'request_rejected' as type, reviewed_at as at, id as source_id, user_id, video_id, reviewed_by as actor_id, admin_note as note, NULL as starts_at, NULL as ends_at, NULL as previous_starts_at, NULL as previous_ends_at")
             ->where('status', VideoRequestStatus::Rejected->value)
             ->whereNotNull('reviewed_at');
 
         $accessGranted = DB::table('video_accesses')
-            ->selectRaw("'access_granted' as type, created_at as at, id as source_id, user_id, video_id, granted_by as actor_id, NULL as note, starts_at, ends_at")
+            ->selectRaw("'access_granted' as type, created_at as at, id as source_id, user_id, video_id, granted_by as actor_id, NULL as note, starts_at, ends_at, NULL as previous_starts_at, NULL as previous_ends_at")
             ->whereNull('video_request_id');
 
         $accessRevoked = DB::table('video_accesses')
-            ->selectRaw("'access_revoked' as type, revoked_at as at, id as source_id, user_id, video_id, revoked_by as actor_id, NULL as note, starts_at, ends_at")
+            ->selectRaw("'access_revoked' as type, revoked_at as at, id as source_id, user_id, video_id, revoked_by as actor_id, NULL as note, starts_at, ends_at, NULL as previous_starts_at, NULL as previous_ends_at")
             ->whereNotNull('revoked_at');
 
         $accessExpired = DB::table('video_accesses')
-            ->selectRaw("'access_expired' as type, ends_at as at, id as source_id, user_id, video_id, NULL as actor_id, NULL as note, starts_at, ends_at")
+            ->selectRaw("'access_expired' as type, ends_at as at, id as source_id, user_id, video_id, NULL as actor_id, NULL as note, starts_at, ends_at, NULL as previous_starts_at, NULL as previous_ends_at")
             ->whereNull('revoked_at')
             ->where('ends_at', '<=', $now);
+
+        $accessUpdated = DB::table('video_access_changes as vac')
+            ->join('video_accesses as va', 'va.id', '=', 'vac.video_access_id')
+            ->selectRaw("'access_updated' as type, vac.created_at as at, vac.id as source_id, va.user_id, va.video_id, vac.changed_by as actor_id, NULL as note, vac.new_starts_at as starts_at, vac.new_ends_at as ends_at, vac.old_starts_at as previous_starts_at, vac.old_ends_at as previous_ends_at");
 
         $union = $requestCreated
             ->unionAll($requestApproved)
             ->unionAll($requestRejected)
             ->unionAll($accessGranted)
             ->unionAll($accessRevoked)
-            ->unionAll($accessExpired);
+            ->unionAll($accessExpired)
+            ->unionAll($accessUpdated);
 
         $query = DB::query()->fromSub($union, 'logs');
 
@@ -167,6 +173,12 @@ class ActivityLogService
                         'ends_at' => Carbon::parse($row->ends_at, $timezone)->toIso8601String(),
                     ]
                     : null,
+                'previous_period' => ($row->previous_starts_at !== null && $row->previous_ends_at !== null)
+                    ? [
+                        'starts_at' => Carbon::parse($row->previous_starts_at, $timezone)->toIso8601String(),
+                        'ends_at' => Carbon::parse($row->previous_ends_at, $timezone)->toIso8601String(),
+                    ]
+                    : null,
             ];
         });
     }
@@ -228,7 +240,7 @@ class ActivityLogService
             return ['id' => null, 'name' => 'Admin'];
         }
 
-        if ($row->type === 'access_revoked') {
+        if (in_array($row->type, ['access_revoked', 'access_updated'], true)) {
             return $actorUser !== null
                 ? ['id' => $actorUser->id, 'name' => $actorUser->name]
                 : ['id' => null, 'name' => 'Admin'];

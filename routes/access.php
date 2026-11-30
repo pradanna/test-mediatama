@@ -20,6 +20,7 @@ Route::prefix('admin')
 
         Route::get('/accesses', [AdminVideoAccessController::class, 'index'])->name('accesses.index');
         Route::post('/accesses', [AdminVideoAccessController::class, 'store'])->name('accesses.store');
+        Route::put('/accesses/{access}', [AdminVideoAccessController::class, 'update'])->name('accesses.update');
         Route::post('/accesses/{access}/revoke', [AdminVideoAccessController::class, 'revoke'])->name('accesses.revoke');
 
         Route::get('/logs', [AdminActivityLogController::class, 'index'])->name('logs.index');
