@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+@theme {
+    --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+    /* Brand (dari Mediatama) */
+    --color-brand-red: #E31837;        /* aksen brand, logo, badge hitungan, link "lihat semua" */
+    --color-brand-red-dark: #C1122C;   /* hover merah */
+    --color-brand-red-soft: #FDECEF;   /* latar badge/alert merah */
+    --color-brand-navy: #233A8B;       /* WARNA UTAMA: tombol primer, menu aktif, fokus */
+    --color-brand-navy-dark: #1A2C6E;  /* hover navy */
+    --color-brand-navy-soft: #EBEEF8;  /* latar lembut navy (hover menu, badge terjadwal) */
+
+    /* Netral */
+    --color-canvas: #F6F6F8;           /* latar halaman */
+    --color-surface: #FFFFFF;          /* kartu, sidebar, navbar */
+    --color-line: #E7E7EC;             /* border & divider */
+    --color-ink: #1D2233;              /* teks utama */
+    --color-ink-muted: #6B7085;        /* teks sekunder */
+    --color-ink-faint: #9A9EAE;        /* placeholder, caption */
+
+    /* Semantik status */
+    --color-ok: #15803D;      --color-ok-soft: #E8F6EC;
+    --color-warn: #B45309;    --color-warn-soft: #FEF3E2;
+    --color-danger: #E31837;  --color-danger-soft: #FDECEF;
+}
+
+body {
+    @apply bg-canvas text-ink font-sans antialiased;
+}

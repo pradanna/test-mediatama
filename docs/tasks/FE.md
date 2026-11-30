@@ -1,0 +1,296 @@
+# Task List — Agent FE
+
+## Instruksi umum (baca sebelum mengerjakan tugas apa pun)
+1. **Wajib baca [../plan.md](../plan.md)**, terutama §6 (status akses) dan §7 (kontrak route, nama komponen Inertia, props, bentuk paginasi). Jangan mengubah kontrak. Jika butuh props tambahan, laporkan ke PM.
+2. **Wajib ikuti bagian [Aturan Desain](#aturan-desain) di bawah** untuk setiap halaman.
+3. Stack: Inertia.js + **React (JavaScript/JSX, bukan TypeScript)** + Tailwind CSS 4 + Vite. Ikon memakai `lucide-react`. **Tanpa** component library lain (shadcn, MUI, Headless UI, dll.) dan tanpa Ziggy.
+4. Area milik FE: `resources/js/**`, `resources/css/**`, `resources/views/app.blade.php`, `vite.config.js`, `package.json`. Jangan mengubah file PHP selain `app.blade.php`.
+5. Semua teks UI dalam **Bahasa Indonesia**.
+6. Navigasi & form memakai `@inertiajs/react` (`Link`, `router`, `useForm`, `usePage`). URL ditulis literal sesuai plan §7.
+7. Sebelum BE menyelesaikan suatu halaman, boleh bekerja dengan props dari stub BE-03 atau data dummy **di dalam file page** (hapus setelah props asli tersedia).
+8. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`.
+
+---
+
+## Aturan Desain
+
+### Referensi
+- **Gaya & layout**: mengikuti referensi dashboard "Jurnal" dari user, yaitu clean dashboard, latar off-white, kartu putih membulat dengan border tipis, sidebar putih dengan item aktif berbentuk pill solid, judul halaman besar dan tebal, label kecil huruf kapital, dan badge berbentuk pill.
+- **Warna**: diambil dari website Mediatama, yaitu **merah** (header) dan **biru navy** (tombol menu aktif "Beranda").
+- **Light mode saja.** Tidak ada dark mode.
+
+### Token warna
+Definisikan di `resources/css/app.css` memakai `@theme` Tailwind 4, lalu gunakan lewat class (`bg-brand-navy`, `text-ink-muted`, dll.). **Jangan** menulis hex langsung di komponen.
+
+```css
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand (dari Mediatama) */
+  --color-brand-red: #E31837;        /* aksen brand, logo, badge hitungan, link "lihat semua" */
+  --color-brand-red-dark: #C1122C;   /* hover merah */
+  --color-brand-red-soft: #FDECEF;   /* latar badge/alert merah */
+  --color-brand-navy: #233A8B;       /* WARNA UTAMA: tombol primer, menu aktif, fokus */
+  --color-brand-navy-dark: #1A2C6E;  /* hover navy */
+  --color-brand-navy-soft: #EBEEF8;  /* latar lembut navy (hover menu, badge terjadwal) */
+
+  /* Netral */
+  --color-canvas: #F6F6F8;           /* latar halaman */
+  --color-surface: #FFFFFF;          /* kartu, sidebar, navbar */
+  --color-line: #E7E7EC;             /* border & divider */
+  --color-ink: #1D2233;              /* teks utama */
+  --color-ink-muted: #6B7085;        /* teks sekunder */
+  --color-ink-faint: #9A9EAE;        /* placeholder, caption */
+
+  /* Semantik status */
+  --color-ok: #15803D;      --color-ok-soft: #E8F6EC;
+  --color-warn: #B45309;    --color-warn-soft: #FEF3E2;
+  --color-danger: #E31837;  --color-danger-soft: #FDECEF;
+}
+```
+
+Aturan pemakaian warna:
+- **Navy = aksi utama**: tombol primer, item sidebar/top-nav aktif (pill navy, teks putih), ring fokus input, link utama.
+- **Merah = identitas brand + bahaya**: blok logo, badge angka (mis. jumlah request pending di sidebar), link "Lihat semua →", garis aksen 3px di atas top-nav customer, tombol hapus/tolak/cabut (versi **outline/soft**, bukan merah solid besar). Tombol merah solid hanya untuk konfirmasi di dalam modal hapus.
+- Jangan memakai merah dan navy solid berdampingan dalam satu grup tombol. Pasangan standarnya adalah primer navy + sekunder putih berborder.
+
+### Tipografi
+- Font **Outfit** (Google Fonts, weight 400/500/600/700) dimuat di `app.blade.php`.
+- Judul halaman: `text-3xl font-bold text-ink`, diikuti `· <tanggal hari ini>` kecil (`text-sm text-ink-faint`) di baris yang sama, dan subjudul satu baris `text-ink-muted` di bawahnya (seperti "Dashboard · Monday, 30 November 2026" di referensi).
+- Judul kartu/section: `text-lg font-semibold`, deskripsi `text-sm text-ink-muted`.
+- Label stat / header kolom / judul grup: `text-xs font-medium uppercase tracking-wider text-ink-muted`.
+- Angka statistik: `text-4xl font-bold text-ink`.
+
+### Bentuk & spasi
+- Kartu: `bg-surface border border-line rounded-2xl` dengan padding `p-6`, **tanpa** bayangan tebal (maksimal `shadow-sm`).
+- Tombol, input, dan pill: `rounded-full` untuk tombol dan pill/badge, `rounded-xl` untuk input dan select. Tinggi tombol & input konsisten `h-11` (kecil `h-9`).
+- Jarak antar kartu `gap-4`/`gap-6`. Konten halaman `px-8 py-8` (desktop), `px-4 py-6` (mobile).
+- Daftar/tabel: tampil sebagai **baris di dalam kartu berborder** (seperti daftar "Terlewat" di referensi). Baris dipisah `divide-y divide-line`, hover `bg-canvas`, aksi di ujung kanan. Hindari tabel bergaris kotak-kotak.
+
+### Layout Admin (`Layouts/AdminLayout.jsx`)
+- **Sidebar kiri** lebar 256px, `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
+  - Atas: logo = kotak `rounded-xl bg-brand-red` berisi huruf **"M"** putih tebal + teks "**Mediatama Video**" (bold) dengan subjudul kecil "Sistem Perizinan Video". **Jangan** memakai file logo asli Mediatama.
+  - Menu (ikon lucide + label): Dashboard (`LayoutGrid`), Customer (`Users`), Video (`Film`), Permintaan (`Inbox`, dengan badge angka merah = `pending_requests` jika > 0, ambil dari shared props bila tersedia, jika tidak, cukup tanpa badge), Akses (`KeyRound`).
+  - Item aktif: pill `bg-brand-navy text-white rounded-full`. Item lain: `text-ink`, hover `bg-brand-navy-soft`.
+  - Bawah (dipisah divider): avatar bulat berisi inisial (`bg-brand-navy-soft text-brand-navy`), nama + email kecil, tombol ikon logout (`LogOut`).
+- **Topbar** tipis di area konten (`bg-canvas`, border bawah `border-line`): di kanan tombol aksi utama halaman jika ada (mis. "+ Tambah Video", tombol bulat navy).
+- Mobile (< `lg`): sidebar menjadi drawer, dibuka lewat tombol hamburger di topbar.
+
+### Layout Customer (`Layouts/CustomerLayout.jsx`)
+- **Top-nav** `bg-surface` dengan **garis aksen merah 3px** di paling atas dan border bawah `border-line`.
+  - Kiri: logo yang sama dengan admin.
+  - Tengah/kiri: menu "Video" (`/dashboard`) dan "Permintaan Saya" (`/my-requests`). Item aktif berbentuk pill navy seperti tombol "Beranda" di website Mediatama.
+  - Kanan: avatar inisial + nama, dropdown sederhana berisi "Keluar".
+- Konten maksimal `max-w-6xl mx-auto`.
+- Mobile: menu masuk ke tombol hamburger.
+
+### Badge status (komponen `StatusBadge`)
+Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px di kiri.
+
+| Konteks | Nilai | Label | Warna |
+|---|---|---|---|
+| Akses customer (§6) | `none` | Belum ada akses | `bg-canvas text-ink-muted` |
+| | `pending` | Menunggu persetujuan | `bg-warn-soft text-warn` |
+| | `rejected` | Ditolak | `bg-danger-soft text-danger` |
+| | `scheduled` | Terjadwal | `bg-brand-navy-soft text-brand-navy` |
+| | `active` | Aktif | `bg-ok-soft text-ok` |
+| | `expired` | Kedaluwarsa | `bg-canvas text-ink-muted` |
+| Request | `pending` / `approved` / `rejected` | Menunggu / Disetujui / Ditolak | warn / ok / danger |
+| Akses (admin) | `scheduled` / `active` / `expired` / `revoked` | Terjadwal / Aktif / Kedaluwarsa / Dicabut | navy / ok / muted / danger |
+
+### Pola komponen lain
+- **Kartu statistik** (seperti referensi): label uppercase di kiri atas, ikon dalam lingkaran `bg-canvas` di kanan atas, angka besar, divider, lalu caption kecil + link `→`.
+- **Flash/toast**: muncul di kanan atas, kartu putih dengan garis kiri hijau (success) atau merah (error), hilang otomatis setelah 4 detik, bisa ditutup.
+- **Modal**: overlay `bg-ink/40`, kartu `rounded-2xl` maksimal `max-w-lg`, tutup dengan tombol X / Esc / klik overlay. Tombol: batal (sekunder) di kiri, aksi di kanan.
+- **Empty state**: ikon lucide besar abu-abu, judul singkat, satu kalimat penjelasan, dan tombol aksi jika relevan.
+- **Error validasi**: teks `text-xs text-danger` di bawah field, dan border input berubah merah.
+- **Data terhapus** (`deleted: true` pada customer/video di daftar request, akses, dan riwayat): nama dicoret tipis (`line-through text-ink-faint`) + pill kecil abu-abu "Dihapus". Aksi pada baris itu (Setujui, Cabut) disembunyikan. Buat komponen `DeletedLabel`.
+- **Format tanggal**: `Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' })` → "30 Nov 2026, 20.00". Buat helper di `resources/js/lib/format.js` (juga untuk ukuran file: "12,4 MB").
+- **Thumbnail video**: tidak ada thumbnail asli. Pakai placeholder `aspect-video rounded-xl` dengan gradien `from-brand-navy to-brand-navy-dark` dan ikon `PlayCircle` putih di tengah.
+
+---
+
+### [FE-01] Ganti Vue ke React + Inertia
+- Milestone: M0
+- Status: DONE
+- Bergantung pada: none (boleh paralel dengan BE-01)
+- Konteks: repo terpasang `@inertiajs/vue3` + `@vitejs/plugin-vue`, sedangkan stack final memakai React.
+- Yang dikerjakan:
+  - `npm uninstall vue @vitejs/plugin-vue @inertiajs/vue3`
+  - `npm install -D react react-dom @inertiajs/react @vitejs/plugin-react lucide-react`
+  - `vite.config.js`: tambah plugin `react()`, ubah input menjadi `resources/js/app.jsx`.
+  - Hapus `resources/js/app.js`, lalu buat `resources/js/app.jsx`: `createInertiaApp` dengan resolver `import.meta.glob('./Pages/**/*.jsx', { eager: true })`, `createRoot`, title `"%s - Mediatama Video"`, progress bar warna `#233A8B`.
+  - Pertahankan `bootstrap.js` (axios) jika masih dipakai, atau hapus jika tidak.
+  - Buat `resources/views/app.blade.php`: `<html lang="id">`, meta viewport + CSRF, link Google Fonts **Outfit** (400;500;600;700), `@viteReactRefresh`, `@vite(['resources/css/app.css', 'resources/js/app.jsx'])`, `@inertiaHead`, `@inertia`.
+  - `resources/css/app.css`: masukkan blok `@theme` dari Aturan Desain dan `body { @apply bg-canvas text-ink font-sans antialiased; }`.
+  - Hapus `resources/views/welcome.blade.php`.
+  - Buat folder `Pages/`, `Layouts/`, `Components/`, `lib/`, dan page sementara `Pages/Auth/Login.jsx` berisi teks "Login".
+- Kriteria selesai:
+  - [x] Tidak ada lagi dependency Vue di `package.json`.
+  - [x] `npm run build` sukses.
+  - [ ] Setelah BE-03 selesai: `/login` menampilkan page React dengan font Outfit dan latar `canvas`.
+- Di luar cakupan: styling halaman, logika form.
+
+---
+
+### [FE-02] Komponen dasar UI
+- Milestone: M1
+- Status: TODO
+- Bergantung pada: FE-01
+- Yang dikerjakan (semua di `resources/js/Components/`, mengikuti Aturan Desain):
+  - `Button.jsx`: varian `primary` (navy), `secondary` (putih berborder), `danger` (soft merah), `danger-solid` (khusus modal hapus), `ghost`; ukuran `md`/`sm`; prop `loading` (spinner + disabled); bisa dirender sebagai `Link` jika diberi `href`.
+  - `TextInput.jsx`, `Textarea.jsx`, `Select.jsx`, `FileInput.jsx`, `DateTimeInput.jsx` (`type="datetime-local"`). Semua menerima `label`, `error`, `hint`, `required`.
+  - `Card.jsx` (dengan opsi `title`, `description`, `actions`), `StatCard.jsx`, `StatusBadge.jsx` (mapping sesuai tabel badge, prop `type` = `access|request|grant` dan `value`).
+  - `Modal.jsx`, `ConfirmDialog.jsx` (judul, pesan, label tombol, `onConfirm`, `processing`).
+  - `FlashToast.jsx` (membaca `usePage().props.flash`, tampil setiap kali flash berubah).
+  - `Pagination.jsx` (menerima `links` dari paginator Laravel, `preserveScroll`; tidak dirender jika hanya 1 halaman).
+  - `EmptyState.jsx`, `PageHeader.jsx` (judul + tanggal hari ini + subjudul + slot aksi di kanan), `SearchInput.jsx` (debounce 300 ms, memakai `router.get` dengan `preserveState`, `replace`).
+  - `lib/format.js`: `formatDateTime`, `formatDate`, `formatFileSize`, `initials(name)`.
+- Kriteria selesai:
+  - [ ] Semua komponen dipakai minimal di satu halaman pada tugas berikutnya (tidak ada komponen mati).
+  - [ ] Fokus keyboard terlihat (ring navy), modal bisa ditutup dengan Esc.
+  - [ ] Tidak ada warna hex di komponen; semuanya memakai token.
+
+---
+
+### [FE-03] Halaman login + layout admin & customer
+- Milestone: M1
+- Status: TODO
+- Bergantung pada: FE-02, BE-03
+- Yang dikerjakan:
+  - `Pages/Auth/Login.jsx`: layar penuh `bg-canvas`, kartu login terpusat (`max-w-md`) berisi logo di atas, judul "Masuk", subjudul "Sistem Perizinan Menonton Video", input email + password, checkbox "Ingat saya", dan tombol primer lebar penuh "Masuk" (loading saat submit). Error dari server tampil di bawah field email. Form `POST /login`.
+  - `Layouts/AdminLayout.jsx` dan `Layouts/CustomerLayout.jsx` sesuai Aturan Desain. Keduanya merender `FlashToast`. Logout memakai `router.post('/logout')`.
+  - Menu aktif ditentukan dari `usePage().url` (prefix match).
+  - Pasang layout lewat properti `Page.layout = page => <AdminLayout>{page}</AdminLayout>` (persistent layout).
+- Kriteria selesai:
+  - [ ] Login admin masuk ke `/admin` dengan sidebar; login customer masuk ke `/dashboard` dengan top-nav.
+  - [ ] Login salah menampilkan pesan error dan password dikosongkan.
+  - [ ] Logout kembali ke `/login`.
+  - [ ] Layout tetap rapi di lebar 375px (drawer/hamburger berfungsi).
+
+---
+
+### [FE-04] Dashboard admin
+- Milestone: M2
+- Status: TODO
+- Bergantung pada: FE-03, BE-05
+- Yang dikerjakan: `Pages/Admin/Dashboard.jsx`.
+  - `PageHeader` "Dashboard" + subjudul "Ringkasan data customer, video, dan perizinan."
+  - Grid 4 `StatCard` (1 kolom di mobile, 2 di tablet, 4 di desktop): Total Customer (`Users`, link "Kelola customer →"), Total Video (`Film`, "Kelola video →"), Permintaan Menunggu (`Inbox`; jika > 0 beri badge "Perlu ditinjau" warna warn; link "Tinjau →" ke `/admin/requests`), Akses Aktif (`KeyRound`, "Lihat akses →").
+- Kriteria selesai:
+  - [ ] Angka sesuai props `stats`, dan semua link berfungsi.
+
+---
+
+### [FE-05] CRUD customer
+- Milestone: M2
+- Status: TODO
+- Bergantung pada: FE-03, BE-06
+- Yang dikerjakan:
+  - `Pages/Admin/Customers/Index.jsx`: header "Customer" + tombol "+ Tambah Customer". Kartu berisi `SearchInput` (nilai awal `filters.search`) lalu daftar baris: avatar inisial, nama (bold), email (muted), telepon, tanggal dibuat, serta aksi ikon Edit (`Pencil`) & Hapus (`Trash2`). Hapus memakai `ConfirmDialog` ("Hapus customer <nama>? Customer tidak bisa login lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.") lalu `router.delete`. `Pagination` di bawah. `EmptyState` jika kosong (bedakan "belum ada data" vs "tidak ditemukan").
+  - `Pages/Admin/Customers/Form.jsx`: satu halaman untuk tambah/edit (berdasarkan `customer` null atau tidak). Field nama, email, telepon, password (pada mode edit ada hint "Kosongkan jika tidak diubah"). Tombol "Simpan" + "Batal" (kembali ke index). Edit dikirim dengan `useForm().put`.
+- Kriteria selesai:
+  - [ ] Tambah, edit, dan hapus berjalan dengan toast sukses.
+  - [ ] Error validasi server tampil per field.
+  - [ ] Search mempertahankan input dan berfungsi bersama paginasi.
+
+---
+
+### [FE-06] CRUD video dengan upload
+- Milestone: M2
+- Status: TODO
+- Bergantung pada: FE-03, BE-07
+- Yang dikerjakan:
+  - `Pages/Admin/Videos/Index.jsx`: header "Video" + "+ Tambah Video". Daftar baris: placeholder thumbnail kecil (gradien navy, 96px), judul, ukuran file, tanggal upload, serta aksi Preview (`Play`), Edit, Hapus. **Preview** membuka `Modal` berisi `<video controls src={stream_url}>`. Hapus memakai konfirmasi ("Hapus video <judul>? Video tidak bisa ditonton lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.").
+  - `Pages/Admin/Videos/Form.jsx`: judul, deskripsi, dan area upload (kotak dashed `rounded-2xl`, klik untuk memilih file, tampilkan nama + ukuran file terpilih, hint "Format MP4 atau WebM, maksimal {max_size_mb} MB"). **Validasi di sisi klien** untuk ukuran > `max_size_mb` dan ekstensi, sebelum submit. Saat upload tampilkan **progress bar** (navy) dari `form.progress`. Mode edit: tampilkan file saat ini + opsi ganti file. Submit edit memakai `form.post(url, { forceFormData: true })` dengan `_method: 'put'` di data.
+- Kriteria selesai:
+  - [ ] Upload menampilkan progress dan berhasil; toast muncul.
+  - [ ] File terlalu besar ditolak di klien dengan pesan yang jelas, dan error server tetap ditampilkan.
+  - [ ] Preview memutar video.
+
+---
+
+### [FE-07] Kelola permintaan akses
+- Milestone: M3
+- Status: TODO
+- Bergantung pada: FE-03, BE-10
+- Yang dikerjakan: `Pages/Admin/Requests/Index.jsx`.
+  - Header "Permintaan Akses". Tab pill: Menunggu / Disetujui / Ditolak / Semua (memakai `router.get` dengan `?status=`, tab aktif pill navy).
+  - Baris: nama customer, judul video, pesan customer (dipotong 1 baris, tooltip/expand), tanggal request, `StatusBadge`, aksi.
+  - Baris `pending`: tombol "Setujui" (primary sm) dan "Tolak" (danger sm).
+  - **Modal Setujui**: info customer + video, `DateTimeInput` "Mulai" (default: sekarang, dibulatkan ke 5 menit) dan "Selesai" (default: mulai + 1 hari), tombol preset durasi **+1 jam, +1 hari, +7 hari** (mengubah Selesai berdasarkan Mulai), dan catatan opsional. Validasi klien: selesai > mulai. Submit `POST /admin/requests/{id}/approve`.
+  - **Modal Tolak**: textarea alasan (opsional), lalu submit ke route reject.
+  - Baris yang sudah direview menampilkan `admin_note` dan `reviewed_at` (muted).
+- Kriteria selesai:
+  - [ ] Approve dengan rentang waktu tersimpan benar; toast muncul; request pindah dari tab Menunggu.
+  - [ ] Error validasi tanggal dari server tampil di modal.
+
+---
+
+### [FE-08] Kelola akses (grant & revoke)
+- Milestone: M3
+- Status: TODO
+- Bergantung pada: FE-03, BE-11
+- Yang dikerjakan: `Pages/Admin/Accesses/Index.jsx`.
+  - Header "Akses Video" + tombol "+ Beri Akses".
+  - Daftar baris: customer, video, rentang "Mulai – Selesai", `StatusBadge` (type `grant`), aksi "Cabut" (danger sm, **hanya** untuk scheduled/active, dengan `ConfirmDialog`).
+  - **Modal Beri Akses**: `Select` customer (dari props `customers`), `Select` video (`videos`), mulai/selesai + preset durasi yang sama dengan FE-07 (ekstrak menjadi komponen `AccessPeriodFields` agar dipakai bersama).
+- Kriteria selesai:
+  - [ ] Grant & revoke berjalan, status badge berubah sesuai.
+  - [ ] Error "sudah punya akses aktif" dari server tampil di modal/toast.
+
+---
+
+### [FE-09] Dashboard customer (katalog video)
+- Milestone: M4
+- Status: TODO
+- Bergantung pada: FE-03, BE-13
+- Yang dikerjakan: `Pages/Customer/Dashboard.jsx`.
+  - `PageHeader` "Halo, <nama>" + subjudul "Ajukan akses untuk menonton video. Akses berlaku sesuai waktu yang ditentukan admin."
+  - Grid kartu video (1/2/3 kolom): placeholder thumbnail, judul, deskripsi (maks 2 baris), `StatusBadge` (type `access`), info waktu, dan tombol aksi:
+
+    | `access_status` | Info waktu | Tombol |
+    |---|---|---|
+    | `none` | — | "Ajukan Akses" (primary) |
+    | `pending` | "Menunggu persetujuan admin" | disabled "Menunggu" |
+    | `rejected` | "Permintaan sebelumnya ditolak" | "Ajukan Ulang" (primary) |
+    | `scheduled` | "Mulai {starts_at}" | disabled "Belum dimulai" |
+    | `active` | "Berakhir {ends_at}" | "Tonton" (primary, ikon `Play`) → `/videos/{id}/watch` |
+    | `expired` | "Berakhir {ends_at}" | "Ajukan Ulang" (primary) |
+
+  - Kartu `active` diberi border kiri/atas tegas `border-ok` agar menonjol, dan thumbnail-nya bisa diklik untuk menonton.
+  - **Modal Ajukan Akses**: judul video + textarea pesan opsional ("Contoh: untuk materi pelatihan minggu ini"), lalu `POST /videos/{id}/request`.
+  - Filter sederhana di atas grid: pill "Semua / Bisa ditonton / Menunggu" (filter di klien).
+- Kriteria selesai:
+  - [ ] Setiap status menampilkan badge, info, dan tombol yang benar.
+  - [ ] Ajukan akses lalu kartu berubah menjadi "Menunggu" + toast.
+  - [ ] `EmptyState` jika belum ada video.
+
+---
+
+### [FE-10] Halaman tonton video
+- Milestone: M4
+- Status: TODO
+- Bergantung pada: FE-03, BE-12, BE-13
+- Yang dikerjakan: `Pages/Customer/Watch.jsx`.
+  - Link kembali "← Kembali ke daftar video", judul, dan deskripsi.
+  - Player `<video controls controlsList="nodownload" disablePictureInPicture onContextMenu={e => e.preventDefault()} src={stream_url}>` di dalam kartu `rounded-2xl`, latar hitam, `aspect-video`.
+  - **Hitung mundur**: saat mount hitung `offset = Date.parse(server_now) - Date.now()`; sisa waktu = `Date.parse(ends_at) - (Date.now() + offset)`, update setiap detik. Tampilkan di kartu samping/atas: "Sisa waktu akses", format `HH:MM:SS` (tambah "X hari" jika > 24 jam), dan "Berakhir {ends_at}". Warna teks berubah `text-warn` jika < 10 menit dan `text-danger` jika < 1 menit.
+  - **Saat waktu habis**: `video.pause()`, tampilkan overlay di atas player "Waktu akses Anda telah berakhir" + tombol "Ajukan Ulang Akses" (ke `/dashboard`), lalu redirect otomatis ke `/dashboard` setelah 5 detik.
+  - Event `error` pada `<video>` (mis. server mengembalikan 403 setelah waktu habis): tampilkan overlay yang sama.
+  - Bersihkan interval & timeout saat unmount.
+- Kriteria selesai:
+  - [ ] Video bisa diputar dan di-seek.
+  - [ ] Uji dengan akses yang berakhir 2 menit lagi: countdown akurat, berubah warna, player berhenti, overlay muncul, lalu redirect.
+  - [ ] Tidak ada tombol download / menu klik kanan pada player.
+
+---
+
+### [FE-11] Riwayat permintaan customer
+- Milestone: M4
+- Status: TODO
+- Bergantung pada: FE-03, BE-13
+- Yang dikerjakan: `Pages/Customer/Requests.jsx`.
+  - Header "Permintaan Saya". Daftar baris: judul video, tanggal pengajuan, pesan, `StatusBadge` (type `request`), serta tanggal & catatan admin jika sudah direview. Ada `Pagination` dan `EmptyState` ("Belum ada permintaan" + tombol "Lihat Video").
+- Kriteria selesai:
+  - [ ] Data sesuai props; badge dan catatan admin tampil.
