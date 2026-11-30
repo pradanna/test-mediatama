@@ -27,6 +27,7 @@ class VideoController extends Controller
                 'size' => $video->size,
                 'created_at' => $video->created_at?->toIso8601String(),
                 'stream_url' => route('videos.stream', $video),
+                'thumbnail_url' => $video->thumbnailUrl(),
             ]);
 
         return Inertia::render('Admin/Videos/Index', [
@@ -46,6 +47,9 @@ class VideoController extends Controller
     {
         $file = $request->file('file');
         $path = $file->store(config('video.directory'), config('video.disk'));
+        $thumbnailPath = $request->hasFile('thumbnail')
+            ? $request->file('thumbnail')->store(config('video.thumbnail_directory'), config('video.disk'))
+            : null;
 
         Video::create([
             'title' => $request->validated('title'),
@@ -54,6 +58,7 @@ class VideoController extends Controller
             'original_name' => $file->getClientOriginalName(),
             'mime_type' => $file->getMimeType() ?? $file->getClientMimeType(),
             'size' => $file->getSize(),
+            'thumbnail_path' => $thumbnailPath,
             'uploaded_by' => $request->user()->id,
         ]);
 
@@ -71,6 +76,7 @@ class VideoController extends Controller
                 'original_name' => $video->original_name,
                 'size' => $video->size,
                 'stream_url' => route('videos.stream', $video),
+                'thumbnail_url' => $video->thumbnailUrl(),
             ],
             'max_size_mb' => config('video.max_size_mb'),
         ]);
@@ -84,6 +90,7 @@ class VideoController extends Controller
         ];
 
         $oldPath = null;
+        $oldThumbnailPath = null;
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -96,10 +103,23 @@ class VideoController extends Controller
             $data['size'] = $file->getSize();
         }
 
+        if ($request->hasFile('thumbnail')) {
+            $newThumbPath = $request->file('thumbnail')->store(config('video.thumbnail_directory'), config('video.disk'));
+            $oldThumbnailPath = $video->thumbnail_path;
+            $data['thumbnail_path'] = $newThumbPath;
+        } elseif ($request->boolean('remove_thumbnail')) {
+            $oldThumbnailPath = $video->thumbnail_path;
+            $data['thumbnail_path'] = null;
+        }
+
         $video->update($data);
 
         if ($oldPath !== null && $oldPath !== $video->file_path) {
             Storage::disk(config('video.disk'))->delete($oldPath);
+        }
+
+        if ($oldThumbnailPath !== null && $oldThumbnailPath !== $video->thumbnail_path) {
+            Storage::disk(config('video.disk'))->delete($oldThumbnailPath);
         }
 
         return redirect()->route('admin.videos.index')

@@ -104,7 +104,7 @@ class AdminDashboardService
         ])->values()->all();
 
         $popularVideos = Video::query()
-            ->select(['id', 'title'])
+            ->select(['id', 'title', 'thumbnail_path', 'updated_at'])
             ->withCount([
                 'requests',
                 'accesses as active_accesses_count' => fn ($q) => $q->active(),
@@ -117,6 +117,7 @@ class AdminDashboardService
             ->map(fn (Video $video): array => [
                 'id' => $video->id,
                 'title' => $video->title,
+                'thumbnail_url' => $video->thumbnailUrl(),
                 'requests_count' => (int) $video->requests_count,
                 'active_accesses_count' => (int) $video->active_accesses_count,
             ])

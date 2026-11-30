@@ -29,6 +29,7 @@ class WatchController extends Controller
                 'id' => $video->id,
                 'title' => $video->title,
                 'description' => $video->description,
+                'thumbnail_url' => $video->thumbnailUrl(),
             ],
             'stream_url' => route('videos.stream', $video),
             'ends_at' => $status['ends_at']?->toIso8601String(),

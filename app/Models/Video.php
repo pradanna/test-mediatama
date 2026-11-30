@@ -19,6 +19,7 @@ class Video extends Model
         'original_name',
         'mime_type',
         'size',
+        'thumbnail_path',
         'uploaded_by',
     ];
 
@@ -42,5 +43,16 @@ class Video extends Model
     public function accesses(): HasMany
     {
         return $this->hasMany(VideoAccess::class);
+    }
+
+    public function thumbnailUrl(): ?string
+    {
+        if (! $this->thumbnail_path) {
+            return null;
+        }
+
+        $version = $this->updated_at?->timestamp ?? '';
+
+        return route('videos.thumbnail', $this).($version !== '' ? '?v='.$version : '');
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\TourController;
 use App\Http\Controllers\VideoStreamController;
+use App\Http\Controllers\VideoThumbnailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -47,5 +48,9 @@ Route::prefix('admin')
 Route::get('/videos/{video}/stream', VideoStreamController::class)
     ->middleware('auth')
     ->name('videos.stream');
+
+Route::get('/videos/{video}/thumbnail', VideoThumbnailController::class)
+    ->middleware('auth')
+    ->name('videos.thumbnail');
 
 require __DIR__.'/access.php';

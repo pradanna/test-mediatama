@@ -15,7 +15,7 @@ class DashboardController extends Controller
     {
         $videos = Video::query()
             ->latest('id')
-            ->get(['id', 'title', 'description']);
+            ->get(['id', 'title', 'description', 'thumbnail_path', 'updated_at']);
 
         $statuses = $accessService->statusesFor($request->user(), $videos);
 
@@ -26,6 +26,7 @@ class DashboardController extends Controller
                 'id' => $video->id,
                 'title' => $video->title,
                 'description' => $video->description,
+                'thumbnail_url' => $video->thumbnailUrl(),
                 'access_status' => $status['status'],
                 'starts_at' => $status['starts_at']?->toIso8601String(),
                 'ends_at' => $status['ends_at']?->toIso8601String(),
