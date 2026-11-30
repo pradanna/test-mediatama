@@ -160,6 +160,9 @@ Pastikan konfigurasi PHP (`php.ini` atau **MultiPHP INI Editor** di cPanel) memi
 - `post_max_size` > `upload_max_filesize` (mis. `72M`)
 - `max_execution_time` dan `max_input_time` memadai untuk proses upload (mis. `300`)
 
+### Sesi Login (1 Tahun)
+- Secara default, `.env.example` mengatur masa berlaku sesi login selama **1 tahun** (`SESSION_LIFETIME=525600` menit) dan tetap aktif saat browser ditutup (`SESSION_EXPIRE_ON_CLOSE=false`), sehingga pengguna tidak perlu sering login ulang.
+
 ---
 
 ## Ringkasan Deploy ke Shared Hosting (Tanpa Symlink)

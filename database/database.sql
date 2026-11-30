@@ -263,7 +263,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Admin Mediatama','admin@mediatama.test',NULL,'admin',NULL,'$2y$12$ZxobjY/z5X5Y10Rh9EI7cOcHAoB87NNET.2sHxiWv01C1SSoqJ7/K',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(2,'Budi Santoso','budi@mediatama.test',NULL,'customer',NULL,'$2y$12$0pUu8XasUWfV2C3dyCo57.KgYBg3j4EmC.mWBClWVex1NdPEnw72u',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(3,'Sari Wulandari','sari@mediatama.test',NULL,'customer',NULL,'$2y$12$Goy5BRccg9egpz5Wiq4t1OE1o2tr7f7G/CwD0BWVaehwwtP5.ydzy',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL);
+INSERT INTO `users` VALUES (1,'Admin Mediatama','admin@mediatama.test',NULL,'admin',NULL,'$2y$12$LqL1qQ5XzhlLBJmIP.IF/eJzSnMtghk6Le8huZvYWjVlKDsjcBvcm',NULL,NULL,'2026-11-30 13:11:01','2026-11-30 13:11:01',NULL),(2,'Budi Santoso','budi@mediatama.test',NULL,'customer',NULL,'$2y$12$ohOMC.6B2fsbIsvczgGawu7aHu21TSUwm87F9yEYTQcpNVnvigDk2',NULL,NULL,'2026-11-30 13:11:01','2026-11-30 13:11:01',NULL),(3,'Sari Wulandari','sari@mediatama.test',NULL,'customer',NULL,'$2y$12$gSuiGfTkCWUHw7YopebhLuogIbb3x/XHFEIIAeKjwvN2XrS/KP5mm',NULL,NULL,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -411,7 +411,7 @@ CREATE TABLE `videos` (
 
 LOCK TABLES `videos` WRITE;
 /*!40000 ALTER TABLE `videos` DISABLE KEYS */;
-INSERT INTO `videos` VALUES (1,'Pengenalan Hewan untuk Anak','Video pembelajaran pengenalan berbagai jenis hewan beserta ciri-ciri dan habitatnya.','videos/pengenalan-hewan.mp4','pengenalan-hewan.mp4','video/mp4',2420550,'thumbnails/pengenalan-hewan.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(2,'Dasar-Dasar Pembelajaran Kimia','Video pembelajaran konsep dasar kimia, unsur, dan reaksi kimia secara visual.','videos/pembelajaran-kimia.mp4','pembelajaran-kimia.mp4','video/mp4',1812813,'thumbnails/pembelajaran-kimia.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(3,'Pembelajaran Matematika Dasar','Video pembelajaran konsep matematika dasar dengan contoh soal yang mudah dipahami.','videos/pembelajaran-matematika.mp4','pembelajaran-matematika.mp4','video/mp4',1957395,'thumbnails/pembelajaran-matematika.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(4,'Pembelajaran Bahasa Indonesia','Video pembelajaran tata bahasa dan keterampilan berbahasa Indonesia.','videos/pembelajaran-bahasa.mp4','pembelajaran-bahasa.mp4','video/mp4',1747905,'thumbnails/pembelajaran-bahasa.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(5,'Konsep Dasar Fisika','Video pembelajaran prinsip dasar fisika, gerak, dan energi dalam kehidupan sehari-hari.','videos/pembelajaran-fisika.mp4','pembelajaran-fisika.mp4','video/mp4',1936788,'thumbnails/pembelajaran-fisika.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL);
+INSERT INTO `videos` VALUES (1,'Pengenalan Hewan untuk Anak','Video pembelajaran pengenalan berbagai jenis hewan beserta ciri-ciri dan habitatnya.','videos/pengenalan-hewan.mp4','pengenalan-hewan.mp4','video/mp4',2420550,'thumbnails/pengenalan-hewan.jpg',1,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL),(2,'Dasar-Dasar Pembelajaran Kimia','Video pembelajaran konsep dasar kimia, unsur, dan reaksi kimia secara visual.','videos/pembelajaran-kimia.mp4','pembelajaran-kimia.mp4','video/mp4',1812813,'thumbnails/pembelajaran-kimia.jpg',1,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL),(3,'Pembelajaran Matematika Dasar','Video pembelajaran konsep matematika dasar dengan contoh soal yang mudah dipahami.','videos/pembelajaran-matematika.mp4','pembelajaran-matematika.mp4','video/mp4',1957395,'thumbnails/pembelajaran-matematika.jpg',1,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL),(4,'Pembelajaran Bahasa Indonesia','Video pembelajaran tata bahasa dan keterampilan berbahasa Indonesia.','videos/pembelajaran-bahasa.mp4','pembelajaran-bahasa.mp4','video/mp4',1747905,'thumbnails/pembelajaran-bahasa.jpg',1,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL),(5,'Konsep Dasar Fisika','Video pembelajaran prinsip dasar fisika, gerak, dan energi dalam kehidupan sehari-hari.','videos/pembelajaran-fisika.mp4','pembelajaran-fisika.mp4','video/mp4',1936788,'thumbnails/pembelajaran-fisika.jpg',1,'2026-11-30 13:11:02','2026-11-30 13:11:02',NULL);
 /*!40000 ALTER TABLE `videos` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -424,4 +424,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 20:09:17
+-- Dump completed on 2026-11-30 20:11:02
