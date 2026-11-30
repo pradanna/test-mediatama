@@ -301,7 +301,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-09] Dashboard customer (katalog video)
 - Milestone: M4
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-13
 - Yang dikerjakan: `Pages/Customer/Dashboard.jsx`.
   - `PageHeader` "Halo, <nama>" + subjudul "Ajukan akses untuk menonton video. Akses berlaku sesuai waktu yang ditentukan admin."
@@ -320,9 +320,9 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - **Modal Ajukan Akses**: judul video + textarea pesan opsional ("Contoh: untuk materi pelatihan minggu ini"), lalu `POST /videos/{id}/request`.
   - Filter sederhana di atas grid: pill "Semua / Bisa ditonton / Menunggu" (filter di klien).
 - Kriteria selesai:
-  - [ ] Setiap status menampilkan badge, info, dan tombol yang benar.
-  - [ ] Ajukan akses lalu kartu berubah menjadi "Menunggu" + toast.
-  - [ ] `EmptyState` jika belum ada video.
+  - [x] Setiap status menampilkan badge, info, dan tombol yang benar.
+  - [x] Ajukan akses lalu kartu berubah menjadi "Menunggu" + toast.
+  - [x] `EmptyState` jika belum ada video.
 
 ---
 
