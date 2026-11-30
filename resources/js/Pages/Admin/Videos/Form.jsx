@@ -10,12 +10,14 @@ import Textarea from '../../../Components/Textarea';
 import VideoCard from '../../../Components/Video/VideoCard';
 import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatFileSize } from '../../../lib/format';
+import { captureVideoThumbnail } from '../../../lib/videoFrame';
 
 const ALLOWED_EXTENSIONS = ['mp4', 'webm'];
 
 export default function Form({ video = null, max_size_mb = 50, thumbnail_max_size_mb = 2 }) {
     const isEdit = Boolean(video);
     const fileInputRef = useRef(null);
+    const manualThumbRef = useRef(false);
     const [clientFileError, setClientFileError] = useState('');
     const [selectedThumbUrl, setSelectedThumbUrl] = useState(null);
 
@@ -66,10 +68,25 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
         return '';
     };
 
-    const handleFileChange = (event) => {
+    const handleFileChange = async (event) => {
         const file = event.target.files?.[0] ?? null;
         setData('file', file);
-        setClientFileError(file ? validateFile(file) : '');
+        const validationError = file ? validateFile(file) : '';
+        setClientFileError(validationError);
+
+        const hasExistingThumb = Boolean(isEdit && video?.thumbnail_url && !data.remove_thumbnail);
+        if (!file || validationError || manualThumbRef.current || hasExistingThumb) {
+            return;
+        }
+
+        const autoThumb = await captureVideoThumbnail(file, thumbnail_max_size_mb);
+        if (autoThumb && !manualThumbRef.current) {
+            setData((prev) => ({
+                ...prev,
+                thumbnail: autoThumb,
+                remove_thumbnail: false,
+            }));
+        }
     };
 
     const handleSubmit = (event) => {
@@ -139,20 +156,22 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                                 removed={data.remove_thumbnail}
                                 maxSizeMb={thumbnail_max_size_mb}
                                 error={errors.thumbnail}
-                                onChange={(thumbnail) =>
+                                onChange={(thumbnail) => {
+                                    manualThumbRef.current = Boolean(thumbnail);
                                     setData((prev) => ({
                                         ...prev,
                                         thumbnail,
                                         remove_thumbnail: false,
-                                    }))
-                                }
-                                onRemove={() =>
+                                    }));
+                                }}
+                                onRemove={() => {
+                                    manualThumbRef.current = true;
                                     setData((prev) => ({
                                         ...prev,
                                         thumbnail: null,
                                         remove_thumbnail: true,
-                                    }))
-                                }
+                                    }));
+                                }}
                             />
 
                         <div>
