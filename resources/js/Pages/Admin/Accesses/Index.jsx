@@ -5,6 +5,8 @@ import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
+import DataList from '../../../Components/DataList';
+import DataListRow from '../../../Components/DataListRow';
 import DeletedLabel from '../../../Components/DeletedLabel';
 import EmptyState from '../../../Components/EmptyState';
 import Modal from '../../../Components/Modal';
@@ -144,18 +146,28 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                             />
                         </div>
                     ) : (
-                        <ul className="divide-y divide-line">
+                        <DataList>
                             {items.map((item) => {
                                 const isDeletedRow = Boolean(item.customer?.deleted || item.video?.deleted);
                                 const canRevoke =
                                     !isDeletedRow && (item.status === 'scheduled' || item.status === 'active');
 
                                 return (
-                                    <li
+                                    <DataListRow
                                         key={item.id}
-                                        className="flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:justify-between lg:px-6"
+                                        actions={
+                                            canRevoke ? (
+                                                <Button
+                                                    variant="danger"
+                                                    size="sm"
+                                                    onClick={() => setRevokeTarget(item)}
+                                                >
+                                                    Cabut
+                                                </Button>
+                                            ) : null
+                                        }
                                     >
-                                        <div className="min-w-0 flex-1 space-y-1.5">
+                                        <div className="space-y-1.5">
                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                                 <span className="text-sm font-semibold text-ink">
                                                     <DeletedLabel
@@ -185,22 +197,10 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                                 )}
                                             </div>
                                         </div>
-
-                                        {canRevoke && (
-                                            <div className="flex shrink-0 items-center sm:pl-4">
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => setRevokeTarget(item)}
-                                                >
-                                                    Cabut
-                                                </Button>
-                                            </div>
-                                        )}
-                                    </li>
+                                    </DataListRow>
                                 );
                             })}
-                        </ul>
+                        </DataList>
                     )}
                 </Card>
 

@@ -4,6 +4,8 @@ import { CalendarClock, Inbox } from 'lucide-react';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/Access/AccessPeriodFields';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
+import DataList from '../../../Components/DataList';
+import DataListRow from '../../../Components/DataListRow';
 import DeletedLabel from '../../../Components/DeletedLabel';
 import EmptyState from '../../../Components/EmptyState';
 import Modal from '../../../Components/Modal';
@@ -138,7 +140,7 @@ export default function Index({ requests, filters = {} }) {
                             />
                         </div>
                     ) : (
-                        <ul className="divide-y divide-line">
+                        <DataList>
                             {items.map((item) => {
                                 const isExpanded = Boolean(expandedIds[item.id]);
                                 const isDeletedRow = Boolean(item.customer?.deleted || item.video?.deleted);
@@ -146,11 +148,30 @@ export default function Index({ requests, filters = {} }) {
                                 const hasLongMessage = Boolean(item.message && item.message.length > 85);
 
                                 return (
-                                    <li
+                                    <DataListRow
                                         key={item.id}
-                                        className="flex flex-col gap-4 px-4 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:justify-between lg:px-6"
+                                        actions={
+                                            canReview ? (
+                                                <>
+                                                    <Button
+                                                        variant="primary"
+                                                        size="sm"
+                                                        onClick={() => openApproveModal(item)}
+                                                    >
+                                                        Setujui
+                                                    </Button>
+                                                    <Button
+                                                        variant="danger"
+                                                        size="sm"
+                                                        onClick={() => openRejectModal(item)}
+                                                    >
+                                                        Tolak
+                                                    </Button>
+                                                </>
+                                            ) : null
+                                        }
                                     >
-                                        <div className="min-w-0 flex-1 space-y-1.5">
+                                        <div className="space-y-1.5">
                                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                                 <span className="text-sm font-semibold text-ink">
                                                     <DeletedLabel
@@ -205,29 +226,10 @@ export default function Index({ requests, filters = {} }) {
                                                 </div>
                                             )}
                                         </div>
-
-                                        {canReview && (
-                                            <div className="flex shrink-0 items-center gap-2 sm:pl-4">
-                                                <Button
-                                                    variant="primary"
-                                                    size="sm"
-                                                    onClick={() => openApproveModal(item)}
-                                                >
-                                                    Setujui
-                                                </Button>
-                                                <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => openRejectModal(item)}
-                                                >
-                                                    Tolak
-                                                </Button>
-                                            </div>
-                                        )}
-                                    </li>
+                                    </DataListRow>
                                 );
                             })}
-                        </ul>
+                        </DataList>
                     )}
                 </Card>
 

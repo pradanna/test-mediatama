@@ -61,6 +61,18 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: count, variant (red|navy|warn), className
 - Contoh: `<CountBadge count={pendingRequests} variant="red" />`
 
+### DataList
+- File: Components/DataList.jsx
+- Kegunaan: container daftar baris (`<ul className="divide-y divide-line">`) di dalam `Card noPadding`
+- Props: className, children
+- Contoh: `<Card noPadding><DataList>{items.map(...)}</DataList></Card>`
+
+### DataListRow
+- File: Components/DataListRow.jsx
+- Kegunaan: baris daftar responsif dengan slot konten kiri dan slot `actions` di kanan serta hover `bg-canvas`
+- Props: actions (ReactNode opsional), align (center|start, default center), className, children
+- Contoh: `<DataListRow actions={<IconButton icon={Pencil} label="Edit" size="sm" />}>...</DataListRow>`
+
 ### DateTimeInput
 - File: Components/DateTimeInput.jsx
 - Kegunaan: input tanggal dan jam (`type="datetime-local"`) dengan label, hint, dan error

@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import { Inbox } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
+import DataList from '../../Components/DataList';
+import DataListRow from '../../Components/DataListRow';
 import DeletedLabel from '../../Components/DeletedLabel';
 import EmptyState from '../../Components/EmptyState';
 import PageHeader from '../../Components/PageHeader';
@@ -36,55 +38,50 @@ export default function Requests({ requests = {} }) {
                         }
                     />
                 ) : (
-                    <ul className="divide-y divide-line">
+                    <DataList>
                         {items.map((item) => (
-                            <li
+                            <DataListRow
                                 key={item.id}
-                                className="flex flex-col gap-3 px-4 py-4 hover:bg-canvas sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:px-6 transition-colors"
+                                align="start"
+                                actions={<StatusBadge type="request" value={item.status} />}
                             >
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <DeletedLabel
-                                            name={item.video?.title ?? 'Video'}
-                                            deleted={Boolean(item.video?.deleted)}
-                                            className="text-sm font-semibold text-ink"
-                                        />
-                                    </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <DeletedLabel
+                                        name={item.video?.title ?? 'Video'}
+                                        deleted={Boolean(item.video?.deleted)}
+                                        className="text-sm font-semibold text-ink"
+                                    />
+                                </div>
 
-                                    <p className="mt-0.5 text-xs text-ink-muted">
-                                        Diajukan {formatDateTime(item.created_at)}
+                                <p className="mt-0.5 text-xs text-ink-muted">
+                                    Diajukan {formatDateTime(item.created_at)}
+                                </p>
+
+                                {item.message && (
+                                    <p className="mt-2 text-sm text-ink-muted break-words">
+                                        “{item.message}”
                                     </p>
+                                )}
 
-                                    {item.message && (
-                                        <p className="mt-2 text-sm text-ink-muted break-words">
-                                            “{item.message}”
-                                        </p>
-                                    )}
-
-                                    {(item.reviewed_at || item.admin_note) && (
-                                        <div className="mt-2.5 rounded-xl bg-canvas px-3.5 py-2 text-xs text-ink-muted">
-                                            {item.reviewed_at && (
-                                                <span>Direview {formatDateTime(item.reviewed_at)}</span>
-                                            )}
-                                            {item.reviewed_at && item.admin_note && <span> · </span>}
-                                            {item.admin_note && (
-                                                <span>
-                                                    Catatan admin:{' '}
-                                                    <span className="font-medium text-ink">
-                                                        {item.admin_note}
-                                                    </span>
+                                {(item.reviewed_at || item.admin_note) && (
+                                    <div className="mt-2.5 rounded-xl bg-canvas px-3.5 py-2 text-xs text-ink-muted">
+                                        {item.reviewed_at && (
+                                            <span>Direview {formatDateTime(item.reviewed_at)}</span>
+                                        )}
+                                        {item.reviewed_at && item.admin_note && <span> · </span>}
+                                        {item.admin_note && (
+                                            <span>
+                                                Catatan admin:{' '}
+                                                <span className="font-medium text-ink">
+                                                    {item.admin_note}
                                                 </span>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="shrink-0 sm:pt-0.5">
-                                    <StatusBadge type="request" value={item.status} />
-                                </div>
-                            </li>
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                            </DataListRow>
                         ))}
-                    </ul>
+                    </DataList>
                 )}
             </Card>
 

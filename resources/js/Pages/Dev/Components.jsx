@@ -10,6 +10,8 @@ import Card from '../../Components/Card';
 import Checkbox from '../../Components/Checkbox';
 import ConfirmDialog from '../../Components/ConfirmDialog';
 import CountBadge from '../../Components/CountBadge';
+import DataList from '../../Components/DataList';
+import DataListRow from '../../Components/DataListRow';
 import DateTimeInput from '../../Components/DateTimeInput';
 import DeletedLabel from '../../Components/DeletedLabel';
 import Dropdown from '../../Components/Dropdown';
@@ -316,9 +318,28 @@ export default function Components() {
                     </Card>
                 </div>
 
-                <Card title="SearchInput, Pagination & EmptyState" description="Komponen navigasi daftar dan state kosong.">
+                <Card title="SearchInput, DataList, Pagination & EmptyState" description="Komponen daftar baris, navigasi halaman, dan state kosong.">
                     <div className="space-y-6">
                         <SearchInput placeholder="Cari nama atau email customer..." className="max-w-sm" />
+                        <div className="overflow-hidden rounded-2xl border border-line">
+                            <DataList>
+                                <DataListRow
+                                    actions={
+                                        <>
+                                            <IconButton icon={Pencil} label="Edit" size="sm" />
+                                            <IconButton icon={Trash2} label="Hapus" variant="danger" size="sm" />
+                                        </>
+                                    }
+                                >
+                                    <p className="text-sm font-semibold text-ink">Budi Santoso</p>
+                                    <p className="text-xs text-ink-muted">budi@mediatama.test</p>
+                                </DataListRow>
+                                <DataListRow actions={<StatusBadge type="request" value="pending" />}>
+                                    <p className="text-sm font-semibold text-ink">Sari Wulandari</p>
+                                    <p className="text-xs text-ink-muted">sari@mediatama.test</p>
+                                </DataListRow>
+                            </DataList>
+                        </div>
                         <Pagination links={DUMMY_LINKS} />
                         <div className="border-t border-line pt-4">
                             <EmptyState

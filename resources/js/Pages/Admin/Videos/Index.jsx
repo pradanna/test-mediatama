@@ -4,6 +4,8 @@ import { Film, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
+import DataList from '../../../Components/DataList';
+import DataListRow from '../../../Components/DataListRow';
 import EmptyState from '../../../Components/EmptyState';
 import IconButton from '../../../Components/IconButton';
 import Modal from '../../../Components/Modal';
@@ -62,11 +64,33 @@ export default function Index({ videos = {} }) {
                         }
                     />
                 ) : (
-                    <ul className="divide-y divide-line">
+                    <DataList>
                         {items.map((video) => (
-                            <li
+                            <DataListRow
                                 key={video.id}
-                                className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 hover:bg-canvas sm:px-6 transition-colors"
+                                actions={
+                                    <>
+                                        <IconButton
+                                            icon={Play}
+                                            label={`Pratinjau ${video.title}`}
+                                            size="sm"
+                                            onClick={() => setPreviewVideo(video)}
+                                        />
+                                        <IconButton
+                                            icon={Pencil}
+                                            label={`Edit ${video.title}`}
+                                            size="sm"
+                                            href={`/admin/videos/${video.id}/edit`}
+                                        />
+                                        <IconButton
+                                            icon={Trash2}
+                                            label={`Hapus ${video.title}`}
+                                            variant="danger"
+                                            size="sm"
+                                            onClick={() => setDeleteTarget(video)}
+                                        />
+                                    </>
+                                }
                             >
                                 <div className="flex min-w-0 items-center gap-4">
                                     <VideoThumbnail
@@ -83,31 +107,9 @@ export default function Index({ videos = {} }) {
                                         </p>
                                     </div>
                                 </div>
-
-                                <div className="flex items-center gap-1 ml-auto">
-                                    <IconButton
-                                        icon={Play}
-                                        label={`Pratinjau ${video.title}`}
-                                        size="sm"
-                                        onClick={() => setPreviewVideo(video)}
-                                    />
-                                    <IconButton
-                                        icon={Pencil}
-                                        label={`Edit ${video.title}`}
-                                        size="sm"
-                                        href={`/admin/videos/${video.id}/edit`}
-                                    />
-                                    <IconButton
-                                        icon={Trash2}
-                                        label={`Hapus ${video.title}`}
-                                        variant="danger"
-                                        size="sm"
-                                        onClick={() => setDeleteTarget(video)}
-                                    />
-                                </div>
-                            </li>
+                            </DataListRow>
                         ))}
-                    </ul>
+                    </DataList>
                 )}
             </Card>
 

@@ -5,6 +5,8 @@ import Avatar from '../../../Components/Avatar';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
+import DataList from '../../../Components/DataList';
+import DataListRow from '../../../Components/DataListRow';
 import EmptyState from '../../../Components/EmptyState';
 import IconButton from '../../../Components/IconButton';
 import PageHeader from '../../../Components/PageHeader';
@@ -77,30 +79,15 @@ export default function Index({ customers = {}, filters = {} }) {
                         }
                     />
                 ) : (
-                    <ul className="divide-y divide-line">
+                    <DataList>
                         {items.map((customer) => (
-                            <li
+                            <DataListRow
                                 key={customer.id}
-                                className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 hover:bg-canvas sm:px-6 transition-colors"
-                            >
-                                <div className="flex min-w-0 items-center gap-3.5">
-                                    <Avatar name={customer.name} size="md" />
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-ink">
-                                            {customer.name}
-                                        </p>
-                                        <p className="truncate text-xs text-ink-muted">
-                                            {customer.email}
-                                            {customer.phone ? ` · ${customer.phone}` : ''}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-4 ml-auto">
-                                    <span className="hidden wide:inline text-xs text-ink-faint">
-                                        Dibuat {formatDate(customer.created_at)}
-                                    </span>
-                                    <div className="flex items-center gap-1">
+                                actions={
+                                    <>
+                                        <span className="hidden wide:inline text-xs text-ink-faint mr-2">
+                                            Dibuat {formatDate(customer.created_at)}
+                                        </span>
                                         <IconButton
                                             icon={KeyRound}
                                             label={`Lihat akses ${customer.name}`}
@@ -120,11 +107,24 @@ export default function Index({ customers = {}, filters = {} }) {
                                             size="sm"
                                             onClick={() => setDeleteTarget(customer)}
                                         />
+                                    </>
+                                }
+                            >
+                                <div className="flex min-w-0 items-center gap-3.5">
+                                    <Avatar name={customer.name} size="md" />
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-ink">
+                                            {customer.name}
+                                        </p>
+                                        <p className="truncate text-xs text-ink-muted">
+                                            {customer.email}
+                                            {customer.phone ? ` · ${customer.phone}` : ''}
+                                        </p>
                                     </div>
                                 </div>
-                            </li>
+                            </DataListRow>
                         ))}
-                    </ul>
+                    </DataList>
                 )}
             </Card>
 
