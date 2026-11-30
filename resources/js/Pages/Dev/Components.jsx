@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head } from '@inertiajs/react';
-import { Film, Inbox, KeyRound, Plus, Trash2, Users } from 'lucide-react';
+import { Film, Inbox, KeyRound, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import Avatar from '../../Components/Avatar';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../Components/Access/AccessPeriodFields';
 import BrandLogo from '../../Components/BrandLogo';
@@ -8,11 +8,13 @@ import Button from '../../Components/Button';
 import Card from '../../Components/Card';
 import Checkbox from '../../Components/Checkbox';
 import ConfirmDialog from '../../Components/ConfirmDialog';
+import CountBadge from '../../Components/CountBadge';
 import DateTimeInput from '../../Components/DateTimeInput';
 import DeletedLabel from '../../Components/DeletedLabel';
 import EmptyState from '../../Components/EmptyState';
 import FileInput from '../../Components/FileInput';
 import FlashToast from '../../Components/FlashToast';
+import IconButton from '../../Components/IconButton';
 import Modal from '../../Components/Modal';
 import PageHeader from '../../Components/PageHeader';
 import Pagination from '../../Components/Pagination';
@@ -123,6 +125,18 @@ export default function Components() {
                             checked={rememberDemo}
                             onChange={(e) => setRememberDemo(e.target.checked)}
                         />
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-4">
+                        <div className="flex items-center gap-2">
+                            <IconButton icon={Pencil} label="Edit" size="sm" />
+                            <IconButton icon={Trash2} label="Hapus" size="sm" variant="danger" />
+                            <IconButton icon={Plus} label="Tambah" size="md" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <CountBadge count={5} variant="red" />
+                            <CountBadge count={12} variant="navy" />
+                            <CountBadge count={3} variant="warn" />
+                        </div>
                     </div>
                 </Card>
 

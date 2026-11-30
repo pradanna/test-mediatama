@@ -3,7 +3,9 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import Avatar from '../Components/Avatar';
 import BrandLogo from '../Components/BrandLogo';
+import Button from '../Components/Button';
 import FlashToast from '../Components/FlashToast';
+import IconButton from '../Components/IconButton';
 
 function isNavActive(currentUrl, href) {
     const path = currentUrl.split('?')[0];
@@ -16,12 +18,7 @@ export default function CustomerLayout({ children }) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
 
-    // Fallback sementara sampai BE-03 selesai mengirim auth.user
-    const user = props?.auth?.user ?? {
-        name: 'Demo Customer',
-        email: 'demo@mediatama.test',
-        role: 'customer',
-    };
+    const user = props?.auth?.user ?? { name: '', email: '' };
 
     const navItems = [
         { label: 'Video', href: '/dashboard' },
@@ -52,7 +49,7 @@ export default function CustomerLayout({ children }) {
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 lg:px-8">
                     <div className="flex items-center gap-6">
                         <Link href="/dashboard">
-                            <BrandLogo showSubtitle={false} />
+                            <BrandLogo imgClassName="h-8" />
                         </Link>
 
                         <nav aria-label="Navigasi customer" className="hidden md:flex items-center gap-2">
@@ -106,18 +103,12 @@ export default function CustomerLayout({ children }) {
                     </div>
 
                     {/* Mobile hamburger */}
-                    <button
-                        type="button"
+                    <IconButton
+                        icon={mobileOpen ? X : Menu}
+                        label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
                         onClick={() => setMobileOpen((prev) => !prev)}
-                        aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-canvas md:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer"
-                    >
-                        {mobileOpen ? (
-                            <X className="h-5 w-5" aria-hidden="true" />
-                        ) : (
-                            <Menu className="h-5 w-5" aria-hidden="true" />
-                        )}
-                    </button>
+                        className="md:hidden border border-line bg-surface text-ink"
+                    />
                 </div>
 
                 {/* Mobile nav */}
@@ -151,14 +142,10 @@ export default function CustomerLayout({ children }) {
                                     <p className="truncate text-xs text-ink-muted">{user.email}</p>
                                 </div>
                             </div>
-                            <button
-                                type="button"
-                                onClick={handleLogout}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger hover:bg-brand-red/15 cursor-pointer"
-                            >
+                            <Button variant="danger" size="sm" onClick={handleLogout}>
                                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Keluar</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}

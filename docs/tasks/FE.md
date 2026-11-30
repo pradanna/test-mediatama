@@ -11,6 +11,27 @@
 8. **Component-first** (wajib, lihat bagian [Aturan Component-First](#aturan-component-first)): sebelum membuat UI apa pun, cek dulu katalog `resources/js/Components/README.md`. Jika komponennya sudah ada, pakai. Jika belum ada, **buat komponennya dulu** dan daftarkan di katalog, baru dipakai di halaman.
 9. Setelah selesai: centang kriteria, ubah `Status` menjadi `DONE`, pastikan `npm run build` sukses, lalu commit `FE-xx: <judul>`. **Commit hanya file milik FE**: jangan `git add -A` / `git add .`. Tambahkan per path (`git add resources/js resources/css docs/tasks/FE.md ...`) dan cek `git status` sebelum commit. Agent BE bekerja di folder yang sama secara paralel.
    **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
+10. **Ada 2 agent FE yang bekerja paralel** (lihat [Pembagian Lane FE](#pembagian-lane-fe)). Kerjakan hanya task di lane-mu.
+
+---
+
+## Pembagian Lane FE
+
+Dua agent FE bekerja bersamaan di folder dan branch `develop` yang sama.
+
+| Lane | Agent | Urutan task | Pemilik file |
+|---|---|---|---|
+| **A** | FE-A (agent FE pertama) | FE-03 (perbaikan login) → FE-04 → FE-05 → FE-06 → FE-11 | `Pages/Auth/*`, `Pages/Admin/Dashboard.jsx`, `Pages/Admin/Customers/*`, `Pages/Admin/Videos/*`, `Pages/Customer/Requests.jsx`, `Layouts/*`, komponen baru di `Components/Admin/` |
+| **B** | FE-B (agent FE kedua) | *VideoThumbnail* → FE-07 → FE-08 → FE-09 → FE-10 | `Pages/Admin/Requests/*`, `Pages/Admin/Accesses/*`, `Pages/Customer/Dashboard.jsx`, `Pages/Customer/Watch.jsx`, komponen baru di `Components/Access/` dan `Components/Video/` |
+
+**Aturan lane:**
+1. **Langkah pertama FE-B:** buat `Components/Video/VideoThumbnail.jsx` (placeholder gradien navy + ikon `PlayCircle`, prop `size` `sm|md|lg` dan `onClick` opsional), daftarkan di katalog dan showcase, lalu commit `FE-B: komponen VideoThumbnail`. Komponen ini dipakai FE-06 (lane A) dan FE-09 (lane B). FE-A **tidak boleh** membuat komponen thumbnail sendiri.
+2. **Komponen dasar yang sudah ada** (semua yang ada di katalog saat ini) boleh dipakai kedua lane. Mengubahnya **hanya boleh secara aditif** (menambah prop opsional/varian baru, perilaku lama tetap sama). Baca ulang file-nya tepat sebelum mengedit, dan sebutkan perubahannya di laporan.
+3. **Komponen baru** dibuat di subfolder lane-mu (lihat tabel). Jika ternyata lane lain juga membutuhkannya, mereka cukup memakainya. Jangan membuat salinan.
+4. **File bersama** `Components/README.md` (katalog) dan `Pages/Dev/Components.jsx` (showcase): baca ulang tepat sebelum mengedit, **tambahkan hanya entri/bagian milikmu** dengan edit kecil (jangan menulis ulang seluruh file), dan jangan mengubah entri lane lain.
+5. Jangan mengubah halaman milik lane lain. Jika halaman lane lain perlu diubah, laporkan ke PM.
+6. Halaman yang props BE-nya belum jadi dikerjakan dengan data dummy di dalam file page (instruksi umum no. 7). Tandai di laporan halaman mana yang masih memakai dummy.
+7. Saat commit, `git add` hanya file yang kamu ubah. Update `Status` di file ini hanya untuk task-mu sendiri.
 
 ---
 
@@ -101,7 +122,7 @@ Aturan pemakaian warna:
 
 ### Layout Admin (`Layouts/AdminLayout.jsx`)
 - **Sidebar kiri** lebar 256px, `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
-  - Atas: logo = kotak `rounded-xl bg-brand-red` berisi huruf **"M"** putih tebal + teks "**Mediatama Video**" (bold) dengan subjudul kecil "Sistem Perizinan Video". **Jangan** memakai file logo asli Mediatama.
+  - Atas: komponen `BrandLogo` (logo resmi Mediatama `public/images/logo-mediatama.png`, disetujui user 30 Nov 2026) dengan subjudul kecil "Sistem Perizinan Video". Di semua tempat, logo **hanya** dirender lewat `BrandLogo`.
   - Menu (ikon lucide + label): Dashboard (`LayoutGrid`), Customer (`Users`), Video (`Film`), Permintaan (`Inbox`, dengan badge angka merah = `pending_requests` jika > 0, ambil dari shared props bila tersedia, jika tidak, cukup tanpa badge), Akses (`KeyRound`).
   - Item aktif: pill `bg-brand-navy text-white rounded-full`. Item lain: `text-ink`, hover `bg-brand-navy-soft`.
   - Bawah (dipisah divider): avatar bulat berisi inisial (`bg-brand-navy-soft text-brand-navy`), nama + email kecil, tombol ikon logout (`LogOut`).
@@ -134,6 +155,8 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 - **Kartu statistik** (seperti referensi): label uppercase di kiri atas, ikon dalam lingkaran `bg-canvas` di kanan atas, angka besar, divider, lalu caption kecil + link `→`.
 - **Flash/toast**: muncul di kanan atas, kartu putih dengan garis kiri hijau (success) atau merah (error), hilang otomatis setelah 4 detik, bisa ditutup.
 - **Modal**: overlay `bg-ink/40`, kartu `rounded-2xl` maksimal `max-w-lg`, tutup dengan tombol X / Esc / klik overlay. Tombol: batal (sekunder) di kiri, aksi di kanan.
+- **Tombol ikon** (hamburger, logout, aksi Edit/Hapus/Preview di baris tabel, tutup modal): wajib memakai komponen `IconButton` (prop `icon`, `label` untuk `aria-label` + tooltip `title`, `variant` `default|danger`, `size` `sm|md`, `href` opsional). Jangan menulis `<button>` ikon langsung di layout/page.
+- **Badge angka** (mis. jumlah permintaan di sidebar): komponen `CountBadge`.
 - **Empty state**: ikon lucide besar abu-abu, judul singkat, satu kalimat penjelasan, dan tombol aksi jika relevan.
 - **Error validasi**: teks `text-xs text-danger` di bawah field, dan border input berubah merah.
 - **Data terhapus** (`deleted: true` pada customer/video di daftar request, akses, dan riwayat): nama dicoret tipis (`line-through text-ink-faint`) + pill kecil abu-abu "Dihapus". Aksi pada baris itu (Setujui, Cabut) disembunyikan. Buat komponen `DeletedLabel`.
@@ -187,7 +210,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-03] Halaman login + layout admin & customer
 - Milestone: M1
-- Status: IN PROGRESS
+- Status: DONE
 - Bergantung pada: FE-02, BE-03
 - Yang dikerjakan:
   - `Pages/Auth/Login.jsx`: layar penuh `bg-canvas`, kartu login terpusat (`max-w-md`) berisi logo di atas, judul "Masuk", subjudul "Sistem Perizinan Menonton Video", input email + password, checkbox "Ingat saya", dan tombol primer lebar penuh "Masuk" (loading saat submit). Error dari server tampil di bawah field email. Form `POST /login`.
@@ -195,10 +218,10 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Menu aktif ditentukan dari `usePage().url` (prefix match).
   - Pasang layout lewat properti `Page.layout = page => <AdminLayout>{page}</AdminLayout>` (persistent layout).
 - Kriteria selesai:
-  - [ ] Login admin masuk ke `/admin` dengan sidebar; login customer masuk ke `/dashboard` dengan top-nav.
-  - [ ] Login salah menampilkan pesan error dan password dikosongkan.
-  - [ ] Logout kembali ke `/login`.
-  - [ ] Layout tetap rapi di lebar 375px (drawer/hamburger berfungsi).
+  - [x] Login admin masuk ke `/admin` dengan sidebar; login customer masuk ke `/dashboard` dengan top-nav.
+  - [x] Login salah menampilkan pesan error dan password dikosongkan.
+  - [x] Logout kembali ke `/login`.
+  - [x] Layout tetap rapi di lebar 375px (drawer/hamburger berfungsi).
 
 ---
 

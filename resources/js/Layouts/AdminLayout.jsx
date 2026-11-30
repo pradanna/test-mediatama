@@ -3,7 +3,9 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Film, Inbox, KeyRound, LayoutGrid, LogOut, Menu, Users, X } from 'lucide-react';
 import Avatar from '../Components/Avatar';
 import BrandLogo from '../Components/BrandLogo';
+import CountBadge from '../Components/CountBadge';
 import FlashToast from '../Components/FlashToast';
+import IconButton from '../Components/IconButton';
 
 function isMenuActive(currentUrl, href, exact = false) {
     const path = currentUrl.split('?')[0];
@@ -15,25 +17,14 @@ export default function AdminLayout({ children, actions = null }) {
     const { url, props } = usePage();
     const [mobileOpen, setMobileOpen] = useState(false);
 
-    // Fallback sementara sampai BE-03 selesai mengirim auth.user
-    const user = props?.auth?.user ?? {
-        name: 'Demo Admin',
-        email: 'demo@mediatama.test',
-        role: 'admin',
-    };
-
+    const user = props?.auth?.user ?? { name: '', email: '' };
     const pendingRequests = props?.pending_requests ?? props?.stats?.pending_requests ?? 0;
 
     const navItems = [
         { label: 'Dashboard', href: '/admin', icon: LayoutGrid, exact: true },
         { label: 'Customer', href: '/admin/customers', icon: Users },
         { label: 'Video', href: '/admin/videos', icon: Film },
-        {
-            label: 'Permintaan',
-            href: '/admin/requests',
-            icon: Inbox,
-            badge: pendingRequests > 0 ? pendingRequests : null,
-        },
+        { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests },
         { label: 'Akses', href: '/admin/accesses', icon: KeyRound },
     ];
 
@@ -46,16 +37,15 @@ export default function AdminLayout({ children, actions = null }) {
             <div>
                 <div className="flex items-center justify-between px-5 py-6">
                     <Link href="/admin" onClick={() => setMobileOpen(false)}>
-                        <BrandLogo />
+                        <BrandLogo showSubtitle />
                     </Link>
-                    <button
-                        type="button"
+                    <IconButton
+                        icon={X}
+                        label="Tutup menu"
+                        size="sm"
                         onClick={() => setMobileOpen(false)}
-                        aria-label="Tutup menu"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-canvas hover:text-ink lg:hidden cursor-pointer"
-                    >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                        className="lg:hidden"
+                    />
                 </div>
 
                 <nav aria-label="Navigasi admin" className="space-y-1 px-3">
@@ -78,11 +68,7 @@ export default function AdminLayout({ children, actions = null }) {
                                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                                     <span>{item.label}</span>
                                 </span>
-                                {item.badge !== null && item.badge !== undefined && (
-                                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-red px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
-                                        {item.badge}
-                                    </span>
-                                )}
+                                <CountBadge count={item.badge} variant="red" />
                             </Link>
                         );
                     })}
@@ -98,15 +84,13 @@ export default function AdminLayout({ children, actions = null }) {
                             <p className="truncate text-xs text-ink-muted">{user.email}</p>
                         </div>
                     </div>
-                    <button
-                        type="button"
+                    <IconButton
+                        icon={LogOut}
+                        label="Keluar"
+                        variant="danger"
+                        size="sm"
                         onClick={handleLogout}
-                        title="Keluar"
-                        aria-label="Keluar"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-danger-soft hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer"
-                    >
-                        <LogOut className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    />
                 </div>
             </div>
         </div>
@@ -139,15 +123,13 @@ export default function AdminLayout({ children, actions = null }) {
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="flex h-16 items-center justify-between border-b border-line bg-canvas px-4 lg:px-8">
                     <div className="flex items-center gap-3 lg:hidden">
-                        <button
-                            type="button"
+                        <IconButton
+                            icon={Menu}
+                            label="Buka menu"
                             onClick={() => setMobileOpen(true)}
-                            aria-label="Buka menu"
-                            className="flex h-10 w-10 items-center justify-center rounded-full bg-surface border border-line text-ink hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy cursor-pointer"
-                        >
-                            <Menu className="h-5 w-5" aria-hidden="true" />
-                        </button>
-                        <BrandLogo showSubtitle={false} />
+                            className="bg-surface border border-line text-ink"
+                        />
+                        <BrandLogo imgClassName="h-8" />
                     </div>
                     <div className="ml-auto flex items-center gap-2">
                         {actions}

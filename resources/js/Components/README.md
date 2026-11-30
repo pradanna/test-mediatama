@@ -49,6 +49,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: open, onClose, title, message, confirmLabel, cancelLabel, onConfirm, processing, variant
 - Contoh: `<ConfirmDialog open={open} onClose={() => setOpen(false)} title="Hapus Customer" message="Yakin?" onConfirm={handleDelete} processing={processing} />`
 
+### CountBadge
+- File: Components/CountBadge.jsx
+- Kegunaan: badge angka ringkas (mis. jumlah permintaan pending di sidebar); otomatis tersembunyi jika `count <= 0`
+- Props: count, variant (red|navy|warn), className
+- Contoh: `<CountBadge count={pendingRequests} variant="red" />`
+
 ### DateTimeInput
 - File: Components/DateTimeInput.jsx
 - Kegunaan: input tanggal dan jam (`type="datetime-local"`) dengan label, hint, dan error
@@ -84,6 +90,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Kegunaan: wrapper dasar field form (label, tanda wajib `*`, pesan error merah, hint) + helper `inputControlClasses(hasError)`
 - Props: id, label, error, hint, required, className, children
 - Contoh: `<FormField id="custom" label="Field" error={errors.field}><input ... /></FormField>`
+
+### IconButton
+- File: Components/IconButton.jsx
+- Kegunaan: tombol ikon bulat (hamburger, logout, Edit/Hapus/Preview di baris tabel) dengan `aria-label` dan `title`
+- Props: icon, label, variant (default|danger), size (sm|md), href, type, className, ...rest
+- Contoh: `<IconButton icon={Pencil} label="Edit" size="sm" href="/admin/customers/1/edit" />`
 
 ### Modal
 - File: Components/Modal.jsx
