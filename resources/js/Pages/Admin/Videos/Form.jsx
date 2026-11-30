@@ -181,7 +181,7 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                             </label>
 
                             {isEdit && video?.original_name && (
-                                <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-xs text-ink-muted">
+                                <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-xs text-ink-muted">
                                     <FileVideo className="h-4 w-4 shrink-0 text-brand-navy" aria-hidden="true" />
                                     <span className="truncate font-medium text-ink">
                                         File saat ini: {video.original_name}

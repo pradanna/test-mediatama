@@ -211,7 +211,7 @@ export default function Index({ requests, filters = {} }) {
                                 )}
 
                                 {item.status !== 'pending' && (item.reviewed_at || item.admin_note) && (
-                                    <div className="rounded-xl bg-canvas px-3 py-2 text-xs text-ink-muted space-y-0.5">
+                                    <div className="rounded-xl bg-surface-muted px-3 py-2 text-xs text-ink-muted space-y-0.5">
                                         {item.reviewed_at && (
                                             <div className="flex items-center gap-1">
                                                 <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />

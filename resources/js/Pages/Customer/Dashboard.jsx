@@ -181,7 +181,7 @@ export default function Dashboard({ videos = [] }) {
             >
                 {requestTarget && (
                     <form id="request-access-form" onSubmit={handleRequestSubmit} className="space-y-4">
-                        <div className="rounded-xl border border-line bg-canvas p-3.5">
+                        <div className="rounded-xl border border-line bg-surface-muted p-3.5">
                             <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                                 Video
                             </p>

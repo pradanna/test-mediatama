@@ -15,7 +15,7 @@ export default function DataTable({
             <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                     <thead>
-                        <tr className="border-b border-line bg-canvas text-xs font-medium uppercase tracking-wider text-ink-muted">
+                        <tr className="border-b border-line bg-surface-muted text-xs font-medium uppercase tracking-wider text-ink-muted">
                             {columns.map((col) => (
                                 <th
                                     key={col.key}

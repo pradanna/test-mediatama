@@ -58,7 +58,7 @@ export default function RejectRequestModal({ request = null, onClose }) {
         >
             {request && (
                 <form id="reject-request-form" onSubmit={handleSubmit} className="space-y-4">
-                    <div className="rounded-xl border border-line bg-canvas p-3.5 text-sm space-y-1">
+                    <div className="rounded-xl border border-line bg-surface-muted p-3.5 text-sm space-y-1">
                         <p className="font-semibold text-ink">{request.customer?.name}</p>
                         <p className="text-ink-muted">{request.video?.title}</p>
                     </div>

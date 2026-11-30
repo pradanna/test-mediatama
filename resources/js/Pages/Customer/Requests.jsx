@@ -196,7 +196,7 @@ export default function Requests({ requests = {} }) {
                         )}
 
                         {(item.reviewed_at || item.admin_note) && (
-                            <div className="rounded-xl bg-canvas px-3.5 py-2 text-xs text-ink-muted">
+                            <div className="rounded-xl bg-surface-muted px-3.5 py-2 text-xs text-ink-muted">
                                 {item.reviewed_at && (
                                     <span>Direview {formatDateTime(item.reviewed_at)}</span>
                                 )}

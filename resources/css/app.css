@@ -21,6 +21,7 @@
     /* Netral */
     --color-canvas: #F6F6F8;           /* latar halaman */
     --color-surface: #FFFFFF;          /* kartu, sidebar, navbar */
+    --color-surface-muted: #FAFAFC;    /* header tabel & blok lembut di dalam panel */
     --color-line: #E7E7EC;             /* border & divider */
     --color-ink: #1D2233;              /* teks utama */
     --color-ink-muted: #6B7085;        /* teks sekunder */
