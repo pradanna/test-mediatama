@@ -151,7 +151,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-07] CRUD video dengan upload ke private storage
 - Milestone: M2
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-03
 - Konteks: video di-upload (bukan URL) dan disimpan private (plan §2).
 - Yang dikerjakan:
@@ -164,11 +164,11 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Flash: "Video berhasil diunggah/diperbarui/dihapus."
 - Kontrak: plan §7 Admin videos. Update memakai `POST` + `_method=PUT` (multipart).
 - Kriteria selesai:
-  - [ ] Test (`Storage::fake('local')`, `UploadedFile::fake()->create('a.mp4', 1000, 'video/mp4')`): file tersimpan di `videos/`, record benar.
-  - [ ] Test: file > batas ditolak, file non-video ditolak.
-  - [ ] Test: ganti file menghapus file lama.
-  - [ ] Test: hapus video → `assertSoftDeleted`, file **masih ada**, akses dicabut, request pending menjadi rejected, video tidak muncul di index.
-  - [ ] File **tidak** bisa diakses lewat URL publik (`/storage/...`).
+  - [x] Test (`Storage::fake('local')`, `UploadedFile::fake()->create('a.mp4', 1000, 'video/mp4')`): file tersimpan di `videos/`, record benar.
+  - [x] Test: file > batas ditolak, file non-video ditolak.
+  - [x] Test: ganti file menghapus file lama.
+  - [x] Test: hapus video → `assertSoftDeleted`, file **masih ada**, akses dicabut, request pending menjadi rejected, video tidak muncul di index.
+  - [x] File **tidak** bisa diakses lewat URL publik (`/storage/...`).
 
 ---
 

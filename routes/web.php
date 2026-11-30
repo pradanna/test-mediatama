@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -41,20 +42,7 @@ Route::prefix('admin')
         Route::put('/customers/{customer}', fn () => back())->name('customers.update');
         Route::delete('/customers/{customer}', fn () => back())->name('customers.destroy');
 
-        Route::get('/videos', fn () => Inertia::render('Admin/Videos/Index', [
-            'videos' => ['data' => [], 'links' => []],
-        ]))->name('videos.index');
-        Route::get('/videos/create', fn () => Inertia::render('Admin/Videos/Form', [
-            'video' => null,
-            'max_size_mb' => config('video.max_size_mb'),
-        ]))->name('videos.create');
-        Route::post('/videos', fn () => back())->name('videos.store');
-        Route::get('/videos/{video}/edit', fn () => Inertia::render('Admin/Videos/Form', [
-            'video' => null,
-            'max_size_mb' => config('video.max_size_mb'),
-        ]))->name('videos.edit');
-        Route::put('/videos/{video}', fn () => back())->name('videos.update');
-        Route::delete('/videos/{video}', fn () => back())->name('videos.destroy');
+        Route::resource('videos', VideoController::class)->except(['show']);
     });
 
 Route::get('/videos/{video}/stream', fn () => abort(404))
