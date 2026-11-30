@@ -3,6 +3,7 @@ import { Head } from '@inertiajs/react';
 import { Film, Inbox, KeyRound, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import Avatar from '../../Components/Avatar';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../Components/Access/AccessPeriodFields';
+import Badge from '../../Components/Badge';
 import BrandLogo from '../../Components/BrandLogo';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
@@ -18,6 +19,7 @@ import IconButton from '../../Components/IconButton';
 import Modal from '../../Components/Modal';
 import PageHeader from '../../Components/PageHeader';
 import Pagination from '../../Components/Pagination';
+import PillTabs from '../../Components/PillTabs';
 import SearchInput from '../../Components/SearchInput';
 import Select from '../../Components/Select';
 import StatCard from '../../Components/StatCard';
@@ -41,6 +43,7 @@ export default function Components() {
     const [demoFlash, setDemoFlash] = useState(null);
     const [rememberDemo, setRememberDemo] = useState(false);
     const [periodDemo, setPeriodDemo] = useState(() => getDefaultAccessPeriod());
+    const [pillTabDemo, setPillTabDemo] = useState('pending');
 
     return (
         <div className="min-h-screen bg-canvas px-4 py-6 lg:px-8 lg:py-8">
@@ -156,6 +159,8 @@ export default function Components() {
                             <Button variant="secondary" size="sm">Secondary SM</Button>
                             <Button variant="danger" size="sm">Danger SM</Button>
                             <Button variant="ghost" size="sm">Ghost SM</Button>
+                            <Button variant="link" size="sm">Link SM</Button>
+                            <Button variant="link" href="/dev/components">Link Href</Button>
                             <Button variant="secondary" size="sm" href="/dev/components">
                                 Link Button
                             </Button>
@@ -163,8 +168,21 @@ export default function Components() {
                     </div>
                 </Card>
 
-                <Card title="StatusBadge & DeletedLabel" description="Seluruh status pada konteks access, request, dan grant.">
+                <Card title="Badge, StatusBadge & DeletedLabel" description="Seluruh tone Badge serta status pada konteks access, request, dan grant.">
                     <div className="space-y-4">
+                        <div>
+                            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-muted">
+                                Badge Generik (tone)
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <Badge tone="neutral">Neutral</Badge>
+                                <Badge tone="navy">Navy</Badge>
+                                <Badge tone="ok">Ok</Badge>
+                                <Badge tone="warn">Perlu ditinjau</Badge>
+                                <Badge tone="danger">Danger</Badge>
+                                <Badge tone="ok" dot>Dengan dot</Badge>
+                            </div>
+                        </div>
                         <div>
                             <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-muted">
                                 Akses Customer (type="access")
@@ -321,6 +339,20 @@ export default function Components() {
                         endsAt={periodDemo.ends_at}
                         onStartsAtChange={(starts_at) => setPeriodDemo((prev) => ({ ...prev, starts_at }))}
                         onEndsAtChange={(ends_at) => setPeriodDemo((prev) => ({ ...prev, ends_at }))}
+                    />
+                </Card>
+
+                <Card title="PillTabs" description="Filter tab berbentuk pill untuk halaman daftar dan katalog.">
+                    <PillTabs
+                        items={[
+                            { value: 'pending', label: 'Menunggu', count: 3 },
+                            { value: 'approved', label: 'Disetujui', count: 8 },
+                            { value: 'rejected', label: 'Ditolak' },
+                            { value: 'all', label: 'Semua' },
+                        ]}
+                        value={pillTabDemo}
+                        onChange={setPillTabDemo}
+                        aria-label="Demo filter tab"
                     />
                 </Card>
             </div>

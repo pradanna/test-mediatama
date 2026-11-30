@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { Film, Inbox, KeyRound, Users } from 'lucide-react';
+import Badge from '../../Components/Badge';
 import PageHeader from '../../Components/PageHeader';
 import StatCard from '../../Components/StatCard';
 import AdminLayout from '../../Layouts/AdminLayout';
@@ -46,9 +47,7 @@ export default function Dashboard({ stats = {} }) {
                     icon={Inbox}
                     badge={
                         pending_requests > 0 ? (
-                            <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">
-                                Perlu ditinjau
-                            </span>
+                            <Badge tone="warn">Perlu ditinjau</Badge>
                         ) : null
                     }
                     caption="Menunggu persetujuan"

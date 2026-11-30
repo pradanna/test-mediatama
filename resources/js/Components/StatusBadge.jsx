@@ -1,38 +1,36 @@
+import Badge from './Badge';
+
 const BADGE_MAP = {
     access: {
-        none: { label: 'Belum ada akses', bg: 'bg-canvas text-ink-muted', dot: 'bg-ink-muted' },
-        pending: { label: 'Menunggu persetujuan', bg: 'bg-warn-soft text-warn', dot: 'bg-warn' },
-        rejected: { label: 'Ditolak', bg: 'bg-danger-soft text-danger', dot: 'bg-danger' },
-        scheduled: { label: 'Terjadwal', bg: 'bg-brand-navy-soft text-brand-navy', dot: 'bg-brand-navy' },
-        active: { label: 'Aktif', bg: 'bg-ok-soft text-ok', dot: 'bg-ok' },
-        expired: { label: 'Kedaluwarsa', bg: 'bg-canvas text-ink-muted', dot: 'bg-ink-muted' },
+        none: { label: 'Belum ada akses', tone: 'neutral' },
+        pending: { label: 'Menunggu persetujuan', tone: 'warn' },
+        rejected: { label: 'Ditolak', tone: 'danger' },
+        scheduled: { label: 'Terjadwal', tone: 'navy' },
+        active: { label: 'Aktif', tone: 'ok' },
+        expired: { label: 'Kedaluwarsa', tone: 'neutral' },
     },
     request: {
-        pending: { label: 'Menunggu', bg: 'bg-warn-soft text-warn', dot: 'bg-warn' },
-        approved: { label: 'Disetujui', bg: 'bg-ok-soft text-ok', dot: 'bg-ok' },
-        rejected: { label: 'Ditolak', bg: 'bg-danger-soft text-danger', dot: 'bg-danger' },
+        pending: { label: 'Menunggu', tone: 'warn' },
+        approved: { label: 'Disetujui', tone: 'ok' },
+        rejected: { label: 'Ditolak', tone: 'danger' },
     },
     grant: {
-        scheduled: { label: 'Terjadwal', bg: 'bg-brand-navy-soft text-brand-navy', dot: 'bg-brand-navy' },
-        active: { label: 'Aktif', bg: 'bg-ok-soft text-ok', dot: 'bg-ok' },
-        expired: { label: 'Kedaluwarsa', bg: 'bg-canvas text-ink-muted', dot: 'bg-ink-muted' },
-        revoked: { label: 'Dicabut', bg: 'bg-danger-soft text-danger', dot: 'bg-danger' },
+        scheduled: { label: 'Terjadwal', tone: 'navy' },
+        active: { label: 'Aktif', tone: 'ok' },
+        expired: { label: 'Kedaluwarsa', tone: 'neutral' },
+        revoked: { label: 'Dicabut', tone: 'danger' },
     },
 };
 
 export default function StatusBadge({ type = 'access', value, className = '' }) {
     const config = BADGE_MAP[type]?.[value] ?? {
         label: value ?? '-',
-        bg: 'bg-canvas text-ink-muted',
-        dot: 'bg-ink-muted',
+        tone: 'neutral',
     };
 
     return (
-        <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${config.bg} ${className}`}
-        >
-            <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} aria-hidden="true" />
+        <Badge tone={config.tone} dot className={className}>
             {config.label}
-        </span>
+        </Badge>
     );
 }

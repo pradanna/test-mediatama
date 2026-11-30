@@ -19,6 +19,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: name, size (sm|md), className
 - Contoh: `<Avatar name={user.name} size="md" />`
 
+### Badge
+- File: Components/Badge.jsx
+- Kegunaan: badge pill generik dengan 5 pilihan tone semantik dan opsi titik indikator
+- Props: tone (neutral|navy|ok|warn|danger), dot (boolean, default false), className, children
+- Contoh: `<Badge tone="warn">Perlu ditinjau</Badge>`
+
 ### BrandLogo
 - File: Components/BrandLogo.jsx
 - Kegunaan: logo resmi Penerbit dan Percetakan Mediatama (`/images/logo-mediatama.png`) dengan subjudul opsional
@@ -27,8 +33,8 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ### Button
 - File: Components/Button.jsx
-- Kegunaan: semua tombol & link berbentuk tombol
-- Props: variant (primary|secondary|danger|danger-solid|ghost), size (md|sm), loading, disabled, href, type, className, children, ...rest
+- Kegunaan: semua tombol & link berbentuk tombol (termasuk varian teks `link`)
+- Props: variant (primary|secondary|danger|danger-solid|ghost|link), size (md|sm), loading, disabled, href, type, className, children, ...rest
 - Contoh: `<Button variant="primary" loading={processing}>Simpan</Button>`
 
 ### Card
@@ -114,6 +120,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Kegunaan: navigasi halaman dari output paginator Laravel (`preserveScroll`, otomatis tersembunyi jika hanya 1 halaman)
 - Props: links, className
 - Contoh: `<Pagination links={customers.links} />`
+
+### PillTabs
+- File: Components/PillTabs.jsx
+- Kegunaan: filter tab berbentuk pill dengan item aktif `bg-brand-navy text-white` dan dukungan angka hitungan opsional
+- Props: items (`[{ value, label, count? }]`), value, onChange, aria-label, className
+- Contoh: `<PillTabs items={[{ value: 'pending', label: 'Menunggu' }]} value={status} onChange={setStatus} aria-label="Filter status" />`
 
 ### SearchInput
 - File: Components/SearchInput.jsx
