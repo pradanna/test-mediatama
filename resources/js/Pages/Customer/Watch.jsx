@@ -131,7 +131,7 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                                         </p>
                                     </div>
                                     <Button variant="primary" href="/dashboard">
-                                        Ajukan Ulang Akses
+                                        Ajukan Akses
                                     </Button>
                                 </div>
                             )}

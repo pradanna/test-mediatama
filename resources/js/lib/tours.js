@@ -85,7 +85,7 @@ export const CUSTOMER_TOUR_STEPS = [
         popover: {
             title: 'Ajukan & Tonton Video',
             description:
-                'Klik "Ajukan Akses" untuk meminta izin. Admin menentukan rentang waktu tonton, dan setelah habis Anda bisa mengajukan ulang.',
+                'Klik "Ajukan Akses" untuk meminta izin. Admin menentukan rentang waktu tonton, dan setelah habis Anda bisa klik "Ajukan Akses" kembali.',
         },
     },
     {
