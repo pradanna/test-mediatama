@@ -97,7 +97,7 @@ export default function Index({ customers = {}, filters = {} }) {
                                 </div>
 
                                 <div className="flex items-center gap-4 ml-auto">
-                                    <span className="hidden sm:inline text-xs text-ink-faint">
+                                    <span className="hidden wide:inline text-xs text-ink-faint">
                                         Dibuat {formatDate(customer.created_at)}
                                     </span>
                                     <div className="flex items-center gap-1">

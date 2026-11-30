@@ -20,13 +20,13 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 wide:p-8">
             <Head title="Masuk" />
             <FlashToast />
 
             <div className="w-full max-w-5xl rounded-3xl border border-line bg-surface p-3 shadow-sm sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Panel kiri: ilustrasi buku full-bleed di dalam kartu */}
-                <div className="hidden lg:flex relative min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-8 text-white">
+                <div className="hidden lg:flex relative lg:min-h-[460px] wide:min-h-[540px] flex-col justify-between overflow-hidden rounded-2xl bg-brand-navy p-7 wide:p-8 text-white">
                     <img
                         src="/images/login-books.jpg"
                         alt="Koleksi buku pembelajaran Mediatama"
@@ -57,14 +57,14 @@ export default function Login() {
                 </div>
 
                 {/* Panel kanan: form login */}
-                <div className="flex flex-col justify-center px-5 py-8 sm:px-10 lg:px-12">
+                <div className="flex flex-col justify-center px-5 py-6 sm:px-10 lg:py-6 wide:px-12 wide:py-8">
                     <div className="mx-auto w-full max-w-sm">
-                        <div className="mb-8 flex justify-center">
+                        <div className="mb-5 wide:mb-8 flex justify-center">
                             <BrandLogo showSubtitle={false} />
                         </div>
 
-                        <div className="mb-7 text-center">
-                            <h1 className="text-3xl font-bold text-ink">Masuk</h1>
+                        <div className="mb-5 wide:mb-7 text-center">
+                            <h1 className="text-2xl wide:text-3xl font-bold text-ink">Masuk</h1>
                             <p className="mt-1.5 text-sm text-ink-muted">
                                 Sistem Perizinan Menonton Video
                             </p>
@@ -114,7 +114,7 @@ export default function Login() {
                             </div>
                         </form>
 
-                        <p className="mt-8 text-center text-xs text-ink-faint">
+                        <p className="mt-5 wide:mt-8 text-center text-xs text-ink-faint">
                             Masuk sebagai admin untuk memberi akses video, atau sebagai customer.
                         </p>
                     </div>

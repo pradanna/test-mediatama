@@ -434,7 +434,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 ### [FE-14] Penyesuaian dua resolusi: fondasi + halaman lane A
 - Milestone: M3
 - Lane: **A**
-- Status: TODO
+- Status: DONE
 - Bergantung pada: none (kerjakan **segera** setelah task yang sedang berjalan, sebelum FE-12)
 - Konteks: aturan baru user 30 Nov: aplikasi harus rapi di ≤ 1366 × 768 dan > 1366. Lihat [Resolusi Layar](#resolusi-layar).
 - Yang dikerjakan:
@@ -444,9 +444,9 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Cek & rapikan semua halaman lane A yang sudah ada: Login, Admin/Dashboard, Admin/Customers/*, Admin/Videos/* (jika sudah ada).
   - Update katalog untuk komponen yang berubah.
 - Kriteria selesai:
-  - [ ] Semua halaman lane A rapi di 1366 × 768, 1920 × 1080, dan 375 × 812 (tidak ada scroll horizontal).
-  - [ ] Login muat tanpa scroll vertikal di 1366 × 768.
-  - [ ] Modal dengan isi panjang bisa di-scroll di 1366 × 768.
+  - [x] Semua halaman lane A rapi di 1366 × 768, 1920 × 1080, dan 375 × 812 (tidak ada scroll horizontal).
+  - [x] Login muat tanpa scroll vertikal di 1366 × 768.
+  - [x] Modal dengan isi panjang bisa di-scroll di 1366 × 768.
 
 ---
 

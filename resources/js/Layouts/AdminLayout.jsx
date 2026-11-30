@@ -124,7 +124,7 @@ export default function AdminLayout({ children, actions = null }) {
             <FlashToast />
 
             {/* Desktop sidebar */}
-            <aside className="hidden lg:block lg:w-64 lg:shrink-0 bg-surface border-r border-line sticky top-0 h-screen">
+            <aside className="hidden lg:block lg:w-60 wide:w-[272px] lg:shrink-0 bg-surface border-r border-line sticky top-0 h-screen">
                 {sidebarContent}
             </aside>
 
@@ -144,7 +144,7 @@ export default function AdminLayout({ children, actions = null }) {
 
             {/* Main content area */}
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="flex h-16 items-center justify-between border-b border-line bg-canvas px-4 lg:px-8">
+                <header className="flex h-16 items-center justify-between border-b border-line bg-canvas px-4 lg:px-6 wide:px-10">
                     <div className="flex items-center gap-3 lg:hidden">
                         <IconButton
                             icon={Menu}
@@ -159,8 +159,10 @@ export default function AdminLayout({ children, actions = null }) {
                     </div>
                 </header>
 
-                <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
-                    {children}
+                <main className="flex-1 px-4 py-6 lg:px-6 lg:py-6 wide:px-10 wide:py-8">
+                    <div className="w-full wide:mx-auto wide:max-w-[1440px]">
+                        {children}
+                    </div>
                 </main>
             </div>
         </div>

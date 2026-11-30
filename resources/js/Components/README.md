@@ -105,7 +105,7 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 
 ### Modal
 - File: Components/Modal.jsx
-- Kegunaan: dialog overlay yang dapat ditutup lewat tombol X, tombol Esc, atau klik overlay
+- Kegunaan: dialog overlay yang dapat ditutup lewat tombol X, tombol Esc, atau klik overlay; isi modal otomatis bisa di-scroll jika melebihi `max-h-[calc(100vh-4rem)]`
 - Props: open, onClose, title, description, maxWidth, footer, children
 - Contoh: `<Modal open={open} onClose={close} title="Setujui Permintaan" footer={<>...</>}>...</Modal>`
 

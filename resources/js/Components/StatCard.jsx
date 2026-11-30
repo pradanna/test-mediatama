@@ -24,7 +24,7 @@ export default function StatCard({
                 </div>
 
                 <div className="mt-3 flex items-baseline gap-2.5">
-                    <span className="text-4xl font-bold text-ink">{value}</span>
+                    <span className="text-3xl wide:text-4xl font-bold text-ink">{value}</span>
                     {badge}
                 </div>
             </div>

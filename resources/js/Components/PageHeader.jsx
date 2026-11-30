@@ -5,7 +5,7 @@ export default function PageHeader({ title, subtitle, actions, showDate = true, 
         <div className={`flex flex-wrap items-start justify-between gap-4 mb-6 ${className}`}>
             <div>
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <h1 className="text-3xl font-bold text-ink">{title}</h1>
+                    <h1 className="text-2xl wide:text-3xl font-bold text-ink">{title}</h1>
                     {showDate && (
                         <span className="text-sm text-ink-faint">
                             · {formatToday()}

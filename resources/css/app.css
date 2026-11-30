@@ -7,6 +7,7 @@
 @source '../**/*.jsx';
 
 @theme {
+    --breakpoint-wide: 1367px;
     --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
     /* Brand (dari Mediatama) */

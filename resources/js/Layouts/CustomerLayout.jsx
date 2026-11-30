@@ -46,7 +46,7 @@ export default function CustomerLayout({ children }) {
             <FlashToast />
 
             <header className="sticky top-0 z-30 border-t-[3px] border-t-brand-red border-b border-line bg-surface">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 lg:px-8">
+                <div className="mx-auto flex h-16 max-w-6xl wide:max-w-[1440px] items-center justify-between gap-4 px-4 lg:px-6 wide:px-10">
                     <div className="flex items-center gap-6">
                         <Link href="/dashboard">
                             <BrandLogo imgClassName="h-8" />
@@ -151,7 +151,7 @@ export default function CustomerLayout({ children }) {
                 )}
             </header>
 
-            <main className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
+            <main className="mx-auto max-w-6xl wide:max-w-[1440px] px-4 py-6 lg:px-6 lg:py-6 wide:px-10 wide:py-8">
                 {children}
             </main>
         </div>
