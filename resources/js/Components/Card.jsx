@@ -9,7 +9,7 @@ export default function Card({
     const hasHeader = title || description || actions;
 
     return (
-        <div className={`bg-surface border border-line rounded-2xl shadow-sm ${noPadding ? '' : 'p-6'} ${className}`}>
+        <div className={`bg-surface border border-line rounded-2xl shadow-sm ${noPadding ? 'overflow-hidden' : 'p-6'} ${className}`}>
             {hasHeader && (
                 <div className={`flex flex-wrap items-start justify-between gap-4 ${noPadding ? 'px-6 pt-6 pb-4' : 'mb-5'}`}>
                     <div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, X, XCircle } from 'lucide-react';
 
 export default function FlashToast({ flash: overrideFlash }) {
     const { props } = usePage();
@@ -30,17 +30,17 @@ export default function FlashToast({ flash: overrideFlash }) {
 
     return (
         <div className="fixed top-5 right-5 z-50 w-full max-w-sm" role="status" aria-live="polite">
-            <div
-                className={`flex items-start gap-3 rounded-2xl border border-line border-l-4 bg-surface p-4 shadow-sm ${
-                    isSuccess ? 'border-l-ok' : 'border-l-danger'
-                }`}
-            >
+            <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
                 {isSuccess ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-ok mt-0.5" aria-hidden="true" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    </span>
                 ) : (
-                    <AlertCircle className="h-5 w-5 shrink-0 text-danger mt-0.5" aria-hidden="true" />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
+                        <XCircle className="h-4 w-4" aria-hidden="true" />
+                    </span>
                 )}
-                <p className="flex-1 text-sm text-ink">{toast.message}</p>
+                <p className="flex-1 pt-1 text-sm text-ink">{toast.message}</p>
                 <button
                     type="button"
                     onClick={() => setVisible(false)}

@@ -36,8 +36,8 @@ export default function Modal({
                 }
             }}
         >
-            <div className={`w-full ${maxWidth} rounded-2xl border border-line bg-surface p-6 shadow-sm`}>
-                <div className="flex items-start justify-between gap-4">
+            <div className={`flex max-h-[calc(100vh-4rem)] w-full ${maxWidth} flex-col rounded-2xl border border-line bg-surface p-6 shadow-sm`}>
+                <div className="flex shrink-0 items-start justify-between gap-4">
                     <div>
                         {title && <h3 className="text-lg font-semibold text-ink">{title}</h3>}
                         {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
@@ -52,10 +52,10 @@ export default function Modal({
                     </button>
                 </div>
 
-                {children && <div className="mt-4">{children}</div>}
+                {children && <div className="mt-4 min-h-0 flex-1 overflow-y-auto">{children}</div>}
 
                 {footer && (
-                    <div className="mt-6 flex items-center justify-between gap-3">
+                    <div className="mt-6 flex shrink-0 items-center justify-between gap-3">
                         {footer}
                     </div>
                 )}

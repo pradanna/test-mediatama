@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,34 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $users = [
+            [
+                'name' => 'Admin Mediatama',
+                'email' => 'admin@mediatama.test',
+                'role' => UserRole::Admin,
+                'password' => 'password',
+            ],
+            [
+                'name' => 'Budi Santoso',
+                'email' => 'budi@mediatama.test',
+                'role' => UserRole::Customer,
+                'password' => 'password',
+            ],
+            [
+                'name' => 'Sari Wulandari',
+                'email' => 'sari@mediatama.test',
+                'role' => UserRole::Customer,
+                'password' => 'password',
+            ],
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($users as $user) {
+            User::updateOrCreate(
+                ['email' => $user['email']],
+                $user,
+            );
+        }
+
+        $this->call(VideoSeeder::class);
     }
 }

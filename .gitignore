@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Dokumen lokal (PM & agent): tidak ikut repo, kecuali README.md di root
+*.md
+!/README.md
