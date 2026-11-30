@@ -9,7 +9,7 @@ import ResponsiveDataView from '../../../Components/ResponsiveDataView';
 import Select from '../../../Components/Select';
 import TextInput from '../../../Components/TextInput';
 import AdminLayout from '../../../Layouts/AdminLayout';
-import { ACTIVITY_TYPES, renderActivitySentence } from '../../../lib/activityTypes';
+import { ACTIVITY_TYPES, formatActivityPeriod, renderActivitySentence } from '../../../lib/activityTypes';
 import { formatDateTime, formatRelative } from '../../../lib/format';
 
 const FALLBACK_TYPES = Object.entries(ACTIVITY_TYPES).map(([value, meta]) => ({
@@ -52,21 +52,21 @@ export default function Index({
     };
 
     const renderNoteAndPeriod = (item) => {
-        const hasPeriod = Boolean(item.period?.starts_at && item.period?.ends_at);
-        if (!item.note && !hasPeriod) {
+        const periodText = formatActivityPeriod(item, formatDateTime);
+        if (!item.note && !periodText) {
             return <span className="text-xs text-ink-faint">-</span>;
         }
 
         return (
-            <div className="max-w-[240px] space-y-0.5 text-xs text-ink-muted">
+            <div className="max-w-[280px] space-y-0.5 text-xs text-ink-muted">
                 {item.note && (
                     <p className="truncate text-ink" title={item.note}>
                         “{item.note}”
                     </p>
                 )}
-                {hasPeriod && (
-                    <p className="truncate">
-                        {formatDateTime(item.period.starts_at)} – {formatDateTime(item.period.ends_at)}
+                {periodText && (
+                    <p className="truncate" title={periodText}>
+                        {periodText}
                     </p>
                 )}
             </div>
@@ -244,14 +244,11 @@ export default function Index({
                             {formatDateTime(item.at)} · Oleh: {item.actor?.name ?? 'Sistem'}
                         </p>
 
-                        {(item.note || (item.period?.starts_at && item.period?.ends_at)) && (
+                        {(item.note || formatActivityPeriod(item, formatDateTime)) && (
                             <div className="rounded-xl bg-surface-muted px-3 py-2 text-xs text-ink-muted space-y-0.5">
                                 {item.note && <p className="text-ink">“{item.note}”</p>}
-                                {item.period?.starts_at && item.period?.ends_at && (
-                                    <p>
-                                        {formatDateTime(item.period.starts_at)} –{' '}
-                                        {formatDateTime(item.period.ends_at)}
-                                    </p>
+                                {formatActivityPeriod(item, formatDateTime) && (
+                                    <p>{formatActivityPeriod(item, formatDateTime)}</p>
                                 )}
                             </div>
                         )}

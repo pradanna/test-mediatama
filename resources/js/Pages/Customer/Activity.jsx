@@ -9,7 +9,7 @@ import PageHeader from '../../Components/PageHeader';
 import ResponsiveDataView from '../../Components/ResponsiveDataView';
 import Select from '../../Components/Select';
 import CustomerLayout from '../../Layouts/CustomerLayout';
-import { ACTIVITY_TYPES, renderActivitySentence } from '../../lib/activityTypes';
+import { ACTIVITY_TYPES, formatActivityPeriod, renderActivitySentence } from '../../lib/activityTypes';
 import { formatDateTime, formatRelative } from '../../lib/format';
 
 const FALLBACK_TYPES = Object.entries(ACTIVITY_TYPES).map(([value, meta]) => ({
@@ -53,20 +53,20 @@ export default function Activity({ logs = {}, filters = {}, videos = [], types =
     };
 
     const renderDetails = (item) => {
-        const hasPeriod = Boolean(item.period?.starts_at && item.period?.ends_at);
+        const periodText = formatActivityPeriod(item, formatDateTime);
         const actorLabel = getActorLabel(item);
 
         return (
-            <div className="max-w-[280px] space-y-0.5 text-xs text-ink-muted">
+            <div className="max-w-[300px] space-y-0.5 text-xs text-ink-muted">
                 <p className="text-ink-faint">Oleh: {actorLabel}</p>
                 {item.note && (
                     <p className="truncate text-ink" title={item.note}>
                         “{item.note}”
                     </p>
                 )}
-                {hasPeriod && (
-                    <p className="truncate">
-                        {formatDateTime(item.period.starts_at)} – {formatDateTime(item.period.ends_at)}
+                {periodText && (
+                    <p className="truncate" title={periodText}>
+                        {periodText}
                     </p>
                 )}
             </div>
@@ -184,7 +184,7 @@ export default function Activity({ logs = {}, filters = {}, videos = [], types =
                     </div>
                 }
                 renderCard={(item) => {
-                    const hasPeriod = Boolean(item.period?.starts_at && item.period?.ends_at);
+                    const periodText = formatActivityPeriod(item, formatDateTime);
                     const actorLabel = getActorLabel(item);
 
                     return (
@@ -207,15 +207,10 @@ export default function Activity({ logs = {}, filters = {}, videos = [], types =
                                 {formatDateTime(item.at)} · Oleh: {actorLabel}
                             </p>
 
-                            {(item.note || hasPeriod) && (
+                            {(item.note || periodText) && (
                                 <div className="rounded-xl bg-surface-muted px-3 py-2 text-xs text-ink-muted space-y-0.5">
                                     {item.note && <p className="text-ink">“{item.note}”</p>}
-                                    {hasPeriod && (
-                                        <p>
-                                            {formatDateTime(item.period.starts_at)} –{' '}
-                                            {formatDateTime(item.period.ends_at)}
-                                        </p>
-                                    )}
+                                    {periodText && <p>{periodText}</p>}
                                 </div>
                             )}
                         </div>

@@ -1,5 +1,5 @@
 import { createElement, Fragment } from 'react';
-import { Ban, CheckCircle2, Clock, Inbox, KeyRound, XCircle } from 'lucide-react';
+import { Ban, CalendarClock, CheckCircle2, Clock, Inbox, KeyRound, XCircle } from 'lucide-react';
 import DeletedLabel from '../Components/DeletedLabel';
 
 export const TONE_ICON_CLASSES = {
@@ -39,6 +39,11 @@ export const ACTIVITY_TYPES = {
         label: 'Berakhir',
         icon: Clock,
         tone: 'neutral',
+    },
+    access_updated: {
+        label: 'Periode diubah',
+        icon: CalendarClock,
+        tone: 'navy',
     },
 };
 
@@ -80,6 +85,8 @@ export function renderActivitySentence({ type, customer, video, perspective = 'a
                 return createElement(Fragment, null, 'Akses Anda ke ', videoNode, ' dibatalkan');
             case 'access_expired':
                 return createElement(Fragment, null, 'Akses Anda ke ', videoNode, ' berakhir');
+            case 'access_updated':
+                return createElement(Fragment, null, 'Periode akses Anda ke ', videoNode, ' diubah');
             default:
                 return videoNode;
         }
@@ -98,7 +105,22 @@ export function renderActivitySentence({ type, customer, video, perspective = 'a
             return createElement(Fragment, null, 'Akses ', customerNode, ' ke ', videoNode, ' dibatalkan');
         case 'access_expired':
             return createElement(Fragment, null, 'Akses ', customerNode, ' ke ', videoNode, ' berakhir');
+        case 'access_updated':
+            return createElement(Fragment, null, 'Periode akses ', customerNode, ' ke ', videoNode, ' diubah');
         default:
             return createElement(Fragment, null, customerNode, ' · ', videoNode);
     }
+}
+
+export function formatActivityPeriod(item, formatDateTime) {
+    const hasCurrent = Boolean(item?.period?.starts_at && item?.period?.ends_at);
+    if (!hasCurrent) return null;
+
+    const currentText = `${formatDateTime(item.period.starts_at)} – ${formatDateTime(item.period.ends_at)}`;
+    const hasPrev = Boolean(item?.previous_period?.starts_at && item?.previous_period?.ends_at);
+
+    if (!hasPrev) return currentText;
+
+    const prevText = `${formatDateTime(item.previous_period.starts_at)} – ${formatDateTime(item.previous_period.ends_at)}`;
+    return `${prevText} → ${currentText}`;
 }

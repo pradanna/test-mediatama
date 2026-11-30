@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { CalendarRange, KeyRound, Plus, X } from 'lucide-react';
+import { CalendarRange, KeyRound, Pencil, Plus, X } from 'lucide-react';
 import AccessPeriodFields, { getDefaultAccessPeriod } from '../../../Components/Access/AccessPeriodFields';
+import EditAccessModal from '../../../Components/Access/EditAccessModal';
 import Button from '../../../Components/Button';
 import ConfirmDialog from '../../../Components/ConfirmDialog';
 import DeletedLabel from '../../../Components/DeletedLabel';
 import EmptyState from '../../../Components/EmptyState';
+import IconButton from '../../../Components/IconButton';
 import Modal from '../../../Components/Modal';
 import PageHeader from '../../../Components/PageHeader';
 import ResponsiveDataView from '../../../Components/ResponsiveDataView';
@@ -16,6 +18,7 @@ import { formatDateTime } from '../../../lib/format';
 
 export default function Index({ accesses, customers = [], videos = [], filtered_customer = null }) {
     const [grantOpen, setGrantOpen] = useState(false);
+    const [editTarget, setEditTarget] = useState(null);
     const [revokeTarget, setRevokeTarget] = useState(null);
     const [revoking, setRevoking] = useState(false);
     const [clientEndsAtError, setClientEndsAtError] = useState(null);
@@ -80,9 +83,38 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
         );
     };
 
+    const isEditableRow = (item) => Boolean(item.editable);
+
     const canRevokeRow = (item) => {
         const isDeletedRow = Boolean(item.customer?.deleted || item.video?.deleted);
         return !isDeletedRow && (item.status === 'scheduled' || item.status === 'active');
+    };
+
+    const renderRowActions = (item) => {
+        const editable = isEditableRow(item);
+        const revocable = canRevokeRow(item);
+
+        if (!editable && !revocable) {
+            return <span className="text-xs text-ink-faint">-</span>;
+        }
+
+        return (
+            <div className="inline-flex items-center justify-end gap-2">
+                {editable && (
+                    <IconButton
+                        icon={Pencil}
+                        label="Edit periode"
+                        size="sm"
+                        onClick={() => setEditTarget(item)}
+                    />
+                )}
+                {revocable && (
+                    <Button variant="danger" size="sm" onClick={() => setRevokeTarget(item)}>
+                        Batalkan
+                    </Button>
+                )}
+            </div>
+        );
     };
 
     const columns = [
@@ -141,14 +173,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
             header: 'Aksi',
             align: 'right',
             className: 'whitespace-nowrap',
-            render: (item) =>
-                canRevokeRow(item) ? (
-                    <Button variant="danger" size="sm" onClick={() => setRevokeTarget(item)}>
-                        Batalkan
-                    </Button>
-                ) : (
-                    <span className="text-xs text-ink-faint">-</span>
-                ),
+            render: renderRowActions,
         },
     ];
 
@@ -249,15 +274,9 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                 )}
                             </div>
 
-                            {canRevokeRow(item) && (
+                            {(isEditableRow(item) || canRevokeRow(item)) && (
                                 <div className="flex justify-end border-t border-line pt-2.5">
-                                    <Button
-                                        variant="danger"
-                                        size="sm"
-                                        onClick={() => setRevokeTarget(item)}
-                                    >
-                                        Batalkan
-                                    </Button>
+                                    {renderRowActions(item)}
                                 </div>
                             )}
                         </div>
@@ -337,6 +356,8 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                     />
                 </form>
             </Modal>
+
+            <EditAccessModal access={editTarget} onClose={() => setEditTarget(null)} />
 
             <ConfirmDialog
                 open={Boolean(revokeTarget)}
