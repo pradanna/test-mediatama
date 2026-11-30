@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 
 class ApproveRequest extends FormRequest
 {
@@ -12,13 +14,28 @@ class ApproveRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
             'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at', 'after:now'],
+            'ends_at' => [
+                'required',
+                'date',
+                'after:starts_at',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    try {
+                        $endsAt = Carbon::parse($value, config('app.timezone'));
+                    } catch (\Throwable) {
+                        return;
+                    }
+
+                    if ($endsAt->lte(now())) {
+                        $fail('Waktu selesai harus setelah waktu sekarang.');
+                    }
+                },
+            ],
             'admin_note' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -33,7 +50,7 @@ class ApproveRequest extends FormRequest
             'starts_at.date' => ':attribute harus berupa tanggal dan waktu yang valid.',
             'ends_at.required' => ':attribute wajib diisi.',
             'ends_at.date' => ':attribute harus berupa tanggal dan waktu yang valid.',
-            'ends_at.after' => ':attribute harus lebih lambat dari :date.',
+            'ends_at.after' => 'Waktu selesai harus setelah waktu mulai.',
             'admin_note.string' => ':attribute harus berupa teks.',
             'admin_note.max' => ':attribute maksimal :max karakter.',
         ];

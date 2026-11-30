@@ -334,7 +334,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 ### [BE-17] Test end-to-end alur brief + perapian pesan
 - Milestone: M4
 - Lane: **B**
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-13, BE-16
 - Konteks: memastikan alur brief 5.c (a–e) berjalan utuh dalam satu skenario, sebagai bukti untuk reviewer.
 - Yang dikerjakan:
@@ -347,5 +347,5 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
     6. Customer request ulang → `pending` lagi → admin reject → `rejected` → customer bisa request lagi.
   - Perapian pesan validasi tanggal (`ApproveRequest`, `GrantAccessRequest`): `ends_at.after` untuk `after:now` harus berbunyi "Waktu selesai harus setelah waktu sekarang.", dan untuk `after:starts_at` "Waktu selesai harus setelah waktu mulai." (pisahkan rule menjadi dua `after` atau gunakan closure/`Rule`, dan pastikan tidak ada kata bahasa Inggris "now" di pesan).
 - Kriteria selesai:
-  - [ ] `php artisan test --filter=BriefFlowTest` lulus.
-  - [ ] Test pesan validasi bahasa Indonesia untuk kedua kasus.
+  - [x] `php artisan test --filter=BriefFlowTest` lulus.
+  - [x] Test pesan validasi bahasa Indonesia untuk kedua kasus.

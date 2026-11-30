@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class GrantAccessRequest extends FormRequest
@@ -31,7 +33,22 @@ class GrantAccessRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after:starts_at', 'after:now'],
+            'ends_at' => [
+                'required',
+                'date',
+                'after:starts_at',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    try {
+                        $endsAt = Carbon::parse($value, config('app.timezone'));
+                    } catch (\Throwable) {
+                        return;
+                    }
+
+                    if ($endsAt->lte(now())) {
+                        $fail('Waktu selesai harus setelah waktu sekarang.');
+                    }
+                },
+            ],
         ];
     }
 
@@ -49,7 +66,7 @@ class GrantAccessRequest extends FormRequest
             'starts_at.date' => ':attribute harus berupa tanggal dan waktu yang valid.',
             'ends_at.required' => ':attribute wajib diisi.',
             'ends_at.date' => ':attribute harus berupa tanggal dan waktu yang valid.',
-            'ends_at.after' => ':attribute harus lebih lambat dari :date.',
+            'ends_at.after' => 'Waktu selesai harus setelah waktu mulai.',
         ];
     }
 
