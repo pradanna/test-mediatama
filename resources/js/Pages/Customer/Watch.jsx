@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, Clock, Lock } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { Clock, Lock } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
+import PageHeader from '../../Components/PageHeader';
 import CustomerLayout from '../../Layouts/CustomerLayout';
 import { formatDateTime } from '../../lib/format';
 
@@ -92,18 +93,16 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
         <>
             <Head title={video.title} />
 
-            <div className="space-y-6">
-                <div>
-                    <Link
-                        href="/dashboard"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-navy hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy rounded"
-                    >
-                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                        Kembali ke daftar video
-                    </Link>
-                </div>
+            <PageHeader
+                title={video.title}
+                showDate={false}
+                breadcrumbs={[
+                    { label: 'Video', href: '/dashboard' },
+                    { label: video.title },
+                ]}
+            />
 
-                <div className="grid grid-cols-1 gap-6 wide:grid-cols-3 wide:items-start">
+            <div className="grid grid-cols-1 gap-6 wide:grid-cols-3 wide:items-start">
                     <Card noPadding className="overflow-hidden wide:col-span-2">
                         <div className="relative aspect-video bg-black">
                             <video
@@ -139,7 +138,7 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                         </div>
 
                         <div className="p-6">
-                            <h1 className="text-xl wide:text-2xl font-bold text-ink">{video.title}</h1>
+                            <h2 className="text-lg font-semibold text-ink">{video.title}</h2>
                             {video.description && (
                                 <p className="mt-2 whitespace-pre-line text-sm text-ink-muted">
                                     {video.description}
@@ -164,7 +163,6 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                             </p>
                         </div>
                     </Card>
-                </div>
             </div>
         </>
     );

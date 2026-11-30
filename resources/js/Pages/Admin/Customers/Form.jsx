@@ -35,6 +35,10 @@ export default function Form({ customer = null }) {
                         ? `Perbarui informasi akun ${customer.name}.`
                         : 'Buat akun customer baru untuk mengakses sistem.'
                 }
+                breadcrumbs={[
+                    { label: 'Customer', href: '/admin/customers' },
+                    { label: isEdit ? 'Edit Customer' : 'Tambah Customer' },
+                ]}
             />
 
             <div className="max-w-2xl">

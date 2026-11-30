@@ -124,6 +124,10 @@ export default function Form({ video = null, max_size_mb = 50, thumbnail_max_siz
                         ? `Perbarui informasi atau file video "${video.title}".`
                         : 'Unggah video baru ke penyimpanan privat Mediatama.'
                 }
+                breadcrumbs={[
+                    { label: 'Video', href: '/admin/videos' },
+                    { label: isEdit ? 'Edit Video' : 'Tambah Video' },
+                ]}
             />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
