@@ -1,0 +1,131 @@
+# Katalog Komponen & Helper UI
+
+Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/js/lib/`.
+**Wajib dicek sebelum membuat UI baru** sesuai Aturan Component-First di `docs/tasks/FE.md`.
+
+---
+
+## Komponen UI
+
+### Button
+- File: Components/Button.jsx
+- Kegunaan: semua tombol & link berbentuk tombol
+- Props: variant (primary|secondary|danger|danger-solid|ghost), size (md|sm), loading, disabled, href, type, className, children, ...rest
+- Contoh: `<Button variant="primary" loading={processing}>Simpan</Button>`
+
+### Card
+- File: Components/Card.jsx
+- Kegunaan: kartu konten putih berborder dengan opsi judul, deskripsi, dan slot aksi
+- Props: title, description, actions, noPadding, className, children
+- Contoh: `<Card title="Daftar Video" actions={<Button size="sm">Tambah</Button>}>...</Card>`
+
+### ConfirmDialog
+- File: Components/ConfirmDialog.jsx
+- Kegunaan: modal konfirmasi untuk aksi destruktif/penting (hapus, cabut akses)
+- Props: open, onClose, title, message, confirmLabel, cancelLabel, onConfirm, processing, variant
+- Contoh: `<ConfirmDialog open={open} onClose={() => setOpen(false)} title="Hapus Customer" message="Yakin?" onConfirm={handleDelete} processing={processing} />`
+
+### DateTimeInput
+- File: Components/DateTimeInput.jsx
+- Kegunaan: input tanggal dan jam (`type="datetime-local"`) dengan label, hint, dan error
+- Props: id, label, error, hint, required, className, inputClassName, ...rest
+- Contoh: `<DateTimeInput label="Waktu Mulai" value={data.starts_at} onChange={...} error={errors.starts_at} required />`
+
+### DeletedLabel
+- File: Components/DeletedLabel.jsx
+- Kegunaan: menampilkan nama customer/video yang sudah di-soft-delete (`line-through` + pill "Dihapus")
+- Props: name, deleted, className
+- Contoh: `<DeletedLabel name={item.customer.name} deleted={item.customer.deleted} />`
+
+### EmptyState
+- File: Components/EmptyState.jsx
+- Kegunaan: tampilan saat daftar/data kosong dengan ikon, judul, deskripsi, dan tombol aksi opsional
+- Props: icon, title, description, action, className
+- Contoh: `<EmptyState icon={Film} title="Belum ada video" description="Video akan muncul di sini." action={<Button>Tambah</Button>} />`
+
+### FileInput
+- File: Components/FileInput.jsx
+- Kegunaan: input pilih file dengan label, hint, dan error
+- Props: id, label, error, hint, required, className, inputClassName, ...rest
+- Contoh: `<FileInput label="File Video" accept="video/mp4,video/webm" onChange={...} error={errors.file} />`
+
+### FlashToast
+- File: Components/FlashToast.jsx
+- Kegunaan: notifikasi toast di kanan atas dari shared props `flash.success` / `flash.error` (hilang otomatis 4 detik)
+- Props: flash (opsional override untuk testing/showcase; default membaca `usePage().props.flash`)
+- Contoh: `<FlashToast />`
+
+### FormField
+- File: Components/FormField.jsx
+- Kegunaan: wrapper dasar field form (label, tanda wajib `*`, pesan error merah, hint) + helper `inputControlClasses(hasError)`
+- Props: id, label, error, hint, required, className, children
+- Contoh: `<FormField id="custom" label="Field" error={errors.field}><input ... /></FormField>`
+
+### Modal
+- File: Components/Modal.jsx
+- Kegunaan: dialog overlay yang dapat ditutup lewat tombol X, tombol Esc, atau klik overlay
+- Props: open, onClose, title, description, maxWidth, footer, children
+- Contoh: `<Modal open={open} onClose={close} title="Setujui Permintaan" footer={<>...</>}>...</Modal>`
+
+### PageHeader
+- File: Components/PageHeader.jsx
+- Kegunaan: header halaman berisi judul besar, tanggal hari ini, subjudul, dan slot aksi di kanan
+- Props: title, subtitle, actions, showDate, className
+- Contoh: `<PageHeader title="Customer" subtitle="Kelola data customer." actions={<Button href="/admin/customers/create">+ Tambah Customer</Button>} />`
+
+### Pagination
+- File: Components/Pagination.jsx
+- Kegunaan: navigasi halaman dari output paginator Laravel (`preserveScroll`, otomatis tersembunyi jika hanya 1 halaman)
+- Props: links, className
+- Contoh: `<Pagination links={customers.links} />`
+
+### SearchInput
+- File: Components/SearchInput.jsx
+- Kegunaan: input pencarian dengan debounce 300 ms memakai `router.get` (`preserveState`, `replace`)
+- Props: initialValue, paramName, placeholder, routeUrl, className
+- Contoh: `<SearchInput initialValue={filters.search} placeholder="Cari customer..." />`
+
+### Select
+- File: Components/Select.jsx
+- Kegunaan: dropdown select dengan label, hint, dan error
+- Props: id, label, error, hint, required, className, selectClassName, children, ...rest
+- Contoh: `<Select label="Customer" value={data.user_id} onChange={...}><option value="">Pilih</option></Select>`
+
+### StatCard
+- File: Components/StatCard.jsx
+- Kegunaan: kartu statistik ringkasan dengan label uppercase, ikon bulat, angka besar, badge opsional, dan link aksi
+- Props: label, value, icon, caption, href, linkLabel, badge
+- Contoh: `<StatCard label="Total Video" value={12} icon={Film} caption="Tersimpan" href="/admin/videos" linkLabel="Kelola →" />`
+
+### StatusBadge
+- File: Components/StatusBadge.jsx
+- Kegunaan: badge pill dengan titik warna status untuk konteks `access`, `request`, dan `grant`
+- Props: type (`access` | `request` | `grant`), value (`none|pending|rejected|scheduled|active|expired|approved|revoked`), className
+- Contoh: `<StatusBadge type="access" value="active" />`
+
+### TextInput
+- File: Components/TextInput.jsx
+- Kegunaan: input teks satu baris (`text`, `email`, `password`, dll.) dengan label, hint, dan error
+- Props: id, type, label, error, hint, required, className, inputClassName, ...rest
+- Contoh: `<TextInput label="Email" type="email" value={data.email} onChange={...} error={errors.email} required />`
+
+### Textarea
+- File: Components/Textarea.jsx
+- Kegunaan: input teks multi-baris dengan label, hint, dan error
+- Props: id, label, error, hint, required, rows, className, textareaClassName, ...rest
+- Contoh: `<Textarea label="Deskripsi" value={data.description} onChange={...} rows={4} />`
+
+---
+
+## Helper (`resources/js/lib/`)
+
+### lib/format.js
+- File: lib/format.js
+- Kegunaan: fungsi utilitas format tanggal/waktu (`Asia/Jakarta`), ukuran file, dan inisial nama
+- Ekspor:
+  - `formatDateTime(value)` → `"30 Nov 2026, 20.00"`
+  - `formatDate(value)` → `"30 Nov 2026"`
+  - `formatToday()` → `"Senin, 30 November 2026"`
+  - `formatFileSize(bytes)` → `"12,4 MB"`
+  - `initials(name)` → `"BS"`
+- Contoh: `formatDateTime(access.ends_at)`
