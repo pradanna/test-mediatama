@@ -18,7 +18,7 @@ const BADGE_MAP = {
         scheduled: { label: 'Terjadwal', tone: 'navy' },
         active: { label: 'Aktif', tone: 'ok' },
         expired: { label: 'Kedaluwarsa', tone: 'neutral' },
-        revoked: { label: 'Dicabut', tone: 'danger' },
+        revoked: { label: 'Dibatalkan', tone: 'danger' },
     },
 };
 

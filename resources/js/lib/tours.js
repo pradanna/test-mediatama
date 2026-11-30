@@ -43,7 +43,7 @@ export const ADMIN_TOUR_STEPS = [
         popover: {
             title: 'Akses Video',
             description:
-                'Pantau akses yang sedang berjalan, beri akses langsung ke customer, atau cabut akses kapan saja.',
+                'Pantau akses yang sedang berjalan, beri akses langsung ke customer, atau batalkan akses kapan saja.',
         },
     },
     {

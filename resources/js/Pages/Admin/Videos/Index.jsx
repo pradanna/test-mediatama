@@ -192,7 +192,7 @@ export default function Index({ videos = {} }) {
                 title="Hapus Video"
                 message={
                     deleteTarget
-                        ? `Hapus video ${deleteTarget.title}? Video tidak bisa ditonton lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.`
+                        ? `Hapus video ${deleteTarget.title}? Video tidak bisa ditonton lagi, akses aktifnya dibatalkan, dan permintaan yang menunggu otomatis ditolak.`
                         : ''
                 }
                 confirmLabel="Hapus"

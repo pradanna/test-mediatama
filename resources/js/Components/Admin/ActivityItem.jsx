@@ -48,7 +48,7 @@ function renderSentence(type, customer, video) {
         case 'access_granted':
             return <>{customerNode} diberi akses langsung ke {videoNode}</>;
         case 'access_revoked':
-            return <>Akses {customerNode} ke {videoNode} dicabut</>;
+            return <>Akses {customerNode} ke {videoNode} dibatalkan</>;
         default:
             return <>{customerNode} · {videoNode}</>;
     }

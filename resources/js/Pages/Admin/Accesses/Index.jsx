@@ -124,7 +124,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                 <div>
                     <div>{formatDateTime(item.ends_at)}</div>
                     {item.revoked_at && (
-                        <div className="text-danger">Dicabut {formatDateTime(item.revoked_at)}</div>
+                        <div className="text-danger">Dibatalkan {formatDateTime(item.revoked_at)}</div>
                     )}
                 </div>
             ),
@@ -143,7 +143,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
             render: (item) =>
                 canRevokeRow(item) ? (
                     <Button variant="danger" size="sm" onClick={() => setRevokeTarget(item)}>
-                        Cabut
+                        Batalkan
                     </Button>
                 ) : (
                     <span className="text-xs text-ink-faint">-</span>
@@ -241,7 +241,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                 </span>
                                 {item.revoked_at && (
                                     <span className="text-danger">
-                                        Dicabut {formatDateTime(item.revoked_at)}
+                                        Dibatalkan {formatDateTime(item.revoked_at)}
                                     </span>
                                 )}
                             </div>
@@ -253,7 +253,7 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
                                         size="sm"
                                         onClick={() => setRevokeTarget(item)}
                                     >
-                                        Cabut
+                                        Batalkan
                                     </Button>
                                 </div>
                             )}
@@ -338,13 +338,13 @@ export default function Index({ accesses, customers = [], videos = [], filtered_
             <ConfirmDialog
                 open={Boolean(revokeTarget)}
                 onClose={() => setRevokeTarget(null)}
-                title="Cabut Akses Video"
+                title="Batalkan Akses Video"
                 message={
                     revokeTarget
-                        ? `Cabut akses ${revokeTarget.customer?.name} untuk video "${revokeTarget.video?.title}"? Customer tidak akan bisa menonton video ini lagi.`
+                        ? `Batalkan akses ${revokeTarget.customer?.name} untuk video "${revokeTarget.video?.title}"? Customer tidak akan bisa menonton video ini lagi.`
                         : ''
                 }
-                confirmLabel="Cabut Akses"
+                confirmLabel="Batalkan Akses"
                 onConfirm={handleRevokeConfirm}
                 processing={revoking}
             />

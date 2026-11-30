@@ -178,7 +178,7 @@ export default function Index({ customers = {}, filters = {} }) {
                 title="Hapus Customer"
                 message={
                     deleteTarget
-                        ? `Hapus customer ${deleteTarget.name}? Customer tidak bisa login lagi, akses aktifnya dicabut, dan permintaan yang menunggu otomatis ditolak.`
+                        ? `Hapus customer ${deleteTarget.name}? Customer tidak bisa login lagi, akses aktifnya dibatalkan, dan permintaan yang menunggu otomatis ditolak.`
                         : ''
                 }
                 confirmLabel="Hapus"
