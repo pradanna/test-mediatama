@@ -109,19 +109,57 @@ Aturan pemakaian warna:
 
 ### Tipografi
 - Font **Outfit** (Google Fonts, weight 400/500/600/700) dimuat di `app.blade.php`.
-- Judul halaman: `text-3xl font-bold text-ink`, diikuti `· <tanggal hari ini>` kecil (`text-sm text-ink-faint`) di baris yang sama, dan subjudul satu baris `text-ink-muted` di bawahnya (seperti "Dashboard · Monday, 30 November 2026" di referensi).
+- Judul halaman: `text-2xl wide:text-3xl font-bold text-ink`, diikuti `· <tanggal hari ini>` kecil (`text-sm text-ink-faint`) di baris yang sama, dan subjudul satu baris `text-ink-muted` di bawahnya (seperti "Dashboard · Monday, 30 November 2026" di referensi).
 - Judul kartu/section: `text-lg font-semibold`, deskripsi `text-sm text-ink-muted`.
 - Label stat / header kolom / judul grup: `text-xs font-medium uppercase tracking-wider text-ink-muted`.
-- Angka statistik: `text-4xl font-bold text-ink`.
+- Angka statistik: `text-3xl wide:text-4xl font-bold text-ink`.
 
 ### Bentuk & spasi
 - Kartu: `bg-surface border border-line rounded-2xl` dengan padding `p-6`, **tanpa** bayangan tebal (maksimal `shadow-sm`).
 - Tombol, input, dan pill: `rounded-full` untuk tombol dan pill/badge, `rounded-xl` untuk input dan select. Tinggi tombol & input konsisten `h-11` (kecil `h-9`).
-- Jarak antar kartu `gap-4`/`gap-6`. Konten halaman `px-8 py-8` (desktop), `px-4 py-6` (mobile).
+- Jarak antar kartu `gap-4`/`gap-6`. Padding konten halaman mengikuti tabel di bagian [Resolusi Layar](#resolusi-layar).
 - Daftar/tabel: tampil sebagai **baris di dalam kartu berborder** (seperti daftar "Terlewat" di referensi). Baris dipisah `divide-y divide-line`, hover `bg-canvas`, aksi di ujung kanan. Hindari tabel bergaris kotak-kotak.
 
+### Resolusi Layar
+
+Aplikasi wajib rapi di **dua kelas resolusi desktop**, dengan batas **1366 × 768** (resolusi laptop user), ditambah mobile:
+
+| Kelas | Lebar viewport | Prefix Tailwind | Contoh layar uji |
+|---|---|---|---|
+| Mobile/tablet | < 1024px | (default, `sm:`, `md:`) | 375 × 812 |
+| **Desktop compact** (≤ 1366) | 1024–1366px | `lg:` | **1366 × 768** |
+| **Desktop wide** (> 1366) | ≥ 1367px | `wide:` (breakpoint custom) | **1920 × 1080** |
+
+Breakpoint custom didefinisikan di `@theme` pada `resources/css/app.css`:
+```css
+--breakpoint-wide: 1367px;
+```
+
+Aturan per kelas:
+
+| Elemen | Desktop compact (≤ 1366) | Desktop wide (> 1366) |
+|---|---|---|
+| Sidebar admin | lebar 240px | lebar 272px |
+| Padding konten | `px-6 py-6` | `px-10 py-8` |
+| Lebar konten | penuh | dibatasi `max-w-[1440px] mx-auto` agar baris tidak terlalu panjang |
+| Judul halaman | `text-2xl` | `text-3xl` |
+| Angka StatCard | `text-3xl` | `text-4xl` |
+| Grid StatCard | 4 kolom | 4 kolom |
+| Grid katalog video customer | 3 kolom | 4 kolom |
+| Kolom daftar (tabel baris) | kolom sekunder (mis. telepon, tanggal dibuat) boleh disembunyikan atau digabung ke baris kedua | semua kolom tampil |
+| Modal | `max-h-[calc(100vh-4rem)]` + scroll di isi modal (tinggi layar 768 sudah terpotong toolbar browser, sisa ±650px) | sama |
+| Player halaman tonton | lebar penuh, info countdown **di bawah** player | player + kartu countdown **berdampingan** (2/3 + 1/3) |
+| Halaman login | panel ilustrasi tetap tampil, tinggi kartu harus muat tanpa scroll di 1366 × 768 | sama, kartu terpusat |
+
+Aturan umum:
+- Desain **dasar** dibuat untuk desktop compact (prefix `lg:`), lalu ditambah penyesuaian `wide:` untuk layar besar. Jangan sebaliknya.
+- Di 1366 × 768 tidak boleh ada **scroll horizontal**, teks terpotong tanpa `truncate`/tooltip, atau tombol aksi yang terdorong keluar kartu.
+- Elemen penting di atas lipatan pada 1366 × 768: header halaman + aksi utama + awal daftar/form harus terlihat tanpa scroll.
+
+**Uji wajib setiap task FE**: cek di DevTools pada **1366 × 768**, **1920 × 1080**, dan **375 × 812**. Sebutkan ketiganya di laporan task.
+
 ### Layout Admin (`Layouts/AdminLayout.jsx`)
-- **Sidebar kiri** lebar 256px, `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
+- **Sidebar kiri** lebar 240px (compact) / 272px (wide), `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
   - Atas: komponen `BrandLogo` (logo resmi Mediatama `public/images/logo-mediatama.png`, disetujui user 30 Nov 2026) dengan subjudul kecil "Sistem Perizinan Video". Di semua tempat, logo **hanya** dirender lewat `BrandLogo`.
   - Menu (ikon lucide + label), dikelompokkan dengan judul grup (lihat FE-12): Dashboard (`LayoutGrid`) · **MASTER DATA**: Customer (`Users`), Video (`Film`) · **PERIZINAN**: Permintaan (`Inbox` + `CountBadge` jumlah pending), Akses Video (`KeyRound`).
   - Item aktif: pill `bg-brand-navy text-white rounded-full`. Item lain: `text-ink`, hover `bg-brand-navy-soft`.
@@ -328,7 +366,7 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 
 ### [FE-10] Halaman tonton video
 - Milestone: M4
-- Status: TODO
+- Status: DONE
 - Bergantung pada: FE-03, BE-12, BE-13
 - Yang dikerjakan: `Pages/Customer/Watch.jsx`.
   - Link kembali "← Kembali ke daftar video", judul, dan deskripsi.
@@ -338,9 +376,9 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Event `error` pada `<video>` (mis. server mengembalikan 403 setelah waktu habis): tampilkan overlay yang sama.
   - Bersihkan interval & timeout saat unmount.
 - Kriteria selesai:
-  - [ ] Video bisa diputar dan di-seek.
-  - [ ] Uji dengan akses yang berakhir 2 menit lagi: countdown akurat, berubah warna, player berhenti, overlay muncul, lalu redirect.
-  - [ ] Tidak ada tombol download / menu klik kanan pada player.
+  - [x] Video bisa diputar dan di-seek.
+  - [x] Uji dengan akses yang berakhir 2 menit lagi: countdown akurat, berubah warna, player berhenti, overlay muncul, lalu redirect.
+  - [x] Tidak ada tombol download / menu klik kanan pada player.
 
 ---
 
@@ -390,3 +428,35 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
 - Kriteria selesai:
   - [ ] Filter tampil & bisa dihapus; paginasi mempertahankan filter.
   - [ ] Modal Beri Akses ter-prefill customer.
+
+---
+
+### [FE-14] Penyesuaian dua resolusi: fondasi + halaman lane A
+- Milestone: M3
+- Lane: **A**
+- Status: TODO
+- Bergantung pada: none (kerjakan **segera** setelah task yang sedang berjalan, sebelum FE-12)
+- Konteks: aturan baru user 30 Nov: aplikasi harus rapi di ≤ 1366 × 768 dan > 1366. Lihat [Resolusi Layar](#resolusi-layar).
+- Yang dikerjakan:
+  - Tambah `--breakpoint-wide: 1367px;` di `@theme` (`resources/css/app.css`).
+  - Sesuaikan komponen dasar sesuai tabel: `PageHeader` (ukuran judul), `StatCard` (ukuran angka), `Modal` (max-height + scroll isi).
+  - `AdminLayout` & `CustomerLayout`: lebar sidebar, padding konten, dan pembatas lebar konten `wide:`.
+  - Cek & rapikan semua halaman lane A yang sudah ada: Login, Admin/Dashboard, Admin/Customers/*, Admin/Videos/* (jika sudah ada).
+  - Update katalog untuk komponen yang berubah.
+- Kriteria selesai:
+  - [ ] Semua halaman lane A rapi di 1366 × 768, 1920 × 1080, dan 375 × 812 (tidak ada scroll horizontal).
+  - [ ] Login muat tanpa scroll vertikal di 1366 × 768.
+  - [ ] Modal dengan isi panjang bisa di-scroll di 1366 × 768.
+
+---
+
+### [FE-15] Penyesuaian dua resolusi: halaman lane B
+- Milestone: M3
+- Lane: **B**
+- Status: TODO
+- Bergantung pada: FE-14 (breakpoint `wide:` & komponen dasar)
+- Yang dikerjakan:
+  - Rapikan halaman lane B yang sudah ada (Admin/Requests, Admin/Accesses) sesuai tabel [Resolusi Layar](#resolusi-layar).
+  - Halaman lane B berikutnya (FE-09 katalog 3/4 kolom, FE-10 player berdampingan di `wide:`) langsung dibuat mengikuti aturan ini.
+- Kriteria selesai:
+  - [ ] Halaman Requests & Accesses rapi di 1366 × 768, 1920 × 1080, dan 375 × 812.
