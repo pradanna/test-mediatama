@@ -15,10 +15,10 @@ import AdminLayout from '../../../Layouts/AdminLayout';
 import { formatDateTime } from '../../../lib/format';
 
 const STATUS_TABS = [
+    { value: 'all', label: 'Semua' },
     { value: 'pending', label: 'Menunggu' },
     { value: 'approved', label: 'Disetujui' },
     { value: 'rejected', label: 'Ditolak' },
-    { value: 'all', label: 'Semua' },
 ];
 
 export default function Index({ requests, filters = {} }) {
