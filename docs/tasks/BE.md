@@ -244,7 +244,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-12] Route stream video terproteksi
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-07, BE-08
 - Konteks: inti keamanan. Setiap request file (termasuk Range) harus dicek.
 - Yang dikerjakan:
@@ -252,8 +252,8 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - Return `response()->file(Storage::disk(...)->path($video->file_path), ['Content-Type' => $video->mime_type, 'Cache-Control' => 'private, no-store'])`. `BinaryFileResponse` sudah menangani `Range` / `206 Partial Content`.
   - Pastikan tidak ada middleware/session lock yang membuat request Range paralel lambat (session driver `database`/`file` tidak memblokir; cukup dicek).
 - Kriteria selesai:
-  - [ ] Test: admin 200; customer akses aktif 200; customer tanpa akses / scheduled / expired / revoked 403; tamu → redirect login; video yang di-soft-delete → 404.
-  - [ ] Test: header `Range: bytes=0-99` → status 206 dengan `Content-Range`.
+  - [x] Test: admin 200; customer akses aktif 200; customer tanpa akses / scheduled / expired / revoked 403; tamu → redirect login; video yang di-soft-delete → 404.
+  - [x] Test: header `Range: bytes=0-99` → status 206 dengan `Content-Range`.
   - [ ] Uji manual di browser: video bisa di-seek.
 
 ---

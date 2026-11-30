@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -38,7 +39,7 @@ Route::prefix('admin')
         Route::resource('videos', VideoController::class)->except(['show']);
     });
 
-Route::get('/videos/{video}/stream', fn () => abort(404))
+Route::get('/videos/{video}/stream', VideoStreamController::class)
     ->middleware('auth')
     ->name('videos.stream');
 
