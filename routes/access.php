@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\VideoAccessController as AdminVideoAccessController;
 use App\Http\Controllers\Admin\VideoRequestController as AdminVideoRequestController;
 use App\Http\Controllers\Customer\VideoRequestController as CustomerVideoRequestController;
 use Illuminate\Support\Facades\Route;
@@ -13,13 +14,9 @@ Route::prefix('admin')
         Route::post('/requests/{videoRequest}/approve', [AdminVideoRequestController::class, 'approve'])->name('requests.approve');
         Route::post('/requests/{videoRequest}/reject', [AdminVideoRequestController::class, 'reject'])->name('requests.reject');
 
-        Route::get('/accesses', fn () => Inertia::render('Admin/Accesses/Index', [
-            'accesses' => ['data' => [], 'links' => []],
-            'customers' => [],
-            'videos' => [],
-        ]))->name('accesses.index');
-        Route::post('/accesses', fn () => back())->name('accesses.store');
-        Route::post('/accesses/{access}/revoke', fn () => back())->name('accesses.revoke');
+        Route::get('/accesses', [AdminVideoAccessController::class, 'index'])->name('accesses.index');
+        Route::post('/accesses', [AdminVideoAccessController::class, 'store'])->name('accesses.store');
+        Route::post('/accesses/{access}/revoke', [AdminVideoAccessController::class, 'revoke'])->name('accesses.revoke');
     });
 
 Route::middleware(['auth', 'role:customer'])->group(function () {

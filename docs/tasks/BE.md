@@ -228,7 +228,7 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
 
 ### [BE-11] Admin grant langsung & revoke akses
 - Milestone: M3
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-08
 - Yang dikerjakan:
   - `Admin\VideoAccessController`: `index` (paginate 10, terbaru, field plan §7 termasuk `deleted`, `status` dari `VideoAccess::status()`; plus `customers` & `videos` **yang belum dihapus** untuk dropdown), `store`, `revoke`.
@@ -236,9 +236,9 @@ Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
   - `store`: tolak jika customer sudah punya akses `scheduled`/`active` untuk video itu. Jika ada request `pending` untuk pasangan yang sama, tandai `approved` dan tautkan (plan §6 no. 4).
   - `revoke`: set `revoked_at = now()` jika belum dicabut dan belum expired.
 - Kriteria selesai:
-  - [ ] Test grant tanpa request; grant yang otomatis meng-approve request pending.
-  - [ ] Test grant ganda ditolak.
-  - [ ] Test revoke membuat `canWatch` false.
+  - [x] Test grant tanpa request; grant yang otomatis meng-approve request pending.
+  - [x] Test grant ganda ditolak.
+  - [x] Test revoke membuat `canWatch` false.
 
 ---
 
