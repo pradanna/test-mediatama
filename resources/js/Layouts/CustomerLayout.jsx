@@ -18,6 +18,7 @@ export default function CustomerLayout({ children }) {
     const navItems = [
         { label: 'Video', href: '/dashboard' },
         { label: 'Permintaan Saya', href: '/my-requests', tourId: 'nav-my-requests' },
+        { label: 'Riwayat', href: '/my-activity', tourId: 'nav-activity' },
     ];
 
     return (

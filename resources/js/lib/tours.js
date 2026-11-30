@@ -113,6 +113,14 @@ export const CUSTOMER_TOUR_STEPS = [
         },
     },
     {
+        element: '[data-tour="nav-activity"]',
+        popover: {
+            title: 'Riwayat',
+            description:
+                'Semua pengajuan dan akses video Anda, termasuk kapan akses berakhir.',
+        },
+    },
+    {
         element: '[data-tour="user-menu"]',
         popover: {
             title: 'Menu Profil & Panduan',
