@@ -109,6 +109,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Props: open, onClose, title, description, maxWidth, footer, children
 - Contoh: `<Modal open={open} onClose={close} title="Setujui Permintaan" footer={<>...</>}>...</Modal>`
 
+### NavGroupLabel
+- File: Components/NavGroupLabel.jsx
+- Kegunaan: judul grup menu pada sidebar navigasi admin
+- Props: children, className
+- Contoh: `<NavGroupLabel>Master Data</NavGroupLabel>`
+
 ### PageHeader
 - File: Components/PageHeader.jsx
 - Kegunaan: header halaman berisi judul besar, tanggal hari ini, subjudul, dan slot aksi di kanan
@@ -162,6 +168,12 @@ Daftar seluruh komponen di `resources/js/Components/` dan helper di `resources/j
 - Kegunaan: input teks multi-baris dengan label, hint, dan error
 - Props: id, label, error, hint, required, rows, className, textareaClassName, ...rest
 - Contoh: `<Textarea label="Deskripsi" value={data.description} onChange={...} rows={4} />`
+
+### VideoCard
+- File: Components/Video/VideoCard.jsx
+- Kegunaan: kartu video katalog customer (thumbnail, judul, deskripsi, `StatusBadge`, info waktu, dan tombol aksi sesuai status akses)
+- Props: video (`{ id, title, description, access_status, starts_at, ends_at }`), onRequestAccess (`(video) => void`)
+- Contoh: `<VideoCard video={video} onRequestAccess={openRequestModal} />`
 
 ### VideoThumbnail
 - File: Components/Video/VideoThumbnail.jsx

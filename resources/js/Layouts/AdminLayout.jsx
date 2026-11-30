@@ -6,6 +6,7 @@ import BrandLogo from '../Components/BrandLogo';
 import CountBadge from '../Components/CountBadge';
 import FlashToast from '../Components/FlashToast';
 import IconButton from '../Components/IconButton';
+import NavGroupLabel from '../Components/NavGroupLabel';
 
 function isMenuActive(currentUrl, href, exact = false) {
     const path = currentUrl.split('?')[0];
@@ -20,12 +21,27 @@ export default function AdminLayout({ children, actions = null }) {
     const user = props?.auth?.user ?? { name: '', email: '' };
     const pendingRequests = props?.pending_requests ?? props?.stats?.pending_requests ?? 0;
 
-    const navItems = [
-        { label: 'Dashboard', href: '/admin', icon: LayoutGrid, exact: true },
-        { label: 'Customer', href: '/admin/customers', icon: Users },
-        { label: 'Video', href: '/admin/videos', icon: Film },
-        { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests },
-        { label: 'Akses', href: '/admin/accesses', icon: KeyRound },
+    const navGroups = [
+        {
+            group: null,
+            items: [
+                { label: 'Dashboard', href: '/admin', icon: LayoutGrid, exact: true },
+            ],
+        },
+        {
+            group: 'Master Data',
+            items: [
+                { label: 'Customer', href: '/admin/customers', icon: Users },
+                { label: 'Video', href: '/admin/videos', icon: Film },
+            ],
+        },
+        {
+            group: 'Perizinan',
+            items: [
+                { label: 'Permintaan', href: '/admin/requests', icon: Inbox, badge: pendingRequests },
+                { label: 'Akses Video', href: '/admin/accesses', icon: KeyRound },
+            ],
+        },
     ];
 
     const handleLogout = () => {
@@ -34,7 +50,7 @@ export default function AdminLayout({ children, actions = null }) {
 
     const sidebarContent = (
         <div className="flex h-full flex-col justify-between">
-            <div>
+            <div className="overflow-y-auto">
                 <div className="flex items-center justify-between px-5 py-6">
                     <Link href="/admin" onClick={() => setMobileOpen(false)}>
                         <BrandLogo showSubtitle />
@@ -48,30 +64,37 @@ export default function AdminLayout({ children, actions = null }) {
                     />
                 </div>
 
-                <nav aria-label="Navigasi admin" className="space-y-1 px-3">
-                    {navItems.map((item) => {
-                        const Icon = item.icon;
-                        const active = isMenuActive(url, item.href, item.exact);
+                <nav aria-label="Navigasi admin" className="px-3 pb-4">
+                    {navGroups.map((section, index) => (
+                        <div key={section.group ?? `group-${index}`}>
+                            {section.group && <NavGroupLabel>{section.group}</NavGroupLabel>}
+                            <div className="space-y-1">
+                                {section.items.map((item) => {
+                                    const Icon = item.icon;
+                                    const active = isMenuActive(url, item.href, item.exact);
 
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => setMobileOpen(false)}
-                                className={`flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy ${
-                                    active
-                                        ? 'bg-brand-navy text-white'
-                                        : 'text-ink hover:bg-brand-navy-soft'
-                                }`}
-                            >
-                                <span className="flex items-center gap-3">
-                                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                    <span>{item.label}</span>
-                                </span>
-                                <CountBadge count={item.badge} variant="red" />
-                            </Link>
-                        );
-                    })}
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={() => setMobileOpen(false)}
+                                            className={`flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy ${
+                                                active
+                                                    ? 'bg-brand-navy text-white'
+                                                    : 'text-ink hover:bg-brand-navy-soft'
+                                            }`}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                                <span>{item.label}</span>
+                                            </span>
+                                            <CountBadge count={item.badge} variant="red" />
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
                 </nav>
             </div>
 

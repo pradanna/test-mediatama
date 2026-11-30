@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
 import Avatar from '../../../Components/Avatar';
 import Button from '../../../Components/Button';
 import Card from '../../../Components/Card';
@@ -101,6 +101,12 @@ export default function Index({ customers = {}, filters = {} }) {
                                         Dibuat {formatDate(customer.created_at)}
                                     </span>
                                     <div className="flex items-center gap-1">
+                                        <IconButton
+                                            icon={KeyRound}
+                                            label={`Lihat akses ${customer.name}`}
+                                            size="sm"
+                                            href={`/admin/accesses?customer=${customer.id}`}
+                                        />
                                         <IconButton
                                             icon={Pencil}
                                             label={`Edit ${customer.name}`}

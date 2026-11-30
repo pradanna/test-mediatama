@@ -17,6 +17,7 @@ import FileInput from '../../Components/FileInput';
 import FlashToast from '../../Components/FlashToast';
 import IconButton from '../../Components/IconButton';
 import Modal from '../../Components/Modal';
+import NavGroupLabel from '../../Components/NavGroupLabel';
 import PageHeader from '../../Components/PageHeader';
 import Pagination from '../../Components/Pagination';
 import PillTabs from '../../Components/PillTabs';
@@ -26,6 +27,7 @@ import StatCard from '../../Components/StatCard';
 import StatusBadge from '../../Components/StatusBadge';
 import TextInput from '../../Components/TextInput';
 import Textarea from '../../Components/Textarea';
+import VideoCard from '../../Components/Video/VideoCard';
 import VideoThumbnail from '../../Components/Video/VideoThumbnail';
 import { formatDate, formatDateTime, formatFileSize, initials } from '../../lib/format';
 
@@ -140,6 +142,7 @@ export default function Components() {
                             <CountBadge count={12} variant="navy" />
                             <CountBadge count={3} variant="warn" />
                         </div>
+                        <NavGroupLabel className="mt-0 mb-0">Master Data</NavGroupLabel>
                     </div>
                 </Card>
 
@@ -354,6 +357,29 @@ export default function Components() {
                         onChange={setPillTabDemo}
                         aria-label="Demo filter tab"
                     />
+                </Card>
+
+                <Card title="VideoCard" description="Kartu video katalog customer untuk status aktif dan belum ada akses.">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <VideoCard
+                            video={{
+                                id: 1,
+                                title: 'Pelatihan K3 Dasar',
+                                description: 'Panduan keselamatan kerja untuk operasional percetakan.',
+                                access_status: 'active',
+                                ends_at: '2026-12-01T20:00:00+07:00',
+                            }}
+                        />
+                        <VideoCard
+                            video={{
+                                id: 2,
+                                title: 'Orientasi Karyawan Baru',
+                                description: 'Pengenalan budaya kerja dan SOP perusahaan.',
+                                access_status: 'none',
+                            }}
+                            onRequestAccess={() => setDemoFlash({ success: 'Modal ajukan akses dibuka!' })}
+                        />
+                    </div>
                 </Card>
             </div>
 

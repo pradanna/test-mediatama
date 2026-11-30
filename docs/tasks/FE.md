@@ -123,7 +123,7 @@ Aturan pemakaian warna:
 ### Layout Admin (`Layouts/AdminLayout.jsx`)
 - **Sidebar kiri** lebar 256px, `bg-surface`, border kanan `border-line`, tetap (sticky) penuh tinggi.
   - Atas: komponen `BrandLogo` (logo resmi Mediatama `public/images/logo-mediatama.png`, disetujui user 30 Nov 2026) dengan subjudul kecil "Sistem Perizinan Video". Di semua tempat, logo **hanya** dirender lewat `BrandLogo`.
-  - Menu (ikon lucide + label): Dashboard (`LayoutGrid`), Customer (`Users`), Video (`Film`), Permintaan (`Inbox`, dengan badge angka merah = `pending_requests` jika > 0, ambil dari shared props bila tersedia, jika tidak, cukup tanpa badge), Akses (`KeyRound`).
+  - Menu (ikon lucide + label), dikelompokkan dengan judul grup (lihat FE-12): Dashboard (`LayoutGrid`) · **MASTER DATA**: Customer (`Users`), Video (`Film`) · **PERIZINAN**: Permintaan (`Inbox` + `CountBadge` jumlah pending), Akses Video (`KeyRound`).
   - Item aktif: pill `bg-brand-navy text-white rounded-full`. Item lain: `text-ink`, hover `bg-brand-navy-soft`.
   - Bawah (dipisah divider): avatar bulat berisi inisial (`bg-brand-navy-soft text-brand-navy`), nama + email kecil, tombol ikon logout (`LogOut`).
 - **Topbar** tipis di area konten (`bg-canvas`, border bawah `border-line`): di kanan tombol aksi utama halaman jika ada (mis. "+ Tambah Video", tombol bulat navy).
@@ -352,3 +352,41 @@ Pill kecil `rounded-full px-3 py-1 text-xs font-medium`, dengan titik bulat 6px 
   - Header "Permintaan Saya". Daftar baris: judul video, tanggal pengajuan, pesan, `StatusBadge` (type `request`), serta tanggal & catatan admin jika sudah direview. Ada `Pagination` dan `EmptyState` ("Belum ada permintaan" + tombol "Lihat Video").
 - Kriteria selesai:
   - [ ] Data sesuai props; badge dan catatan admin tampil.
+
+---
+
+### [FE-12] Pengelompokan menu sidebar admin + aksi "Lihat akses"
+- Milestone: M3
+- Lane: **A**
+- Status: DONE
+- Bergantung pada: FE-03, FE-05
+- Konteks: keputusan user 30 Nov. Menu admin dikelompokkan dengan judul grup, dan halaman Akses tetap ada.
+- Yang dikerjakan:
+  - `AdminLayout`: susun menu menjadi:
+    ```
+    Dashboard
+    MASTER DATA      → Customer, Video
+    PERIZINAN        → Permintaan (CountBadge), Akses Video
+    ```
+    Judul grup memakai komponen baru `NavGroupLabel` (gaya label: `text-xs font-medium uppercase tracking-wider text-ink-faint`, jarak atas `mt-6 mb-2`, padding kiri sejajar ikon menu). Label menu "Akses" diganti menjadi **"Akses Video"**. Definisikan menu sebagai array data (`[{group, items:[...]}]`), jangan ditulis berulang. Drawer mobile memakai struktur yang sama.
+  - `Admin/Customers/Index`: tambah aksi `IconButton` "Lihat akses" (ikon `KeyRound`) di setiap baris → `/admin/accesses?customer={id}`.
+  - Daftarkan `NavGroupLabel` di katalog + showcase.
+- Kriteria selesai:
+  - [x] Sidebar desktop & drawer mobile menampilkan 2 grup dengan judul.
+  - [x] Menu aktif tetap benar (mis. `/admin/accesses?customer=3` → "Akses Video" aktif).
+  - [x] Tombol "Lihat akses" membuka halaman Akses terfilter.
+
+---
+
+### [FE-13] Tampilan filter customer di halaman Akses
+- Milestone: M3
+- Lane: **B**
+- Status: TODO
+- Bergantung pada: FE-08, BE-16
+- Yang dikerjakan (`Admin/Accesses/Index`):
+  - Jika `filtered_customer` ada: tampilkan di bawah header sebuah chip/baris info "Menampilkan akses untuk: **{nama}**" (+ `DeletedLabel` jika terhapus) dengan tombol "× Hapus filter" → `/admin/accesses`. Pakai komponen yang ada (`Badge`, `Button` varian `link`/`ghost`, `IconButton`). Jika butuh komponen baru (mis. `FilterChip`), buat dulu sesuai aturan component-first.
+  - Modal "Beri Akses" yang dibuka saat filter aktif: pilihan customer otomatis terisi customer tersebut.
+  - Empty state khusus: "Customer ini belum memiliki akses video."
+- Kriteria selesai:
+  - [ ] Filter tampil & bisa dihapus; paginasi mempertahankan filter.
+  - [ ] Modal Beri Akses ter-prefill customer.
