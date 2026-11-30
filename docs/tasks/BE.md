@@ -10,6 +10,26 @@
 7. Setelah selesai: centang kriteria selesai, ubah `Status` menjadi `DONE`, lalu buat satu commit dengan format `BE-xx: <judul>`. **Commit hanya file milik BE**: jangan `git add -A` / `git add .`. Tambahkan per path (`git add app database routes config tests bootstrap docs/tasks/BE.md docs/milestones.md ...`) dan cek `git status` sebelum commit. Agent FE bekerja di folder yang sama secara paralel.
    **Aturan git:** semua commit dilakukan di branch **`develop`** (cek dengan `git branch --show-current` sebelum commit). **Dilarang** `git push` dalam bentuk apa pun, dilarang commit/merge ke `main`, dilarang membuat branch lain, dan dilarang mengubah remote. Push `develop` dan merge ke `main` (lewat GitHub) dilakukan oleh user.
 8. **Dilarang memakai symlink** dalam bentuk apa pun (shared hosting tidak mendukungnya): jangan menjalankan `php artisan storage:link`, dan jangan memakai disk `public` untuk file yang di-upload. Semua file upload dilayani lewat controller.
+9. **Ada 2 agent BE yang bekerja paralel** (lihat [Pembagian Lane BE](#pembagian-lane-be)). Kerjakan hanya task di lane-mu.
+
+---
+
+## Pembagian Lane BE
+
+Dua agent BE bekerja bersamaan di folder dan branch `develop` yang sama.
+
+| Lane | Agent | Urutan task | Pemilik file |
+|---|---|---|---|
+| **A** | BE-A (agent BE pertama) | BE-04 → BE-05 → BE-06 → BE-07 → BE-12 → BE-14 | `routes/web.php`, `database/seeders`, controller `Admin\Dashboard`, `Admin\Customer`, `Admin\Video`, `VideoStream`, Form Request milik task-nya, `config/*` |
+| **B** | BE-B (agent BE kedua) | BE-08 → BE-09 → BE-10 → BE-11 → BE-13 → BE-15 | **`routes/access.php`** (baru), `app/Services/VideoAccessService.php`, controller `Admin\VideoRequest`, `Admin\VideoAccess`, `Customer\*`, Form Request milik task-nya |
+
+**Aturan lane:**
+1. **Langkah pertama BE-B (sebelum BE-08):** pindahkan route milik lane B dari `routes/web.php` ke file baru `routes/access.php`, yaitu grup admin `requests.*` dan `accesses.*`, serta seluruh grup customer (`dashboard`, `videos.request`, `videos.watch`, `requests.mine`). Prefix, nama route, dan middleware harus tetap sama. Muat file itu dari `routes/web.php` dengan `require __DIR__.'/access.php';`. Pastikan `php artisan route:list` tetap memuat semua nama route plan §7, lalu commit terpisah `BE-B: pisahkan route lane B ke routes/access.php` **sebelum** mengerjakan BE-08. BE-A **tidak boleh** mengubah `routes/web.php` sampai commit ini ada (cek `git log`). BE-04 tidak menyentuh route, jadi BE-A tetap bisa jalan.
+2. Setelah itu **jangan mengubah file milik lane lain**. Jika butuh perubahan di file lane lain, berhenti dan laporkan ke PM.
+3. `app/Services/VideoAccessService.php` milik lane B. Lane A hanya **memakai** method-nya (BE-06, BE-07, BE-12). Karena itu BE-06 baru boleh dimulai setelah BE-08 DONE. Jika BE-05 sudah selesai dan BE-08 belum, BE-A lanjut BE-07 dulu (bagian upload/update), lalu mengerjakan bagian hapus video dan BE-06 setelah BE-08 DONE.
+4. Test: tulis test di file terpisah per task (`tests/Feature/<Fitur>Test.php`). Jika `php artisan test` gagal di file test milik lane lain, **jangan perbaiki**. Laporkan saja, dan pastikan test lane-mu sendiri lulus (`php artisan test --filter=<NamaTest>`).
+5. Hanya BE-A yang boleh menjalankan `migrate:fresh` / `db:seed` ke MySQL. BE-B cukup memakai test (SQLite in-memory).
+6. Sebelum mengedit file, baca ulang versinya yang terbaru (agent lain mungkin baru mengubahnya). Saat commit, `git add` hanya file yang kamu ubah. Update `Status` di file ini hanya untuk task-mu sendiri.
 
 ---
 
@@ -87,13 +107,13 @@
 
 ### [BE-04] Seeder akun demo
 - Milestone: M1
-- Status: TODO
+- Status: DONE
 - Bergantung pada: BE-02
 - Yang dikerjakan:
   - `DatabaseSeeder`: admin `Admin Mediatama` / `admin@mediatama.test`; customer `Budi Santoso` / `budi@mediatama.test`, `Sari Wulandari` / `sari@mediatama.test`. Semua password `password`. Pakai `updateOrCreate` agar idempotent.
 - Kriteria selesai:
-  - [ ] `php artisan migrate:fresh --seed` menghasilkan 3 user dengan role yang benar.
-  - [ ] Ketiga akun bisa login lewat `/login`.
+  - [x] `php artisan migrate:fresh --seed` menghasilkan 3 user dengan role yang benar.
+  - [x] Ketiga akun bisa login lewat `/login`.
 
 ---
 
@@ -110,14 +130,14 @@
 ### [BE-06] CRUD customer
 - Milestone: M2
 - Status: TODO
-- Bergantung pada: BE-03
+- Bergantung pada: BE-03, BE-08
 - Yang dikerjakan:
   - `Admin\CustomerController` (resource tanpa `show`). Query hanya user role `customer`. Route model binding `{customer}` → `User`, dan role non-customer → 404.
   - `index`: search pada `name`/`email` (`?search=`), urut terbaru, paginate 10, `withQueryString()`. Props: `customers` (field sesuai plan §7) dan `filters.search`.
   - `StoreCustomerRequest`: `name` required max 100; `email` required email unique; `phone` nullable max 20; `password` required min 8. `UpdateCustomerRequest`: sama, tetapi email unique kecuali dirinya sendiri dan `password` nullable min 8 (kosong = tidak diubah).
   - Role selalu dipaksa `customer` (abaikan input role).
   - `email` unique memakai aturan `unique:users,email` biasa (ikut memeriksa baris yang sudah di-soft-delete). Pesan: "Email sudah digunakan."
-  - `destroy` = **soft delete** dalam `DB::transaction` sesuai plan §6 no. 10: cabut akses `scheduled`/`active` (`revoked_at = now`) dan ubah request `pending` menjadi `rejected` dengan `admin_note` "Customer dihapus oleh admin.". Logika cabut/tolak ditaruh sebagai method di `VideoAccessService` (BE-08) atau helper bersama agar dipakai juga oleh BE-07. Jika BE-08 belum ada, buat method-nya sekarang di service tersebut.
+  - `destroy` = **soft delete** dalam `DB::transaction` sesuai plan §6 no. 10: cabut akses `scheduled`/`active` (`revoked_at = now`) dan ubah request `pending` menjadi `rejected` dengan `admin_note` "Customer dihapus oleh admin.". Pakai method `VideoAccessService::closeOpenAccessFor()` dari BE-08 (jangan menulis logika cabut/tolak sendiri).
   - Flash: "Customer berhasil ditambahkan/diperbarui/dihapus."
 - Kontrak: plan §7 Admin customers.
 - Kriteria selesai:
@@ -139,7 +159,7 @@
   - `StoreVideoRequest`: `title` required max 150; `description` nullable max 2000; `file` required `file`, `mimes:` dari `config('video.mimes')`, `max:` = `config('video.max_size_mb') * 1024`. Pada `UpdateVideoRequest`, `file` bersifat nullable.
   - Simpan dengan `$file->store(config('video.directory'), config('video.disk'))`, lalu isi `file_path`, `original_name`, `mime_type`, `size`, `uploaded_by`.
   - Update dengan file baru: simpan yang baru, hapus file lama **setelah** DB tersimpan.
-  - Delete = **soft delete** dalam `DB::transaction` sesuai plan §6 no. 8: cabut akses `scheduled`/`active` dan ubah request `pending` menjadi `rejected` dengan `admin_note` "Video dihapus oleh admin." (pakai method bersama yang sama dengan BE-06). **File fisik tidak dihapus.**
+  - Delete = **soft delete** dalam `DB::transaction` sesuai plan §6 no. 8: cabut akses `scheduled`/`active` dan ubah request `pending` menjadi `rejected` dengan `admin_note` "Video dihapus oleh admin." (pakai `VideoAccessService::closeOpenAccessFor()` dari BE-08). **File fisik tidak dihapus.**
   - `index` props: `videos` paginate 10 (field plan §7, `stream_url = route('videos.stream', $video)`). `create`/`edit` props `max_size_mb`.
   - Flash: "Video berhasil diunggah/diperbarui/dihapus."
 - Kontrak: plan §7 Admin videos. Update memakai `POST` + `_method=PUT` (multipart).
@@ -163,6 +183,7 @@
     - `statusesFor(User $user, Collection $videos): array` keyed by video_id, **tanpa N+1** (maksimal 2 query tambahan).
     - `canWatch(User $user, Video $video): bool` (admin selalu true).
     - `canRequest(User $user, Video $video): bool` → true jika status ∈ `none|rejected|expired`.
+    - `closeOpenAccessFor(User|Video $subject, string $note): void` → untuk customer/video yang dihapus: cabut semua akses `scheduled`/`active` (`revoked_at = now`) dan ubah semua request `pending` menjadi `rejected` dengan `admin_note = $note`, `reviewed_at = now`, `reviewed_by = auth()->id()`. Dipanggil di dalam transaction oleh BE-06 dan BE-07.
 - Kriteria selesai:
   - [ ] Unit test setiap status, termasuk akses yang dicabut (→ `expired`) dan pergantian waktu dengan `travelTo` (scheduled → active → expired).
   - [ ] Test `statusesFor` untuk 10 video tidak memicu N+1 (`DB::enableQueryLog`, jumlah query ≤ 3).
