@@ -113,7 +113,7 @@ export default function Watch({ video, stream_url, ends_at, server_now }) {
                                 disablePictureInPicture
                                 onContextMenu={(e) => e.preventDefault()}
                                 onError={handleExpire}
-                                poster={video.thumbnail_url ?? undefined}
+                                poster={video.thumbnail_url || '/images/default-thumbnail.jpg'}
                                 src={stream_url}
                                 className="h-full w-full"
                             />

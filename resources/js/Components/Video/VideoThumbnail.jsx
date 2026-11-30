@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PlayCircle } from 'lucide-react';
 
+const DEFAULT_THUMBNAIL = '/images/default-thumbnail.jpg';
+
 const SIZES = {
     sm: {
         container: 'w-24',
@@ -25,41 +27,64 @@ export default function VideoThumbnail({
     className = '',
 }) {
     const [imgError, setImgError] = useState(false);
+    const [defaultError, setDefaultError] = useState(false);
 
     useEffect(() => {
         setImgError(false);
     }, [src]);
 
     const config = SIZES[size] ?? SIZES.md;
-    const showImage = Boolean(src) && !imgError;
+    const showCustomImage = Boolean(src) && !imgError;
+    const showDefaultImage = !showCustomImage && !defaultError;
     const baseClasses = `relative aspect-video shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center ${config.container} ${className}`;
 
-    const content = showImage ? (
-        <>
-            <img
-                src={src}
-                alt={alt || label}
-                loading="lazy"
-                onError={() => setImgError(true)}
-                className="h-full w-full object-cover"
+    let content;
+
+    if (showCustomImage) {
+        content = (
+            <>
+                <img
+                    src={src}
+                    alt={alt || label}
+                    loading="lazy"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover"
+                />
+                {onClick && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-ink/20 transition-colors group-hover:bg-ink/35">
+                        <PlayCircle
+                            className={`${config.icon} text-white/95 drop-shadow transition-transform group-hover:scale-110`}
+                            aria-hidden="true"
+                        />
+                    </span>
+                )}
+            </>
+        );
+    } else if (showDefaultImage) {
+        content = (
+            <>
+                <img
+                    src={DEFAULT_THUMBNAIL}
+                    alt={alt || label}
+                    loading="lazy"
+                    onError={() => setDefaultError(true)}
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                />
+                {onClick && (
+                    <span className="absolute inset-0 bg-ink/0 transition-colors group-hover:bg-ink/20" />
+                )}
+            </>
+        );
+    } else {
+        content = (
+            <PlayCircle
+                className={`${config.icon} text-white/90 ${
+                    onClick ? 'transition-transform group-hover:scale-110 group-hover:text-white' : ''
+                }`}
+                aria-hidden="true"
             />
-            {onClick && (
-                <span className="absolute inset-0 flex items-center justify-center bg-ink/20 transition-colors group-hover:bg-ink/35">
-                    <PlayCircle
-                        className={`${config.icon} text-white/95 drop-shadow transition-transform group-hover:scale-110`}
-                        aria-hidden="true"
-                    />
-                </span>
-            )}
-        </>
-    ) : (
-        <PlayCircle
-            className={`${config.icon} text-white/90 ${
-                onClick ? 'transition-transform group-hover:scale-110 group-hover:text-white' : ''
-            }`}
-            aria-hidden="true"
-        />
-    );
+        );
+    }
 
     if (onClick) {
         return (
@@ -75,7 +100,7 @@ export default function VideoThumbnail({
     }
 
     return (
-        <div className={baseClasses} aria-hidden={!showImage}>
+        <div className={baseClasses} aria-hidden={!showCustomImage && !showDefaultImage}>
             {content}
         </div>
     );
