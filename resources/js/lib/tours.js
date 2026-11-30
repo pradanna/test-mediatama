@@ -47,6 +47,14 @@ export const ADMIN_TOUR_STEPS = [
         },
     },
     {
+        element: '[data-tour="nav-logs"]',
+        popover: {
+            title: 'Log Aktivitas',
+            description:
+                'Log Aktivitas: riwayat lengkap pengajuan, persetujuan, penolakan, pemberian, pembatalan, dan berakhirnya akses.',
+        },
+    },
+    {
         element: '[data-tour="user-menu"]',
         popover: {
             title: 'Menu Profil & Panduan',
