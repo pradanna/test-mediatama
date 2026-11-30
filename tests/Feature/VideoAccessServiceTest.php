@@ -103,8 +103,8 @@ class VideoAccessServiceTest extends TestCase
         $this->travelTo($endsAt);
         $expired = $this->service->statusFor($customer, $video);
         $this->assertSame('expired', $expired['status']);
-        $this->assertNull($expired['starts_at']);
-        $this->assertNull($expired['ends_at']);
+        $this->assertTrue($expired['starts_at']->equalTo($startsAt));
+        $this->assertTrue($expired['ends_at']->equalTo($endsAt));
         $this->assertFalse($this->service->canWatch($customer, $video));
         $this->assertTrue($this->service->canRequest($customer, $video));
 
@@ -115,6 +115,8 @@ class VideoAccessServiceTest extends TestCase
         $access->update(['revoked_at' => now()]);
         $revoked = $this->service->statusFor($customer, $video);
         $this->assertSame('expired', $revoked['status']);
+        $this->assertTrue($revoked['starts_at']->equalTo($startsAt));
+        $this->assertTrue($revoked['ends_at']->equalTo($endsAt));
         $this->assertFalse($this->service->canWatch($customer, $video));
         $this->assertTrue($this->service->canRequest($customer, $video));
     }

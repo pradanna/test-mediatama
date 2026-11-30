@@ -166,20 +166,26 @@ class VideoAccessService
             $accessTime = $latestAccess->revoked_at ?? $latestAccess->created_at;
             $requestTime = $latestRejected->reviewed_at ?? $latestRejected->created_at;
 
-            $status = $requestTime->gt($accessTime) ? 'rejected' : 'expired';
+            if ($requestTime->gt($accessTime)) {
+                return [
+                    'status' => 'rejected',
+                    'starts_at' => null,
+                    'ends_at' => null,
+                ];
+            }
 
             return [
-                'status' => $status,
-                'starts_at' => null,
-                'ends_at' => null,
+                'status' => 'expired',
+                'starts_at' => $latestAccess->starts_at,
+                'ends_at' => $latestAccess->ends_at,
             ];
         }
 
         if ($latestAccess !== null) {
             return [
                 'status' => 'expired',
-                'starts_at' => null,
-                'ends_at' => null,
+                'starts_at' => $latestAccess->starts_at,
+                'ends_at' => $latestAccess->ends_at,
             ];
         }
 
