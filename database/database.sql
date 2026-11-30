@@ -166,7 +166,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -175,7 +175,7 @@ CREATE TABLE `migrations` (
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_11_30_000001_create_videos_table',1),(5,'2026_11_30_000002_create_video_requests_table',1),(6,'2026_11_30_000003_create_video_accesses_table',1),(7,'2026_11_30_173226_add_tour_completed_at_to_users_table',1),(8,'2026_11_30_174931_add_thumbnail_path_to_videos_table',1),(9,'2026_11_30_194508_add_revoked_by_to_video_accesses_table',1);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2026_11_30_000001_create_videos_table',1),(5,'2026_11_30_000002_create_video_requests_table',1),(6,'2026_11_30_000003_create_video_accesses_table',1),(7,'2026_11_30_173226_add_tour_completed_at_to_users_table',1),(8,'2026_11_30_174931_add_thumbnail_path_to_videos_table',1),(9,'2026_11_30_194508_add_revoked_by_to_video_accesses_table',1),(10,'2026_11_30_195947_create_video_access_changes_table',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -263,8 +263,41 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Admin Mediatama','admin@mediatama.test',NULL,'admin',NULL,'$2y$12$HU3BXY4tXuKCozE9Wrv7YOlDZr1DWLZp/9SCLXmv02PcPV..ch5s.',NULL,NULL,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(2,'Budi Santoso','budi@mediatama.test',NULL,'customer',NULL,'$2y$12$1HEsVBMqC8dfORDBe8vDy.YyrItLb8K8ikUQv8zZpKxLdIB7.VDFy',NULL,NULL,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(3,'Sari Wulandari','sari@mediatama.test',NULL,'customer',NULL,'$2y$12$.a22UwPZgeSbUKu3fQB9x.PaV50FaKtjvAtHmB71TyZTX1jyr4N6q',NULL,NULL,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL);
+INSERT INTO `users` VALUES (1,'Admin Mediatama','admin@mediatama.test',NULL,'admin',NULL,'$2y$12$ZxobjY/z5X5Y10Rh9EI7cOcHAoB87NNET.2sHxiWv01C1SSoqJ7/K',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(2,'Budi Santoso','budi@mediatama.test',NULL,'customer',NULL,'$2y$12$0pUu8XasUWfV2C3dyCo57.KgYBg3j4EmC.mWBClWVex1NdPEnw72u',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(3,'Sari Wulandari','sari@mediatama.test',NULL,'customer',NULL,'$2y$12$Goy5BRccg9egpz5Wiq4t1OE1o2tr7f7G/CwD0BWVaehwwtP5.ydzy',NULL,NULL,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `video_access_changes`
+--
+
+DROP TABLE IF EXISTS `video_access_changes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `video_access_changes` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `video_access_id` bigint unsigned NOT NULL,
+  `changed_by` bigint unsigned DEFAULT NULL,
+  `old_starts_at` datetime NOT NULL,
+  `old_ends_at` datetime NOT NULL,
+  `new_starts_at` datetime NOT NULL,
+  `new_ends_at` datetime NOT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `video_access_changes_changed_by_foreign` (`changed_by`),
+  KEY `video_access_changes_video_access_id_created_at_index` (`video_access_id`,`created_at`),
+  CONSTRAINT `video_access_changes_changed_by_foreign` FOREIGN KEY (`changed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `video_access_changes_video_access_id_foreign` FOREIGN KEY (`video_access_id`) REFERENCES `video_accesses` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `video_access_changes`
+--
+
+LOCK TABLES `video_access_changes` WRITE;
+/*!40000 ALTER TABLE `video_access_changes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `video_access_changes` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -378,7 +411,7 @@ CREATE TABLE `videos` (
 
 LOCK TABLES `videos` WRITE;
 /*!40000 ALTER TABLE `videos` DISABLE KEYS */;
-INSERT INTO `videos` VALUES (1,'Pengenalan Hewan untuk Anak','Video pembelajaran pengenalan berbagai jenis hewan beserta ciri-ciri dan habitatnya.','videos/pengenalan-hewan.mp4','pengenalan-hewan.mp4','video/mp4',2420550,'thumbnails/pengenalan-hewan.jpg',1,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(2,'Dasar-Dasar Pembelajaran Kimia','Video pembelajaran konsep dasar kimia, unsur, dan reaksi kimia secara visual.','videos/pembelajaran-kimia.mp4','pembelajaran-kimia.mp4','video/mp4',1812813,'thumbnails/pembelajaran-kimia.jpg',1,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(3,'Pembelajaran Matematika Dasar','Video pembelajaran konsep matematika dasar dengan contoh soal yang mudah dipahami.','videos/pembelajaran-matematika.mp4','pembelajaran-matematika.mp4','video/mp4',1957395,'thumbnails/pembelajaran-matematika.jpg',1,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(4,'Pembelajaran Bahasa Indonesia','Video pembelajaran tata bahasa dan keterampilan berbahasa Indonesia.','videos/pembelajaran-bahasa.mp4','pembelajaran-bahasa.mp4','video/mp4',1747905,'thumbnails/pembelajaran-bahasa.jpg',1,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL),(5,'Konsep Dasar Fisika','Video pembelajaran prinsip dasar fisika, gerak, dan energi dalam kehidupan sehari-hari.','videos/pembelajaran-fisika.mp4','pembelajaran-fisika.mp4','video/mp4',1936788,'thumbnails/pembelajaran-fisika.jpg',1,'2026-11-30 12:50:36','2026-11-30 12:50:36',NULL);
+INSERT INTO `videos` VALUES (1,'Pengenalan Hewan untuk Anak','Video pembelajaran pengenalan berbagai jenis hewan beserta ciri-ciri dan habitatnya.','videos/pengenalan-hewan.mp4','pengenalan-hewan.mp4','video/mp4',2420550,'thumbnails/pengenalan-hewan.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(2,'Dasar-Dasar Pembelajaran Kimia','Video pembelajaran konsep dasar kimia, unsur, dan reaksi kimia secara visual.','videos/pembelajaran-kimia.mp4','pembelajaran-kimia.mp4','video/mp4',1812813,'thumbnails/pembelajaran-kimia.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(3,'Pembelajaran Matematika Dasar','Video pembelajaran konsep matematika dasar dengan contoh soal yang mudah dipahami.','videos/pembelajaran-matematika.mp4','pembelajaran-matematika.mp4','video/mp4',1957395,'thumbnails/pembelajaran-matematika.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(4,'Pembelajaran Bahasa Indonesia','Video pembelajaran tata bahasa dan keterampilan berbahasa Indonesia.','videos/pembelajaran-bahasa.mp4','pembelajaran-bahasa.mp4','video/mp4',1747905,'thumbnails/pembelajaran-bahasa.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL),(5,'Konsep Dasar Fisika','Video pembelajaran prinsip dasar fisika, gerak, dan energi dalam kehidupan sehari-hari.','videos/pembelajaran-fisika.mp4','pembelajaran-fisika.mp4','video/mp4',1936788,'thumbnails/pembelajaran-fisika.jpg',1,'2026-11-30 13:09:17','2026-11-30 13:09:17',NULL);
 /*!40000 ALTER TABLE `videos` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -391,4 +424,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 19:50:36
+-- Dump completed on 2026-11-30 20:09:17
